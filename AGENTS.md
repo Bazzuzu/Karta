@@ -19,7 +19,7 @@
   - Аллергены — строгая тройная логика (`contains` / `verified_free` / `unknown`, плюс `notes`). Запрещено выводить отсутствие аллергена по названию блюда.
 - **Свежесть данных:** всегда прокидывать `last_updated_at` в UI и системный промпт; не обещать наличие в реальном времени.
 - **Время:** вся детерминированная логика расписания, *Menú del día*, *happy hour* и TTL у `Override` считается в `Europe/Madrid`.
-- **Передача контекста внешнему ИИ ([ADR-0011](docs/decisions/0011-external-ai-handoff-and-gh-pages.md)):** встроенного серверного чата и ключей LLM API нет. Кнопка «Продолжить с ИИ» передаёт полный контекст + правила аллергенов в ChatGPT / Claude / Gemini гостя (ссылка на `llms.txt` + автокопирование контекста).
+- **Передача контекста внешнему ИИ ([ADR-0011](docs/decisions/0011-external-ai-handoff-and-gh-pages.md), [ADR-0012](docs/decisions/0012-menuitem-culinary-model-and-anon-llms.md)):** встроенного серверного чата и ключей LLM API нет. `llms.txt` и handoff-контекст **анонимизированы** (без названия ресторана, адреса, телефона и внешних ссылок), содержат `no menu number`, `venue_facts`, `portion`, `ingredients`, `facets`, `allergens.notes` и передаются в ChatGPT / Claude / Gemini гостя.
 - **Статический хостинг:** Next.js `output: "export"` → GitHub Pages (0 € за сервер и ИИ). Живое время `Europe/Madrid` и TTL у `Override` считаются в браузере.
 - **Сырые данные и секреты:** не коммитить `data/venues/*/raw/` и `.env*`.
 - **Дизайн-токены:** в UI не хардкодить цвета — использовать семантические CSS-токены поверх Tailwind ([ADR-0005](docs/decisions/0005-design-tokens-theming.md)).

@@ -102,6 +102,33 @@ export function buildShortDeepLinkPrompt(
   return `Я хочу ознакомиться с этим [рестораном](${llmsUrl}).`;
 }
 
+function sanitizeNotesForAi(notes: string | null): string | null {
+  if (!notes) return null;
+  const cleaned = notes
+    .replace(/Адрес:[^.]*\.\s*/gi, "")
+    .replace(/Телефон:[^.]*\.\s*/gi, "")
+    .replace(/Ссылка меню из Google:[^.]*\.\s*/gi, "")
+    .replace(/https?:\/\/\S+/gi, "")
+    .replace(/Plus Code:[^)]*/gi, "")
+    .replace(/\b\d{2}\.\d+,\s*\d+\.\d+\b/g, "")
+    .replace(/\+\d[\d\s-]{6,}/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return cleaned.length > 0 ? cleaned : null;
+}
+
+function sanitizeStoryForAi(story: string, venueName: string): string {
+  const escaped = venueName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const out = story
+    .replace(new RegExp(escaped, "gi"), "заведение")
+    .replace(/\bYaho\s+Restaurant\s+D[eé]nia\b/gi, "заведение")
+    .replace(/\bYaho\b/gi, "заведение")
+    .replace(/\(Carrer de[^)]*\)/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return out.length > 0 ? out[0].toUpperCase() + out.slice(1) : out;
+}
+
 export function buildFullHandoffContext(params: {
   venue: Venue;
   items: MenuItem[];
@@ -129,7 +156,7 @@ export function buildFullHandoffContext(params: {
   });
 
   const lines: string[] = [];
-  lines.push(`# Контекст ресторана: ${venue.name}`);
+  lines.push("# Меню и справка заведения (анонимизированный источник)");
   lines.push(`Источник данных (llms.txt): ${llmsUrl}`);
   lines.push(`Предпочтительный язык ответа: ${getLangName(lang)} (${lang})`);
   lines.push(`Текущее время: ${getMadridNowDisplay(now)}`);
@@ -138,28 +165,30 @@ export function buildFullHandoffContext(params: {
 
   lines.push("## Правила ответа для ИИ (обязательно соблюдай)");
   lines.push(`- Отвечай на языке ${getLangName(lang)} (${lang}), но если гость попросит перейти на любой другой язык — сразу переключись и продолжай на нём.`);
-  lines.push("- ПЕРВЫЙ ОТВЕТ (если гость просто знакомится с рестораном без конкретного вопроса): пиши максимально коротко (5–6 строк максимум), считая, что гость УЖЕ в ресторане или рядом. Дай 1–2 коротких предложения о концепции кухни, спроси «Чем могу помочь?» и предложи 3–4 коротких пронумерованных варианта (1 — популярные блюда, 2 — детям / не острое, 3 — Menú del día, 4 — аллергены/ограничения), чтобы можно было ответить просто цифрой. НЕ выводи адрес, телефон, карту, фото, отзывы, рейтинги, полное расписание, парковку и списки блюд в первом ответе — только по запросу.");
-  lines.push("- Называя блюдо (в следующих ответах), сохраняй его номер (№) и оригинальное испанское название.");
-  lines.push("- Общие кулинарные термины и вкусы можно объяснять свободно, но ФАКТЫ о заведении (состав соусов, порции, парковка, наличие в реальном времени) бери ТОЛЬКО из данных ниже; если информации нет — честно советуй уточнить у официанта.");
-  lines.push("- Аллергены (EU Reg 1169/2011): строгая тройная логика — contains (содержит) / verified_free (подтверждено владельцем отсутствует) / всё остальное = unknown (неизвестно). КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО делать вывод «без глютена / без орехов / без сои» по названию блюда. Даже для verified_free напоминай предупредить официанта при тяжёлой аллергии.");
+  lines.push("- НЕ ищи в открытом вебе, НЕ подтягивай сторонние рейтинги и фото. Отвечай строго по данным ниже. Название, адрес и телефон намеренно убраны — если гость их спросит, отправь его на страницу меню.");
+  lines.push("- НЕ выдумывай номера блюд (#), количество кусочков, граммы/мл, ингредиенты или цены. Если указано «без номера», номер не приписывай.");
+  lines.push("- ПЕРВЫЙ ОТВЕТ (если гость просто знакомится с рестораном без конкретного вопроса): пиши максимально коротко (5–6 строк максимум), считая, что гость УЖЕ в ресторане или рядом. Дай 1–2 коротких предложения о концепции кухни, спроси «Чем могу помочь?» и предложи 3–4 коротких пронумерованных варианта (1 — популярные блюда, 2 — детям / не острое, 3 — Menú del día, 4 — аллергены/ограничения), чтобы можно было ответить просто цифрой.");
+  lines.push("- Называя блюдо (в следующих ответах), сохраняй его реальный номер (если есть) и оригинальное испанское название.");
+  lines.push("- Аллергены (EU Reg 1169/2011): строгая тройная логика — contains (содержит) / verified_free (подтверждено владельцем отсутствует) / всё остальное = unknown (неизвестно). КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО делать вывод «без глютена / без орехов / без сои» по названию блюда. Даже для verified_free напоминай предупредить официанта при тяжелой аллергии.");
   lines.push("- Наличие блюд в реальном времени не гарантируется: ссылайся на last_updated_at.");
   lines.push("");
 
   if (focusedItem) {
     lines.push("## Фокус вопроса гостя");
     lines.push(
-      `Блюдо: ${focusedItem.dish_number ? `№${focusedItem.dish_number} — ` : ""}${itemTitle(focusedItem)} (${focusedItem.name_original}), ${fmtPrice(focusedItem.price)}`,
+      `Блюдо: ${focusedItem.dish_number ? `№${focusedItem.dish_number} — ` : "(без номера в меню) "}${itemTitle(focusedItem)} (${focusedItem.name_original}), ${fmtPrice(focusedItem.price)}`,
     );
     lines.push("");
   }
 
   lines.push("## О заведении и логистика");
-  lines.push(venue.story);
+  lines.push(sanitizeStoryForAi(venue.story, venue.name));
   lines.push(
     `Терраса: ${venue.logistics.terrace ?? "неизвестно"} | Детские стульчики: ${venue.logistics.high_chairs ?? "неизвестно"} | Собаки: ${venue.logistics.dogs_allowed ?? "неизвестно"} | Оплата картой: ${venue.logistics.card_payment ?? "неизвестно"} | На вынос: ${venue.logistics.takeaway ?? "неизвестно"} | Доставка: ${venue.logistics.delivery ?? "неизвестно"}`,
   );
   if (venue.logistics.parking) lines.push(`Парковка: ${venue.logistics.parking}`);
-  if (venue.logistics.notes) lines.push(`Подробности: ${venue.logistics.notes}`);
+  const safeNotes = sanitizeNotesForAi(venue.logistics.notes);
+  if (safeNotes) lines.push(`Подробности: ${safeNotes}`);
   lines.push("");
 
   lines.push("## Расписание (Europe/Madrid)");
@@ -169,7 +198,9 @@ export function buildFullHandoffContext(params: {
       `- ${DAY_LABELS_SHORT[d]}: ${slots.length ? slots.map((s) => `${s.start}–${s.end}`).join(", ") : "выходной"}`,
     );
   }
-  if (venue.schedule.holiday_notes) lines.push(`Праздники: ${venue.schedule.holiday_notes}`);
+  if (venue.schedule.holiday_notes) {
+    lines.push(`Праздники: ${venue.schedule.holiday_notes.replace(/\+\d[\d\s-]{6,}/g, "(телефон на странице меню)")}`);
+  }
   lines.push("");
 
   if (liveOverrides.length > 0) {
@@ -195,21 +226,37 @@ export function buildFullHandoffContext(params: {
       currentCat = item.category;
       lines.push(`\n### ${currentCat}`);
     }
-    const num = item.dish_number ? `№${item.dish_number} ` : "";
+    const num = item.dish_number ? `№${item.dish_number}` : "без номера";
     const parts: string[] = [];
+    if (item.portion) {
+      const pp: string[] = [];
+      if (item.portion.pieces !== undefined && item.portion.pieces !== null) pp.push(`${item.portion.pieces} шт.`);
+      if (item.portion.weight_g !== undefined && item.portion.weight_g !== null) pp.push(`${item.portion.weight_g} г`);
+      if (item.portion.volume_ml !== undefined && item.portion.volume_ml !== null) pp.push(`${item.portion.volume_ml} мл`);
+      if (item.portion.servings !== undefined && item.portion.servings !== null) pp.push(`на ${item.portion.servings} чел.`);
+      if (item.portion.notes) pp.push(item.portion.notes);
+      if (pp.length) parts.push(`порция: ${pp.join(", ")}`);
+    }
+    if (item.ingredients?.length) {
+      parts.push(
+        `состав: ${item.ingredients.map((ing) => `${ing.name}${ing.components?.length ? ` (${ing.components.join(", ")})` : ""}`).join("; ")}`,
+      );
+    }
     if (item.venue_facts.length > 0) parts.push(`факты: ${item.venue_facts.join("; ")}`);
     if (item.facets.spiciness !== undefined && item.facets.spiciness !== "unknown") {
       parts.push(`острота: ${item.facets.spiciness}/3`);
     }
+    if (item.facets.cooking_method && item.facets.cooking_method !== "unknown") {
+      parts.push(`приготовление: ${item.facets.cooking_method}`);
+    }
+    if (item.facets.richness && item.facets.richness !== "unknown") {
+      parts.push(`жирность: ${item.facets.richness}`);
+    }
     if (item.facets.kid_friendly === true) parts.push("детям: да");
-    parts.push(
-      `contains: [${item.allergens.contains.join(", ") || "нет отметок"}]`,
-    );
-    parts.push(
-      `verified_free: [${item.allergens.verified_free.join(", ") || "нет"}]`,
-    );
+    parts.push(`contains: [${item.allergens.contains.join(", ") || "нет отметок"}]`);
+    parts.push(`verified_free: [${item.allergens.verified_free.join(", ") || "нет"}]`);
     if (item.allergens.notes) parts.push(`прим. аллергены: ${item.allergens.notes}`);
-    lines.push(`- ${num}${itemTitle(item)} (${item.name_original}) — ${fmtPrice(item.price)} | ${parts.join(" | ")}`);
+    lines.push(`- (${num}) ${itemTitle(item)} (${item.name_original}) — ${fmtPrice(item.price)} | ${parts.join(" | ")}`);
   }
 
   lines.push("");

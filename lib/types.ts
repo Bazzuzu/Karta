@@ -64,6 +64,21 @@ export interface Venue {
   last_updated_at: string;
 }
 
+export interface MenuItemIngredient {
+  name: string;
+  components?: string[];
+  verified?: boolean;
+  notes?: string | null;
+}
+
+export interface MenuItemPortion {
+  weight_g?: number | null;
+  volume_ml?: number | null;
+  pieces?: number | null;
+  servings?: number | null;
+  notes?: string | null;
+}
+
 export interface MenuItem {
   id: string;
   dish_number: string | null;
@@ -73,6 +88,9 @@ export interface MenuItem {
   price: number;
   venue_facts: string[];
   highlight_story: string | null;
+  description_source?: "venue" | "example" | null;
+  portion?: MenuItemPortion | null;
+  ingredients?: MenuItemIngredient[];
   paired_with: string[];
   allergens: {
     contains: AllergenCode[];
@@ -81,6 +99,11 @@ export interface MenuItem {
   };
   facets: {
     spiciness?: 0 | 1 | 2 | 3 | "unknown";
+    richness?: "light" | "medium" | "rich" | "unknown";
+    cooking_method?: "fried" | "steamed" | "grilled" | "raw" | "stir_fry" | "baked" | "boiled" | "unknown";
+    serving_temp?: "hot" | "cold" | "room" | "unknown";
+    flavor_profile?: string[];
+    dietary_tags?: string[];
     kid_friendly?: boolean | null;
     shareable?: boolean | null;
     [key: string]: unknown;

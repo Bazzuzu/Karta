@@ -763,6 +763,56 @@ export default function MenuExplorer({
                   <p className="mt-1 text-text-muted">
                     {activeDish.highlight_story}
                   </p>
+                  {activeDish.description_source === "example" && (
+                    <p className="mt-1 text-xs text-text-muted">
+                      Общее кулинарное описание (пример, не подтверждено кухней).
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {activeDish.portion && (
+                <div>
+                  <h2 className="text-base font-bold text-text">Порция</h2>
+                  <p className="mt-1 text-text-muted">
+                    {[
+                      activeDish.portion.pieces != null ? `${activeDish.portion.pieces} шт.` : null,
+                      activeDish.portion.weight_g != null ? `${activeDish.portion.weight_g} г` : null,
+                      activeDish.portion.volume_ml != null ? `${activeDish.portion.volume_ml} мл` : null,
+                      activeDish.portion.servings != null ? `на ${activeDish.portion.servings} чел.` : null,
+                      activeDish.portion.notes ?? null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                </div>
+              )}
+
+              {activeDish.ingredients && activeDish.ingredients.length > 0 && (
+                <div>
+                  <h2 className="text-base font-bold text-text">Состав</h2>
+                  <ul className="mt-1.5 space-y-1.5 text-text">
+                    {activeDish.ingredients.map((ing, idx) => (
+                      <li key={idx} className="rounded-control bg-surface-subtle p-2.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-semibold">{ing.name}</span>
+                          {ing.verified === false && (
+                            <span className="badge-allergen-unknown rounded-chip px-2 py-0.5 text-xs font-semibold">
+                              уточнить на кухне
+                            </span>
+                          )}
+                        </div>
+                        {ing.components && ing.components.length > 0 && (
+                          <p className="mt-1 text-xs text-text-muted">
+                            В составе: {ing.components.join(", ")}
+                          </p>
+                        )}
+                        {ing.notes && (
+                          <p className="mt-0.5 text-xs text-text-muted">{ing.notes}</p>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
 

@@ -207,6 +207,39 @@
           "items": { "type": "string", "minLength": 1 }
         },
         "highlight_story": { "type": ["string", "null"] },
+        "description_source": {
+          "type": ["string", "null"],
+          "enum": ["venue", "example", null]
+        },
+        "portion": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "weight_g": { "type": ["number", "null"], "minimum": 0 },
+            "volume_ml": { "type": ["number", "null"], "minimum": 0 },
+            "pieces": { "type": ["integer", "null"], "minimum": 1 },
+            "servings": { "type": ["number", "null"], "minimum": 0 },
+            "notes": { "type": ["string", "null"] }
+          }
+        },
+        "ingredients": {
+          "description": "Embedded culinary ingredients (1 level nesting for complex sauces/patties). Not a separate entity; never overrides allergen triple logic.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "components": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "verified": { "type": "boolean" },
+              "notes": { "type": ["string", "null"] }
+            }
+          }
+        },
         "paired_with": {
           "type": "array",
           "uniqueItems": true,
@@ -240,6 +273,28 @@
                 { "type": "integer", "enum": [0, 1, 2, 3] },
                 { "type": "string", "const": "unknown" }
               ]
+            },
+            "richness": {
+              "type": "string",
+              "enum": ["light", "medium", "rich", "unknown"]
+            },
+            "cooking_method": {
+              "type": "string",
+              "enum": ["fried", "steamed", "grilled", "raw", "stir_fry", "baked", "boiled", "unknown"]
+            },
+            "serving_temp": {
+              "type": "string",
+              "enum": ["hot", "cold", "room", "unknown"]
+            },
+            "flavor_profile": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "dietary_tags": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "type": "string", "minLength": 1 }
             },
             "kid_friendly": { "type": ["boolean", "null"] },
             "shareable": { "type": ["boolean", "null"] }

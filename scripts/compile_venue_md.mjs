@@ -202,6 +202,26 @@ function compileMarkdown(mdText) {
         currentItem.venue_facts.push(content);
         continue;
       }
+      if (section === "menu" && currentItem && currentListKey === "ingredients") {
+        const segs = content.split("|").map((s) => s.trim());
+        const ing = { name: segs[0] };
+        for (const seg of segs.slice(1)) {
+          if (seg === "verified=true") ing.verified = true;
+          else if (seg === "verified=false") ing.verified = false;
+          else if (seg.startsWith("components=")) {
+            ing.components = seg
+              .slice("components=".length)
+              .split(",")
+              .map((x) => x.trim())
+              .filter(Boolean);
+          } else if (seg.startsWith("notes=")) {
+            ing.notes = seg.slice("notes=".length).trim() || null;
+          }
+        }
+        if (!currentItem.ingredients) currentItem.ingredients = [];
+        currentItem.ingredients.push(ing);
+        continue;
+      }
       if (section === "offers" && currentOffer && currentListKey === "includes_extras") {
         currentOffer.includes_extras.push(content);
         continue;
@@ -284,6 +304,22 @@ function compileMarkdown(mdText) {
         else if (kv.value !== "—") currentItem.venue_facts = [kv.value];
       } else if (kv.key === "highlight_story") {
         currentItem.highlight_story = parseNullableText(kv.value);
+      } else if (kv.key === "description_source") {
+        currentItem.description_source = parseNullableText(kv.value);
+      } else if (kv.key === "portion") {
+        const v = kv.value.trim();
+        if (v === "—" || v === "null" || v === "") {
+          currentItem.portion = null;
+        } else {
+          try {
+            currentItem.portion = JSON.parse(stripTicks(v));
+          } catch (err) {
+            throw new Error(`Line ${lineNo}: invalid portion JSON (${err.message})`);
+          }
+        }
+      } else if (kv.key === "ingredients") {
+        if (kv.value === "") currentListKey = "ingredients";
+        else if (kv.value === "—") currentItem.ingredients = [];
       } else if (kv.key === "paired_with") {
         currentItem.paired_with = parseInlineList(kv.value);
       } else if (kv.key === "contains") {

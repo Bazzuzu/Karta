@@ -18,6 +18,7 @@
 | [ADR-0009](0009-markdown-source-of-truth.md) | Markdown (`base_context.md`) как основной источник правды (с компиляцией в JSON) | Accepted | 2026-12-22 |
 | [ADR-0010](0010-localized-display-name.md) | Русские понятные названия блюд (`display_name`) рядом с `name_original` | Accepted | 2026-12-22 |
 | [ADR-0011](0011-external-ai-handoff-and-gh-pages.md) | Внешний ИИ гостя («Продолжить с ИИ») и статический хостинг GitHub Pages | Accepted | 2026-12-22 |
+| [ADR-0012](0012-menuitem-culinary-model-and-anon-llms.md) | Кулинарная модель `MenuItem` (`ingredients`, `portion`, `facets`) и анонимизированный `llms.txt` | Accepted | 2026-12-22 |
 
 ## Статусы
 - `Proposed` — варианты зафиксированы, финальный выбор ещё не сделан.

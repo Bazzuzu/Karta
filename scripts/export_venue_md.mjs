@@ -157,6 +157,25 @@ for (const cat of catOrder) {
       for (const f of item.venue_facts) out.push(`  - ${f}`);
     }
     out.push(`- **highlight_story:** ${item.highlight_story ?? "—"}`);
+    if (item.description_source) {
+      out.push(`- **description_source:** ${item.description_source}`);
+    }
+    if (item.portion) {
+      out.push(`- **portion:** \`${JSON.stringify(item.portion)}\``);
+    }
+    if (item.ingredients && item.ingredients.length > 0) {
+      out.push("- **ingredients:**");
+      for (const ing of item.ingredients) {
+        const segs = [ing.name];
+        if (ing.verified === true) segs.push("verified=true");
+        if (ing.verified === false) segs.push("verified=false");
+        if (ing.components && ing.components.length > 0) {
+          segs.push(`components=${ing.components.join(", ")}`);
+        }
+        if (ing.notes) segs.push(`notes=${ing.notes}`);
+        out.push(`  - ${segs.join(" | ")}`);
+      }
+    }
     out.push(`- **paired_with:** ${fmtInlineList(item.paired_with, true)}`);
     out.push(`- **contains:** ${fmtInlineList(item.allergens.contains)}`);
     out.push(`- **verified_free:** ${fmtInlineList(item.allergens.verified_free)}`);

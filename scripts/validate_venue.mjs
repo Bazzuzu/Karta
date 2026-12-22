@@ -194,12 +194,57 @@ function validateBaseContext(data, errors) {
       checkExactKeys(
         item,
         ["id", "dish_number", "category", "name_original", "price", "venue_facts", "highlight_story", "paired_with", "allergens", "facets"],
-        ["display_name"],
+        ["display_name", "description_source", "portion", "ingredients"],
         ictx,
         errors,
       );
       if ("display_name" in item && !isNullableString(item.display_name)) {
         errors.push(`${ictx}.display_name: expected string|null`);
+      }
+      if ("description_source" in item && item.description_source !== null && item.description_source !== "venue" && item.description_source !== "example") {
+        errors.push(`${ictx}.description_source: expected "venue"|"example"|null`);
+      }
+      if ("portion" in item && item.portion !== null) {
+        if (!isObject(item.portion)) {
+          errors.push(`${ictx}.portion: expected object|null`);
+        } else {
+          checkExactKeys(item.portion, [], ["weight_g", "volume_ml", "pieces", "servings", "notes"], `${ictx}.portion`, errors);
+          for (const nk of ["weight_g", "volume_ml", "servings"]) {
+            if (nk in item.portion && item.portion[nk] !== null && (typeof item.portion[nk] !== "number" || !Number.isFinite(item.portion[nk]) || item.portion[nk] < 0)) {
+              errors.push(`${ictx}.portion.${nk}: expected number >= 0 or null`);
+            }
+          }
+          if ("pieces" in item.portion && item.portion.pieces !== null && (!Number.isInteger(item.portion.pieces) || item.portion.pieces < 1)) {
+            errors.push(`${ictx}.portion.pieces: expected integer >= 1 or null`);
+          }
+          if ("notes" in item.portion && !isNullableString(item.portion.notes)) {
+            errors.push(`${ictx}.portion.notes: expected string|null`);
+          }
+        }
+      }
+      if ("ingredients" in item) {
+        if (!Array.isArray(item.ingredients)) {
+          errors.push(`${ictx}.ingredients: expected array`);
+        } else {
+          item.ingredients.forEach((ing, iidx) => {
+            const gctx = `${ictx}.ingredients[${iidx}]`;
+            if (!isObject(ing)) {
+              errors.push(`${gctx}: expected object`);
+              return;
+            }
+            checkExactKeys(ing, ["name"], ["components", "verified", "notes"], gctx, errors);
+            if (!isNonEmptyString(ing.name)) errors.push(`${gctx}.name: must be non-empty string`);
+            if ("components" in ing && (!Array.isArray(ing.components) || !ing.components.every(isNonEmptyString))) {
+              errors.push(`${gctx}.components: expected array of non-empty strings`);
+            }
+            if ("verified" in ing && typeof ing.verified !== "boolean") {
+              errors.push(`${gctx}.verified: expected boolean`);
+            }
+            if ("notes" in ing && !isNullableString(ing.notes)) {
+              errors.push(`${gctx}.notes: expected string|null`);
+            }
+          });
+        }
       }
       if (typeof item.id !== "string" || !ENTITY_ID_RE.test(item.id)) {
         errors.push(`${ictx}.id: invalid entity id (${JSON.stringify(item.id)})`);
@@ -260,6 +305,21 @@ function validateBaseContext(data, errors) {
         }
         if ("shareable" in item.facets && !isNullableBool(item.facets.shareable)) {
           errors.push(`${ictx}.facets.shareable: expected boolean|null`);
+        }
+        if ("richness" in item.facets && !["light", "medium", "rich", "unknown"].includes(item.facets.richness)) {
+          errors.push(`${ictx}.facets.richness: invalid value ${JSON.stringify(item.facets.richness)}`);
+        }
+        if ("cooking_method" in item.facets && !["fried", "steamed", "grilled", "raw", "stir_fry", "baked", "boiled", "unknown"].includes(item.facets.cooking_method)) {
+          errors.push(`${ictx}.facets.cooking_method: invalid value ${JSON.stringify(item.facets.cooking_method)}`);
+        }
+        if ("serving_temp" in item.facets && !["hot", "cold", "room", "unknown"].includes(item.facets.serving_temp)) {
+          errors.push(`${ictx}.facets.serving_temp: invalid value ${JSON.stringify(item.facets.serving_temp)}`);
+        }
+        if ("flavor_profile" in item.facets && (!Array.isArray(item.facets.flavor_profile) || !item.facets.flavor_profile.every(isNonEmptyString))) {
+          errors.push(`${ictx}.facets.flavor_profile: expected array of non-empty strings`);
+        }
+        if ("dietary_tags" in item.facets && (!Array.isArray(item.facets.dietary_tags) || !item.facets.dietary_tags.every(isNonEmptyString))) {
+          errors.push(`${ictx}.facets.dietary_tags: expected array of non-empty strings`);
         }
       }
     });

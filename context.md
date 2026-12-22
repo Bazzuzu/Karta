@@ -47,13 +47,16 @@
    * `story`: контекст заведения, факты, которые владелец хочет подчеркнуть.
    * `last_updated_at`: ISO timestamp для отображения свежести данных.
 2. **`MenuItem`** — блюдо или напиток:
-   * **Ядро:** `id`, `dish_number` (nullable), `category`, `name_original`, `price`, `venue_facts` (только подтвержденные факты о составе/порции/происхождении), `highlight_story` (почему это стоит заказать / за что платит гость), `paired_with` (массив ID других `MenuItem`).
+   * **Ядро:** `id`, `dish_number` (nullable), `category`, `name_original`, `display_name` (понятное локализованное название, [ADR-0010](docs/decisions/0010-localized-display-name.md)), `price`, `venue_facts` (подтверждённые факты о составе/порции/происхождении), `highlight_story` (краткое описание), `description_source` (`"venue" | "example" | null`), `paired_with` (массив ID других `MenuItem`).
+   * **Кулинарный слой (опционально, [ADR-0012](docs/decisions/0012-menuitem-culinary-model-and-anon-llms.md)):**
+     * `ingredients`: массив `{ name, components?, verified?, notes? }` (1 уровень вложенности для сложных соусов/котлет — без отдельной сущности!).
+     * `portion`: `{ weight_g?, volume_ml?, pieces?, servings?, notes? }` (неизвестные поля — `null`).
    * **Аллергены (строгая тройная логика, EU Reg 1169/2011):**
      * `contains`: `string[]` (подтвержденно есть)
      * `verified_free`: `string[]` (подтвержденно владельцем отсутствует)
      * `notes`: `string | null` (например, риск перекрестного загрязнения в общем воке)
      * *Любой аллерген, отсутствующий в обоих списках, считается `unknown`.*
-   * **Гибкие `facets` (под специфику кухни):** для азиатской кухни — `spiciness` (`0..3 | unknown`), `kid_friendly` (`boolean | null`), `shareable` (`boolean | null`).
+   * **Гибкие `facets` (под специфику кухни):** `spiciness` (`0..3 | unknown`), `richness` (`light | medium | rich | unknown`), `cooking_method` (`fried | steamed | grilled | raw | stir_fry | baked | boiled | unknown`), `serving_temp` (`hot | cold | room | unknown`), `flavor_profile` (`string[]`), `dietary_tags` (`string[]`), `kid_friendly` (`boolean | null`), `shareable` (`boolean | null`).
 3. **`MenuOffer`** — комбо, бизнес-ланчи (*Menú del día*), сеты:
    * `id`, `name`, `price`, `included_groups` (ссылки на `MenuItem` или списки опций), `includes_extras` (напиток/десерт/кофе/рис).
    * `availability_rules`: дни недели, временные слоты, исключения по праздникам.
@@ -117,7 +120,7 @@
 - [x] Уточнить язык старта MVP: начинаем с русского (`ru`), `name_original` сохраняем без перевода; позже добавляем `es`, `en`, `de`, `fr` ([ADR-0006](docs/decisions/0006-ru-first-language.md)).
 - [x] Собрать `schemas/venue.schema.json` (14 аллергенов EU Reg 1169/2011) и базовый валидатор `scripts/validate_venue.mjs`.
 - [x] Зафиксировать требования по доступности (a11y): WCAG 2.2 AA+, ориентир EN 301 549 / EAA ([ADR-0007](docs/decisions/0007-accessibility-standards.md)).
-- [x] Оцифровано и обогащено меню `yaho` (`109` позиций, `5` офферов) — основной источник правды переведён в [data/venues/yaho/base_context.md](data/venues/yaho/base_context.md) ([ADR-0009](docs/decisions/0009-markdown-source-of-truth.md)), `base_context.json` генерируется автоматически.
+- [x] Оцифровано меню `yaho`: в активном [data/venues/yaho/base_context.md](data/venues/yaho/base_context.md) оставлено **15 эталонных блюд** и **2 оффера** по модели [ADR-0012](docs/decisions/0012-menuitem-culinary-model-and-anon-llms.md); остальные **94 позиции** вынесены в [data/venues/yaho/archive_items.md](data/venues/yaho/archive_items.md).
 - [x] Добавлены адрес, телефон, расписание (`Europe/Madrid`, выходной — вторник), доступность для колясок, парковка и логистика `yaho` из Google Business Profile.
 - [x] Добавлены понятные русские названия блюд (`display_name`) рядом с `name_original` для всех 109 позиций `yaho` ([ADR-0010](docs/decisions/0010-localized-display-name.md)).
 - [x] Настроен GitHub Actions CI ([.github/workflows/validate.yml](.github/workflows/validate.yml)) и собран каркас мобильного SSR-приложения (`app/`, `components/`, `lib/`) с дизайн-токенами, a11y, Schema.org, `/yaho/llms.txt` и `POST /api/chat`.
