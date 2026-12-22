@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Karta — Web Share API Test (iOS)</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --fg: #1c1c1a;
+      --muted: #5c5b55;
+      --border: #dcdad3;
+      --accent: #1c1c1a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.45;
+      max-width: 520px;
+      margin-inline: auto;
+    }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    p.meta { font-size: 13px; color: var(--muted); margin: 0 0 18px; }
+    .stack { display: grid; gap: 12px; margin-bottom: 18px; }
+    button {
+      appearance: none;
+      width: 100%;
+      padding: 15px 16px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 12px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      text-align: left;
+    }
+    button.secondary {
+      background: #fff;
+      color: var(--fg);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    button small {
+      display: block;
+      font-weight: 400;
+      font-size: 12px;
+      opacity: 0.8;
+      margin-top: 3px;
+    }
+    .diag {
+      font-size: 13px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #faf9f6;
+      margin-bottom: 14px;
+    }
+    .diag div { margin: 2px 0; }
+    pre {
+      margin: 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f4f3ef;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 90px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Web Share API Test</h1>
+  <p class="meta">Проверка приёма меню приложениями ИИ на iPhone (ChatGPT, Claude, Gemini и др.)</p>
+
+  <div class="diag" id="diag">Загрузка меню и проверка API…</div>
+
+  <div class="stack">
+    <button id="btnText" disabled>
+      1. Поделиться как текст (промпт + меню)
+      <small>navigator.share({ text }) — без URL и без файла</small>
+    </button>
+
+    <button id="btnFile" class="secondary" disabled>
+      2. Поделиться файлом menu.txt
+      <small>navigator.share({ files: [File] }) — text/plain</small>
+    </button>
+  </div>
+
+  <pre id="log">Лог событий:</pre>
+
+  <script>
+    const MENU_URL = "https://bazzuzu.github.io/Karta/yaho/llms.txt";
+    const PROMPT_PREFIX =
+      "Я в ресторане, помоги сориентироваться по меню ниже. " +
+      "Опирайся только на этот текст, указывай номера блюд #, учти мои вкусы и отвечай живо, как друг за столом.\n\n";
+
+    const FALLBACK_MENU =
+      "# Restaurant in Dénia (fallback sample)\n" +
+      "- #12 \"Goyza de cerdo (4 ud.)\" — 5,50 € | icons: gluten, soybeans\n" +
+      "- #33 \"Pato a la Pekinesa\" — 15,95 € | icons: gluten, sulphites\n" +
+      "- #43 \"Ternera Si-Chuan picante\" — 9,95 € | spicy:3/3\n";
+
+    const diagEl = document.getElementById("diag");
+    const logEl = document.getElementById("log");
+    const btnText = document.getElementById("btnText");
+    const btnFile = document.getElementById("btnFile");
+
+    let preparedText = "";
+    let preparedFile = null;
+
+    function addLog(msg) {
+      const time = new Date().toLocaleTimeString();
+      logEl.textContent += `\n[${time}] ${msg}`;
+    }
+
+    async function init() {
+      const hasShare = typeof navigator.share === "function";
+      const hasCanShare = typeof navigator.canShare === "function";
+
+      let rawMenu = FALLBACK_MENU;
+      let sourceLabel = "встроенная заглушка (fetch не удался)";
+
+      try {
+        const res = await fetch(MENU_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        rawMenu = await res.text();
+        sourceLabel = "живой llms.txt";
+      } catch (err) {
+        addLog(`Fetch fallback: ${err.message}`);
+      }
+
+      preparedText = PROMPT_PREFIX + rawMenu;
+      preparedFile = new File([preparedText], "menu.txt", { type: "text/plain" });
+
+      const canShareText = hasCanShare ? navigator.canShare({ text: preparedText }) : hasShare;
+      const canShareFile = hasCanShare ? navigator.canShare({ files: [preparedFile] }) : false;
+
+      const kb = (preparedFile.size / 1024).toFixed(1);
+
+      diagEl.innerHTML = [
+        `<div><strong>Источник:</strong> ${sourceLabel} (${kb} КБ, ${preparedText.length} симв.)</div>`,
+        `<div><strong>HTTPS / Secure Context:</strong> ${window.isSecureContext ? "да" : "НЕТ (Share не сработает)"}</div>`,
+        `<div><strong>navigator.share:</strong> ${hasShare ? "поддерживается" : "нет"}</div>`,
+        `<div><strong>canShare(text):</strong> ${canShareText ? "да" : "нет"} | <strong>canShare(files):</strong> ${canShareFile ? "да" : "нет"}</div>`
+      ].join("");
+
+      btnText.disabled = !hasShare;
+      btnFile.disabled = !(hasShare && canShareFile);
+      addLog(`Готово к тесту (${kb} КБ).`);
+    }
+
+    // Важно: вызов navigator.share строго синхронно в обработчике клика
+    btnText.addEventListener("click", () => {
+      addLog("Открываю Share Sheet (text)...");
+      navigator.share({ text: preparedText })
+        .then(() => addLog("Успешно: текст передан."))
+        .catch((err) => addLog(`Статус (text): ${err.name} — ${err.message}`));
+    });
+
+    btnFile.addEventListener("click", () => {
+      addLog("Открываю Share Sheet (menu.txt)...");
+      navigator.share({ files: [preparedFile] })
+        .then(() => addLog("Успешно: файл menu.txt передан."))
+        .catch((err) => addLog(`Статус (file): ${err.name} — ${err.message}`));
+    });
+
+    init();
+  </script>
+</body>
+</html>
