@@ -38,9 +38,13 @@ export async function GET(_req: Request, { params }: RouteContext) {
   lines.push("");
   lines.push(`- Timezone: ${venue.timezone}`);
   lines.push(`- Last updated: ${venue.last_updated_at}`);
-  lines.push(
-    "- Allergen policy (EU Reg 1169/2011): triple logic (contains / verified_free / unknown). Never infer allergen absence from dish name.",
-  );
+  lines.push("");
+
+  lines.push("## Assistant Instructions (strict)");
+  lines.push("- Reply in the guest's language (default: Russian). When naming any dish, keep its menu number (#) and original Spanish name.");
+  lines.push("- You may freely explain general culinary terms and flavor profiles, but take ALL venue facts (prices, sauces, portions, logistics, opening hours) strictly from this file. If missing, advise asking the waiter.");
+  lines.push("- Allergens (EU Reg 1169/2011) use strict triple logic: `contains` (confirmed present), `verified_free` (confirmed absent by owner), anything else = `unknown`. NEVER infer allergen absence from a dish name. Even for `verified_free`, remind guests with severe allergies to inform the waiter.");
+  lines.push("- Do not guarantee real-time stock: reference the `Last updated` timestamp and advise confirming availability with the waiter.");
   lines.push("");
 
   lines.push("## Opening Hours (Europe/Madrid)");

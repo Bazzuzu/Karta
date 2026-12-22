@@ -40,17 +40,12 @@ export function buildShortDeepLinkPrompt(
   llmsUrl: string,
   focusedItem: MenuItem | null,
 ): string {
-  const focusLine = focusedItem
-    ? `Меня интересует блюдо: ${focusedItem.dish_number ? `№${focusedItem.dish_number} ` : ""}${itemTitle(focusedItem)} (${focusedItem.name_original}).`
-    : "Помоги выбрать блюда и ответь на мои вопросы по меню.";
-
-  return [
-    `Ты помощник по меню ресторана «${venueName}».`,
-    `Если у тебя есть доступ к ссылкам, прочитай актуальные данные здесь: ${llmsUrl}`,
-    `Если ссылка не открывается, я вставлю полный текст меню следующим сообщением (он уже скопирован в буфер обмена).`,
-    "Строгие правила: отвечай по-русски; сохраняй оригинальное название и номер блюда (№) из меню; факты о заведении и ценах бери только из данных (не выдумывай); по аллергенам (EU Reg 1169/2011) не делай выводов по названию блюда — всё, чего нет в verified_free, считается «неизвестно» (советуй уточнить у официанта).",
-    focusLine,
-  ].join("\n\n");
+  const venueLink = `[${venueName}](${llmsUrl})`;
+  if (focusedItem) {
+    const num = focusedItem.dish_number ? `№${focusedItem.dish_number} ` : "";
+    return `Расскажи подробнее про ${num}${itemTitle(focusedItem)} (${focusedItem.name_original}) в ${venueLink}.`;
+  }
+  return `Помоги выбрать блюда в ${venueLink}.`;
 }
 
 export function buildFullHandoffContext(params: {
