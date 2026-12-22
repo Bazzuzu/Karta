@@ -78,30 +78,30 @@ export function buildShortDeepLinkPrompt(
 
   if (lang === "es") {
     return focusedItem
-      ? `Cuéntame más sobre ${dishRef} en ${venueLink}. Respóndeme en español.`
-      : `Ayúdame a elegir platos en ${venueLink}. Respóndeme en español.`;
+      ? `Quiero conocer el restaurante ${venueLink} — cuéntame sobre ${dishRef}.`
+      : `Quiero conocer el restaurante ${venueLink}.`;
   }
   if (lang === "en") {
     return focusedItem
-      ? `Tell me more about ${dishRef} at ${venueLink}. Please reply in English.`
-      : `Help me choose dishes at ${venueLink}. Please reply in English.`;
+      ? `I'd like to explore ${venueLink} — tell me about ${dishRef}.`
+      : `I'd like to explore ${venueLink}.`;
   }
   if (lang === "de") {
     return focusedItem
-      ? `Erzähl mir mehr über ${dishRef} im ${venueLink}. Bitte antworte auf Deutsch.`
-      : `Hilf mir bei der Auswahl im ${venueLink}. Bitte antworte auf Deutsch.`;
+      ? `Ich möchte das Restaurant ${venueLink} kennenlernen — erzähl mir mehr über ${dishRef}.`
+      : `Ich möchte das Restaurant ${venueLink} kennenlernen.`;
   }
   if (lang === "fr") {
     return focusedItem
-      ? `Parle-moi de ${dishRef} chez ${venueLink}. Réponds-moi en français.`
-      : `Aide-moi à choisir des plats chez ${venueLink}. Réponds-moi en français.`;
+      ? `Je souhaite découvrir le restaurant ${venueLink} — parle-moi de ${dishRef}.`
+      : `Je souhaite découvrir le restaurant ${venueLink}.`;
   }
   // ru
   if (focusedItem) {
     const num = focusedItem.dish_number ? `№${focusedItem.dish_number} ` : "";
-    return `Расскажи подробнее про ${num}${itemTitle(focusedItem)} (${focusedItem.name_original}) в ${venueLink}.`;
+    return `Я хочу ознакомиться с рестораном ${venueLink} — расскажи про ${num}${itemTitle(focusedItem)} (${focusedItem.name_original}).`;
   }
-  return `Помоги выбрать блюда в ${venueLink}.`;
+  return `Я хочу ознакомиться с рестораном ${venueLink}.`;
 }
 
 export function buildFullHandoffContext(params: {
