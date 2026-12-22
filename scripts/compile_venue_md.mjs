@@ -518,6 +518,7 @@ function lintRenderedTxt(txtPath, offers) {
     ["телефон", /телефон/iu],
     ["owner confirmed", /owner\s+confirmed/iu],
     ["владелец подтвердил", /владелец\s+подтвердил/iu],
+    ["на фото", /на\s+фото/iu],
   ]) {
     if (re.test(txt)) {
       txtErrors.push(`${txtPath}: contains forbidden schema/legacy leak "${label}"`);

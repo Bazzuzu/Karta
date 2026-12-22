@@ -109,59 +109,6 @@
 - **allergens_notes:** Не отмечены, но вероятны: моллюски (molluscs — осьминог), рыба (fish — бульон даси) и соя (soybeans) в соусе. Уточняйте у официанта.
 - **facets:** `{"spiciness":0,"kid_friendly":null,"shareable":true}`
 
-#### №12 — Goyza de cerdo (4 ud.) · 5.50 € (`yaho_12`)
-- **display_name:** Жареные пельмени гёдза со свининой (4 шт.)
-- **venue_facts:**
-  - Свинина, 4 шт. в порции
-- **highlight_story:** Японские пельмени с контрастной текстурой: тонкое хрустящее поджаренное донышко, нежный верх и сочная свиная начинка.
-- **description_source:** `ai_draft`
-- **portion:** `{"pieces":4}`
-- **ingredients:**
-  - Свинина | source=menu_card
-  - Тонкое пшеничное тесто | source=ai_typical | components=пшеничная мука, вода, соль
-  - Начинка и приправы | source=ai_typical | components=пекинская капуста, чеснок, имбирь, соевый соус
-  - Соус для макания | source=ai_typical | components=соевый соус, рисовый уксус, кунжутное масло
-- **paired_with:** `yaho_22`, `yaho_21`
-- **contains:** gluten, soybeans
-- **verified_free:** —
-- **allergens_notes:** Вероятно присутствие кунжута (sesame) в соусе и глютена/сои в маринаде — уточняйте у официанта.
-- **facets:** `{"spiciness":0,"kid_friendly":true,"shareable":true,"dietary_tags":["contains_pork"]}`
-
-#### №13 — Dim-Sum mixto (4 ud.) · 5.50 € (`yaho_13`)
-- **display_name:** Паровое ассорти пельменей со свининой и овощами (димсам, 4 шт.)
-- **venue_facts:**
-  - Приготовление на пару, свинина и овощи, 4 шт. в порции
-- **highlight_story:** Лёгкий и мягкий старт ужина без жарки: ассорти паровых пельменей.
-- **description_source:** `ai_draft`
-- **portion:** `{"pieces":4}`
-- **ingredients:**
-  - Свинина | source=menu_card
-  - Овощи | source=menu_card
-  - Оболочка теста | source=ai_typical | components=пшеничная мука, крахмал, вода
-  - Приправы и соус | source=ai_typical | components=кунжутное масло, соевый соус
-- **paired_with:** `yaho_22`, `yaho_28`
-- **contains:** gluten, soybeans
-- **verified_free:** —
-- **allergens_notes:** Вероятны кунжут (sesame), соя и глютен в соусах и маринадах — уточняйте у официанта.
-- **facets:** `{"spiciness":0,"kid_friendly":true,"shareable":true,"dietary_tags":["contains_pork"]}`
-
-#### №14 — Brochetas de pollo Satay (2 ud.) · 5.95 € (`yaho_14`)
-- **display_name:** Куриные шашлычки в арахисовом соусе (сатай, 2 шт.)
-- **venue_facts:**
-  - Курица, арахисовый соус, 2 шпажки в порции
-- **highlight_story:** Сочная курица на шпажках в густом, слегка сладковатом ореховом соусе.
-- **description_source:** `ai_draft`
-- **portion:** `{"pieces":2}`
-- **ingredients:**
-  - Курица | source=menu_card
-  - Арахисовый соус (крем) | source=menu_card
-  - Маринад и специи | source=ai_typical | components=соевый соус, кокосовое молоко, лайм, чеснок, специи
-- **paired_with:** `yaho_65`, `yaho_21`
-- **contains:** soybeans, peanuts
-- **verified_free:** —
-- **allergens_notes:** Вероятен глютен (gluten) в соевом соусе маринада и перекрёстное загрязнение древесными орехами (nuts) — уточняйте у официанта.
-- **facets:** `{"spiciness":0,"kid_friendly":null,"shareable":true}`
-
 #### №2 — Pincho de Mongolia (cerdo) (2 ud.) · 4.95 € (`yaho_2`)
 - **display_name:** Свиные шашлычки по-монгольски (2 шт.)
 - **venue_facts:** Свинина; 2 шт. в порции
@@ -216,7 +163,60 @@
 - **venue_facts:** —
 - **contains:** gluten, crustaceans, milk
 - **verified_free:** —
-- **allergens_notes:** Внимание: на фото меню у жареного сыра указан значок ракообразных (crustaceans) — вероятно перекрёстное загрязнение во фритюре или опечатка; уточнить.
+- **allergens_notes:** Внимание: в меню у жареного сыра указан значок ракообразных (crustaceans) — вероятно перекрёстное загрязнение во фритюре или опечатка; уточнить.
+
+#### №12 — Goyza de cerdo (4 ud.) · 5.50 € (`yaho_12`)
+- **display_name:** Жареные пельмени гёдза со свининой (4 шт.)
+- **venue_facts:**
+  - Свинина, 4 шт. в порции
+- **highlight_story:** Японские пельмени с контрастной текстурой: тонкое хрустящее поджаренное донышко, нежный верх и сочная свиная начинка.
+- **description_source:** `ai_draft`
+- **portion:** `{"pieces":4}`
+- **ingredients:**
+  - Свинина | source=menu_card
+  - Тонкое пшеничное тесто | source=ai_typical | components=пшеничная мука, вода, соль
+  - Начинка и приправы | source=ai_typical | components=пекинская капуста, чеснок, имбирь, соевый соус
+  - Соус для макания | source=ai_typical | components=соевый соус, рисовый уксус, кунжутное масло
+- **paired_with:** `yaho_22`, `yaho_21`
+- **contains:** gluten, soybeans
+- **verified_free:** —
+- **allergens_notes:** Вероятно присутствие кунжута (sesame) в соусе и глютена/сои в маринаде — уточняйте у официанта.
+- **facets:** `{"spiciness":0,"kid_friendly":true,"shareable":true,"dietary_tags":["contains_pork"]}`
+
+#### №13 — Dim-Sum mixto (4 ud.) · 5.50 € (`yaho_13`)
+- **display_name:** Паровое ассорти пельменей со свининой и овощами (димсам, 4 шт.)
+- **venue_facts:**
+  - Приготовление на пару, свинина и овощи, 4 шт. в порции
+- **highlight_story:** Лёгкий и мягкий старт ужина без жарки: ассорти паровых пельменей.
+- **description_source:** `ai_draft`
+- **portion:** `{"pieces":4}`
+- **ingredients:**
+  - Свинина | source=menu_card
+  - Овощи | source=menu_card
+  - Оболочка теста | source=ai_typical | components=пшеничная мука, крахмал, вода
+  - Приправы и соус | source=ai_typical | components=кунжутное масло, соевый соус
+- **paired_with:** `yaho_22`, `yaho_28`
+- **contains:** gluten, soybeans
+- **verified_free:** —
+- **allergens_notes:** Вероятны кунжут (sesame), соя и глютен в соусах и маринадах — уточняйте у официанта.
+- **facets:** `{"spiciness":0,"kid_friendly":true,"shareable":true,"dietary_tags":["contains_pork"]}`
+
+#### №14 — Brochetas de pollo Satay (2 ud.) · 5.95 € (`yaho_14`)
+- **display_name:** Куриные шашлычки в арахисовом соусе (сатай, 2 шт.)
+- **venue_facts:**
+  - Курица, арахисовый соус, 2 шпажки в порции
+- **highlight_story:** Сочная курица на шпажках в густом, слегка сладковатом ореховом соусе.
+- **description_source:** `ai_draft`
+- **portion:** `{"pieces":2}`
+- **ingredients:**
+  - Курица | source=menu_card
+  - Арахисовый соус (крем) | source=menu_card
+  - Маринад и специи | source=ai_typical | components=соевый соус, кокосовое молоко, лайм, чеснок, специи
+- **paired_with:** `yaho_65`, `yaho_21`
+- **contains:** soybeans, peanuts
+- **verified_free:** —
+- **allergens_notes:** Вероятен глютен (gluten) в соевом соусе маринада и перекрёстное загрязнение древесными орехами (nuts) — уточняйте у официанта.
+- **facets:** `{"spiciness":0,"kid_friendly":null,"shareable":true}`
 
 #### №18 — Gambas y verduras en tempura · 7.95 € (`yaho_18`)
 - **display_name:** Креветки и овощи в лёгком хрустящем кляре
@@ -364,14 +364,14 @@
 - **venue_facts:** Курица с луком-пореем и шампиньонами, немного острая
 - **contains:** gluten, peanuts, soybeans
 - **verified_free:** —
-- **allergens_notes:** Уточнить третий значок аллергена (на фото похож на peanuts/egg/soy).
+- **allergens_notes:** Часть значков аллергенов требует уточнения у официанта.
 
 #### №32 — Pollo Gon-Bao · 8.95 € (`yaho_32`)
 - **display_name:** Острая курица Гунбао с овощами
 - **venue_facts:** Обжарена с овощами, острая (picante)
 - **contains:** —
 - **verified_free:** —
-- **allergens_notes:** Значки аллергенов на фото меню отсутствуют — статус всех аллергенов unknown; уточнить (традиционно может содержать арахис/сою).
+- **allergens_notes:** Значки аллергенов в меню отсутствуют — статус всех аллергенов unknown; традиционно может содержать арахис/сою, уточнить.
 
 #### №32a — Fingers de pollo con mango · 8.95 € (`yaho_32a`)
 - **display_name:** Куриное филе полосками с соусом манго
@@ -385,7 +385,7 @@
 - **venue_facts:** Курица с миндалём
 - **contains:** —
 - **verified_free:** —
-- **allergens_notes:** значки не указаны; в названии указан миндаль (nuts) — уточнить.
+- **allergens_notes:** в названии указан миндаль (nuts) — уточнить.
 
 ### Утка
 
@@ -429,7 +429,49 @@
 - **verified_free:** —
 - **allergens_notes:** —
 
-### Говядина
+### Свинина и говядина
+
+#### №37 — Cerdo agridulce · 8.95 € (`yaho_37`)
+- **display_name:** Свинина в кисло-сладком соусе
+- **venue_facts:** Свинина в кисло-сладком соусе
+- **contains:** gluten, soybeans
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### №38 — Cerdo picante Coreano · 8.95 € (`yaho_38`)
+- **display_name:** Острая свинина по-корейски
+- **venue_facts:** Острая свинина по-корейски
+- **contains:** milk
+- **verified_free:** —
+- **allergens_notes:** Значок перца не проставлен, но слово 'picante' есть в названии — степень остроты unknown.
+
+#### №39 — Solomillo con salsa teriyaki · 13.95 € (`yaho_39`)
+- **display_name:** Говяжья вырезка в соусе терияки
+- **venue_facts:** Вырезка с соусом терияки
+- **contains:** gluten, soybeans, milk, sesame
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### №40 — Entrecot · 19.00 € (`yaho_40`)
+- **display_name:** Стейк антрекот
+- **venue_facts:** —
+- **contains:** milk
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### №41 — Entrecot de Angus · 27.00 € (`yaho_41`)
+- **display_name:** Стейк антрекот из говядины Angus
+- **venue_facts:** —
+- **contains:** milk
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### №42 — Ternera Tie-Bang · 9.95 € (`yaho_42`)
+- **display_name:** Говядина на горячей тарелке со сливочным маслом и луком
+- **venue_facts:** Говядина, сливочное масло, лук и зелёный лук
+- **contains:** milk
+- **verified_free:** —
+- **allergens_notes:** —
 
 #### №43 — Ternera Si-Chuan picante · 9.95 € (`yaho_43`)
 - **display_name:** Говядина по-сычуаньски (очень острая)
@@ -448,7 +490,42 @@
 - **allergens_notes:** Вероятен кунжут (sesame), а также дополнительная соя и глютен в соусах и маринадах; общий вок — риск перекрёстного загрязнения.
 - **facets:** `{"spiciness":3,"kid_friendly":false,"shareable":true}`
 
+#### №44 — Ternera con bambú y setas · 9.50 € (`yaho_44`)
+- **display_name:** Говядина с бамбуком и грибами
+- **venue_facts:** Говядина с бамбуком и грибами
+- **contains:** gluten, soybeans
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### №44b — Estofado de ternera thailandesa · 9.50 € (`yaho_44b`)
+- **display_name:** Тушёная говядина в тайском соусе
+- **venue_facts:** Тушёная говядина в тайском соусе
+- **contains:** milk
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### №45 — Entrecot Wagyu · 41.00 € (`yaho_45`)
+- **display_name:** Стейк антрекот Wagyu
+- **venue_facts:** —
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** —
+
 ### Рыба и морепродукты
+
+#### №48 — Calamar Tie-Bang · 11.50 € (`yaho_48`)
+- **display_name:** Кальмар на горячей тарелке
+- **venue_facts:** —
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** блюдо из кальмара (вероятно molluscs), уточнить.
+
+#### №49 — Salmón a la plancha con salsa teriyaki y sésamo · 13.95 € (`yaho_49`)
+- **display_name:** Лосось на гриле с терияки и кунжутом
+- **venue_facts:** —
+- **contains:** fish, sesame
+- **verified_free:** —
+- **allergens_notes:** В названии указан соус терияки, но значки gluten/soybeans не проставлены — уточнить.
 
 #### №50 — Tartar de Salmón · 10.50 € (`yaho_50`)
 - **display_name:** Тартар из свежего лосося
@@ -465,20 +542,6 @@
 - **verified_free:** —
 - **allergens_notes:** Вероятны кунжут (sesame), соя (soybeans) и глютен (gluten) в заправке и маринадах; сырая рыба — учитывайте индивидуальные ограничения.
 - **facets:** `{"spiciness":0,"kid_friendly":false,"shareable":false,"dietary_tags":["raw_fish"]}`
-
-#### №48 — Calamar Tie-Bang · 11.50 € (`yaho_48`)
-- **display_name:** Кальмар на горячей тарелке
-- **venue_facts:** —
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны — блюдо из кальмара (вероятно molluscs), уточнить.
-
-#### №49 — Salmón a la plancha con salsa teriyaki y sésamo · 13.95 € (`yaho_49`)
-- **display_name:** Лосось на гриле с терияки и кунжутом
-- **venue_facts:** —
-- **contains:** fish, sesame
-- **verified_free:** —
-- **allergens_notes:** В названии указан соус терияки, но значки gluten/soybeans не проставлены — уточнить.
 
 #### №51 — Tartar de Atún · 11.50 € (`yaho_51`)
 - **display_name:** Тартар из свежего тунца
@@ -545,21 +608,6 @@
 
 ### Рис
 
-#### №65 — Arroz jazmín · 2.50 € (`yaho_65`)
-- **display_name:** Белый ароматный жасминовый рис
-- **venue_facts:**
-  - Белый рис
-- **highlight_story:** Рассыпчатый белый рис с лёгким ароматом — нейтральный гарнир к карри и острым блюдам.
-- **description_source:** `ai_draft`
-- **portion:** `{"servings":1}`
-- **ingredients:**
-  - Белый рис жасмин | source=menu_card
-- **paired_with:** `yaho_28`, `yaho_43`, `yaho_33`
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** В меню значки аллергенов не отмечены — все аллергены имеют статус unknown. Уточняйте у официанта наличие масла, соусов и риск перекрёстного загрязнения на кухне.
-- **facets:** `{"spiciness":0,"kid_friendly":true,"shareable":true}`
-
 #### №61 — Arroz frito · 5.25 € (`yaho_61`)
 - **display_name:** Жареный рис с беконом, яйцом и овощами
 - **venue_facts:** Рис tres delicias с беконом, овощами, луком-пореем, яйцом и морковью
@@ -568,7 +616,7 @@
 - **allergens_notes:** —
 
 #### №62 — Arroz "Yaho" · 6.95 € (`yaho_62`)
-- **display_name:** Фирменный рис «Yaho» (курица, креветки, соя)
+- **display_name:** Фирменный рис (курица, креветки, соя)
 - **venue_facts:** Рис, овощи, креветки, курица, обжаренные с соевым соусом
 - **contains:** gluten, crustaceans, eggs, soybeans
 - **verified_free:** —
@@ -588,6 +636,21 @@
 - **verified_free:** —
 - **allergens_notes:** —
 
+#### №65 — Arroz jazmín · 2.50 € (`yaho_65`)
+- **display_name:** Белый ароматный жасминовый рис
+- **venue_facts:**
+  - Белый рис
+- **highlight_story:** Рассыпчатый белый рис с лёгким ароматом — нейтральный гарнир к карри и острым блюдам.
+- **description_source:** `ai_draft`
+- **portion:** `{"servings":1}`
+- **ingredients:**
+  - Белый рис жасмин | source=menu_card
+- **paired_with:** `yaho_28`, `yaho_43`, `yaho_33`
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** В меню значки аллергенов не отмечены — все аллергены имеют статус unknown. Уточняйте у официанта наличие масла, соусов и риск перекрёстного загрязнения на кухне.
+- **facets:** `{"spiciness":0,"kid_friendly":true,"shareable":true}`
+
 #### №66 — Arroz japonés · 7.95 € (`yaho_66`)
 - **display_name:** Японский жареный рис с говядиной и креветками
 - **venue_facts:** Жареный рис с перцем, говядиной и рублеными креветками в соусе терияки
@@ -597,28 +660,8 @@
 
 ### Лапша
 
-#### №71 — Fideos de Pad Thai · 8.25 € (`yaho_71`)
-- **display_name:** Тайская рисовая лапша Пад Тай с креветками и мясом
-- **venue_facts:**
-  - Широкая рисовая лапша с креветками, мясом, овощами и тайским соусом
-- **highlight_story:** Широкая эластичная рисовая лапша с кисло-сладко-пряным вкусом, креветками, мясом, овощами и лёгкой остротой.
-- **description_source:** `ai_draft`
-- **portion:** `{"servings":1}`
-- **ingredients:**
-  - Широкая рисовая лапша | source=menu_card
-  - Креветки | source=menu_card
-  - Мясо | source=menu_card
-  - Овощи | source=menu_card
-  - Тайский соус Пад Тай | source=ai_typical | components=паста тамаринда, рыбный соус, сахар, соевый соус, лайм, перец чили
-  - Дроблёный арахис | source=ai_typical
-- **paired_with:** `yaho_21`, `yaho_12`
-- **contains:** gluten, crustaceans, soybeans, milk, peanuts, nuts
-- **verified_free:** —
-- **allergens_notes:** В тайском соусе вероятен рыбный соус (fish); готовится в общем воке — риск перекрёстного загрязнения.
-- **facets:** `{"spiciness":1,"kid_friendly":null,"shareable":true}`
-
 #### №67 — Tallarines "Yaho" · 6.95 € (`yaho_67`)
-- **display_name:** Фирменная лапша «Yaho» (мясо, креветки, овощи)
+- **display_name:** Фирменная лапша (мясо, креветки, овощи)
 - **venue_facts:** Лапша с яйцом, овощами, мясом, креветками и небольшим количеством соевого соуса
 - **contains:** gluten, crustaceans, eggs, soybeans, milk, nuts
 - **verified_free:** —
@@ -645,6 +688,26 @@
 - **verified_free:** —
 - **allergens_notes:** —
 
+#### №71 — Fideos de Pad Thai · 8.25 € (`yaho_71`)
+- **display_name:** Тайская рисовая лапша Пад Тай с креветками и мясом
+- **venue_facts:**
+  - Широкая рисовая лапша с креветками, мясом, овощами и тайским соусом
+- **highlight_story:** Широкая эластичная рисовая лапша с кисло-сладко-пряным вкусом, креветками, мясом, овощами и лёгкой остротой.
+- **description_source:** `ai_draft`
+- **portion:** `{"servings":1}`
+- **ingredients:**
+  - Широкая рисовая лапша | source=menu_card
+  - Креветки | source=menu_card
+  - Мясо | source=menu_card
+  - Овощи | source=menu_card
+  - Тайский соус Пад Тай | source=ai_typical | components=паста тамаринда, рыбный соус, сахар, соевый соус, лайм, перец чили
+  - Дроблёный арахис | source=ai_typical
+- **paired_with:** `yaho_21`, `yaho_12`
+- **contains:** gluten, crustaceans, soybeans, milk, peanuts, nuts
+- **verified_free:** —
+- **allergens_notes:** В тайском соусе вероятен рыбный соус (fish); готовится в общем воке — риск перекрёстного загрязнения.
+- **facets:** `{"spiciness":1,"kid_friendly":null,"shareable":true}`
+
 #### №72 — Fideos de arroz de Singapur · 7.95 € (`yaho_72`)
 - **display_name:** Рисовая лапша «Сингапур» в остром карри
 - **venue_facts:** Тонкая рисовая лапша в остром соусе карри с овощами, креветками и мясом
@@ -653,6 +716,13 @@
 - **allergens_notes:** —
 
 ### Детское меню
+
+#### №73 — Combinado · 6.25 € (`yaho_73`)
+- **display_name:** Детское комбо: яйцо, куриная грудка, сосиска и картофель
+- **venue_facts:** Яйцо с куриной грудкой, сосиской и картофелем
+- **contains:** gluten, eggs
+- **verified_free:** —
+- **allergens_notes:** —
 
 #### №74 — Fingers de pollo con patatas fritas · 6.25 € (`yaho_74`)
 - **display_name:** Детские кусочки куриного филе в панировке с картофелем фри
@@ -671,14 +741,35 @@
 - **allergens_notes:** Общий фритюр — уточняйте риск перекрёстного загрязнения.
 - **facets:** `{"spiciness":0,"kid_friendly":true,"shareable":false}`
 
-#### №73 — Combinado · 6.25 € (`yaho_73`)
-- **display_name:** Детское комбо: яйцо, куриная грудка, сосиска и картофель
-- **venue_facts:** Яйцо с куриной грудкой, сосиской и картофелем
-- **contains:** gluten, eggs
+### Роллы (8 шт.)
+
+#### Aguacate · 11.95 € (`yaho_uramaki_aguacate`)
+- **display_name:** Ролл с авокадо (8 шт.)
+- **venue_facts:** —
+- **contains:** —
 - **verified_free:** —
 - **allergens_notes:** —
 
-### Роллы
+#### Anguila · 17.00 € (`yaho_uramaki_anguila`)
+- **display_name:** Ролл с угрём (8 шт.)
+- **venue_facts:** —
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### Atún · 11.95 € (`yaho_uramaki_atun`)
+- **display_name:** Ролл с тунцом (8 шт.)
+- **venue_facts:** —
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### California · 9.95 € (`yaho_uramaki_california`)
+- **display_name:** Ролл Калифорния (8 шт.)
+- **venue_facts:** —
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** —
 
 #### California tempurizado · 9.95 € (`yaho_california_tempurizado`)
 - **display_name:** Горячий ролл «Калифорния» в хрустящем кляре (8 шт.)
@@ -697,70 +788,61 @@
 - **allergens_notes:** Иконки аллергенов в меню отсутствуют — все аллергены имеют статус unknown. Обязательно уточните состав у официанта (в подобных роллах часто встречаются gluten, fish, crustaceans, eggs, milk, soybeans, sesame).
 - **facets:** `{"spiciness":0,"kid_friendly":null,"shareable":true}`
 
-### Свинина и говядина
-
-#### №37 — Cerdo agridulce · 8.95 € (`yaho_37`)
-- **display_name:** Свинина в кисло-сладком соусе
-- **venue_facts:** Свинина в кисло-сладком соусе
-- **contains:** gluten, soybeans
-- **verified_free:** —
-- **allergens_notes:** —
-
-#### №38 — Cerdo picante Coreano · 8.95 € (`yaho_38`)
-- **display_name:** Острая свинина по-корейски
-- **venue_facts:** Острая свинина по-корейски
-- **contains:** milk
-- **verified_free:** —
-- **allergens_notes:** Значок перца не проставлен, но слово 'picante' есть в названии — степень остроты unknown.
-
-#### №39 — Solomillo con salsa teriyaki · 13.95 € (`yaho_39`)
-- **display_name:** Говяжья вырезка в соусе терияки
-- **venue_facts:** Вырезка с соусом терияки
-- **contains:** gluten, soybeans, milk, sesame
-- **verified_free:** —
-- **allergens_notes:** —
-
-#### №40 — Entrecot · 19.00 € (`yaho_40`)
-- **display_name:** Стейк антрекот
-- **venue_facts:** —
-- **contains:** milk
-- **verified_free:** —
-- **allergens_notes:** —
-
-#### №41 — Entrecot de Angus · 27.00 € (`yaho_41`)
-- **display_name:** Стейк антрекот из говядины Angus
-- **venue_facts:** —
-- **contains:** milk
-- **verified_free:** —
-- **allergens_notes:** —
-
-#### №42 — Ternera Tie-Bang · 9.95 € (`yaho_42`)
-- **display_name:** Говядина на горячей тарелке со сливочным маслом и луком
-- **venue_facts:** Говядина, сливочное масло, лук и зелёный лук
-- **contains:** milk
-- **verified_free:** —
-- **allergens_notes:** —
-
-#### №44 — Ternera con bambú y setas · 9.50 € (`yaho_44`)
-- **display_name:** Говядина с бамбуком и грибами
-- **venue_facts:** Говядина с бамбуком и грибами
-- **contains:** gluten, soybeans
-- **verified_free:** —
-- **allergens_notes:** —
-
-#### №44b — Estofado de ternera thailandesa · 9.50 € (`yaho_44b`)
-- **display_name:** Тушёная говядина в тайском соусе
-- **venue_facts:** Тушёная говядина в тайском соусе
-- **contains:** milk
-- **verified_free:** —
-- **allergens_notes:** —
-
-#### №45 — Entrecot Wagyu · 41.00 € (`yaho_45`)
-- **display_name:** Стейк антрекот Wagyu
+#### Futomaki de anguila con foie · 15.95 € (`yaho_futomaki_anguila_foie`)
+- **display_name:** Большой ролл с угрём и фуа-гра (8 шт.)
 - **venue_facts:** —
 - **contains:** —
 - **verified_free:** —
 - **allergens_notes:** —
+
+#### Futomaki tempurizado · 9.95 € (`yaho_futomaki_tempurizado`)
+- **display_name:** Большой горячий ролл в хрустящем кляре (8 шт.)
+- **venue_facts:** —
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### Mango · 11.95 € (`yaho_uramaki_mango`)
+- **display_name:** Ролл с манго (8 шт.)
+- **venue_facts:** —
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### Rollo de Sakura · 13.95 € (`yaho_rollo_sakura`)
+- **display_name:** Фирменный ролл «Сакура» (8 шт.)
+- **venue_facts:** —
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### Salmón · 11.95 € (`yaho_uramaki_salmon`)
+- **display_name:** Ролл с лососем (8 шт.)
+- **venue_facts:** —
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### Salmón flameado · 13.95 € (`yaho_uramaki_salmon_flameado`)
+- **display_name:** Ролл с опалённым лососем (8 шт.)
+- **venue_facts:** —
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### Uramaki gamba dulce · 14.95 € (`yaho_uramaki_gamba_dulce`)
+- **display_name:** Ролл со сладкой креветкой (8 шт.)
+- **venue_facts:** —
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### Uramaki salmón picante · 13.50 € (`yaho_uramaki_salmon_picante`)
+- **display_name:** Острый ролл с лососем (8 шт.)
+- **venue_facts:** 8 шт. в порции; Острый вариант (в названии 'picante')
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** степень остроты unknown.
 
 ### Дополнительно
 
@@ -769,214 +851,128 @@
 - **venue_facts:** —
 - **contains:** —
 - **verified_free:** —
-- **allergens_notes:** значки не указаны; .
+- **allergens_notes:** —
 
 #### Pan de gamba · 1.95 € (`yaho_otros_pan_gamba`)
 - **display_name:** Хрустящие креветочные чипсы
 - **venue_facts:** —
 - **contains:** —
 - **verified_free:** —
-- **allergens_notes:** значки не указаны; уточнить (crustaceans).
+- **allergens_notes:** уточнить (crustaceans).
 
 #### Patatas fritas · 3.00 € (`yaho_otros_patatas_fritas`)
 - **display_name:** Картофель фри
 - **venue_facts:** —
 - **contains:** —
 - **verified_free:** —
-- **allergens_notes:** значки не указаны; .
+- **allergens_notes:** —
 
 #### Tortas finas · 1.95 € (`yaho_otros_tortas_finas`)
 - **display_name:** Тонкие блинчики (например, к утке)
 - **venue_facts:** —
 - **contains:** —
 - **verified_free:** —
-- **allergens_notes:** значки не указаны; .
+- **allergens_notes:** —
 
 ### Суши и сашими
 
 #### 1/2 Variado de sushi · 19.00 € (`yaho_sushi_variado_half`)
 - **display_name:** Половина сета ассорти суши
-- **venue_facts:** Половина сета суши; количество кусочков на фото не указано
+- **venue_facts:** Половина сета суши; количество кусочков в карте не указано
 - **contains:** —
 - **verified_free:** —
 - **allergens_notes:** —
-
-#### Variado de sushi · 35.00 € (`yaho_sushi_variado`)
-- **display_name:** Большой сет ассорти суши
-- **venue_facts:** Полный сет суши; количество кусочков на фото не указано
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** —
-
-#### Tarta de gamba dulce · 14.95 € (`yaho_sushi_tarta_gamba_dulce`)
-- **display_name:** Тартар-башенка со сладкой креветкой
-- **venue_facts:** —
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; уточнить (crustaceans).
 
 #### Sashimi (Salmón, atún, mantequilla) · 19.00 € (`yaho_sashimi_mix`)
 - **display_name:** Сашими микс: лосось, тунец, масляная рыба
 - **venue_facts:** Лосось, тунец, эсколар/масляная рыба (pez mantequilla)
 - **contains:** —
 - **verified_free:** —
-- **allergens_notes:** значки не указаны; уточнить (fish).
+- **allergens_notes:** уточнить (fish).
 
-### Роллы урамаки (8 шт.)
-
-#### Aguacate · 11.95 € (`yaho_uramaki_aguacate`)
-- **display_name:** Ролл с авокадо (8 шт.)
+#### Tarta de gamba dulce · 14.95 € (`yaho_sushi_tarta_gamba_dulce`)
+- **display_name:** Тартар-башенка со сладкой креветкой
 - **venue_facts:** —
 - **contains:** —
 - **verified_free:** —
-- **allergens_notes:** значки не указаны; .
+- **allergens_notes:** уточнить (crustaceans).
 
-#### Salmón · 11.95 € (`yaho_uramaki_salmon`)
-- **display_name:** Ролл с лососем (8 шт.)
-- **venue_facts:** —
+#### Variado de sushi · 35.00 € (`yaho_sushi_variado`)
+- **display_name:** Большой сет ассорти суши
+- **venue_facts:** Полный сет суши; количество кусочков в карте не указано
 - **contains:** —
 - **verified_free:** —
-- **allergens_notes:** значки не указаны; .
+- **allergens_notes:** —
 
-#### Salmón flameado · 13.95 € (`yaho_uramaki_salmon_flameado`)
-- **display_name:** Ролл с опалённым лососем (8 шт.)
-- **venue_facts:** —
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; .
-
-#### Anguila · 17.00 € (`yaho_uramaki_anguila`)
-- **display_name:** Ролл с угрём (8 шт.)
-- **venue_facts:** —
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; .
-
-#### Atún · 11.95 € (`yaho_uramaki_atun`)
-- **display_name:** Ролл с тунцом (8 шт.)
-- **venue_facts:** —
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; .
-
-#### California · 9.95 € (`yaho_uramaki_california`)
-- **display_name:** Ролл Калифорния (8 шт.)
-- **venue_facts:** —
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; .
-
-#### Mango · 11.95 € (`yaho_uramaki_mango`)
-- **display_name:** Ролл с манго (8 шт.)
-- **venue_facts:** —
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; .
-
-#### Uramaki gamba dulce · 14.95 € (`yaho_uramaki_gamba_dulce`)
-- **display_name:** Ролл со сладкой креветкой (8 шт.)
-- **venue_facts:** —
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; уточнить.
-
-#### Futomaki tempurizado · 9.95 € (`yaho_futomaki_tempurizado`)
-- **display_name:** Большой горячий ролл в хрустящем кляре (8 шт.)
-- **venue_facts:** —
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; .
-
-#### Futomaki de anguila con foie · 15.95 € (`yaho_futomaki_anguila_foie`)
-- **display_name:** Большой ролл с угрём и фуа-гра (8 шт.)
-- **venue_facts:** —
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; уточнить.
-
-#### Uramaki salmón picante · 13.50 € (`yaho_uramaki_salmon_picante`)
-- **display_name:** Острый ролл с лососем (8 шт.)
-- **venue_facts:** 8 шт. в порции; Острый вариант (в названии 'picante')
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; степень остроты unknown.
-
-#### Rollo de Sakura · 13.95 € (`yaho_rollo_sakura`)
-- **display_name:** Фирменный ролл «Сакура» (8 шт.)
-- **venue_facts:** —
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; уточнить.
-
-### Нигири (на фото по 2 шт.)
-
-#### Salmón · 4.75 € (`yaho_nigiri_salmon`)
-- **display_name:** Нигири с лососем
-- **venue_facts:** 2 шт. на фото
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; уточнить.
-
-#### Salmón flameado · 5.25 € (`yaho_nigiri_salmon_flameado`)
-- **display_name:** Нигири с опалённым лососем
-- **venue_facts:** 2 шт. на фото
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; уточнить.
-
-#### Atún · 4.75 € (`yaho_nigiri_atun`)
-- **display_name:** Нигири с тунцом
-- **venue_facts:** 2 шт. на фото
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; уточнить.
-
-#### Mantequilla · 4.75 € (`yaho_nigiri_mantequilla`)
-- **display_name:** Нигири с масляной рыбой
-- **venue_facts:** 2 шт. на фото
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; уточнить.
+### Нигири (2 шт. в карте)
 
 #### Anguila · 5.75 € (`yaho_nigiri_anguila`)
 - **display_name:** Нигири с угрём
-- **venue_facts:** 2 шт. на фото
+- **venue_facts:** 2 шт. в карте
 - **contains:** —
 - **verified_free:** —
-- **allergens_notes:** значки не указаны; уточнить.
+- **allergens_notes:** —
 
-#### Wagyu · 5.75 € (`yaho_nigiri_wagyu`)
-- **display_name:** Нигири с говядиной Wagyu
-- **venue_facts:** 2 шт. на фото
+#### Atún · 4.75 € (`yaho_nigiri_atun`)
+- **display_name:** Нигири с тунцом
+- **venue_facts:** 2 шт. в карте
 - **contains:** —
 - **verified_free:** —
-- **allergens_notes:** значки не указаны; уточнить.
-
-#### Vieira · 5.75 € (`yaho_nigiri_vieira`)
-- **display_name:** Нигири с морским гребешком
-- **venue_facts:** 2 шт. на фото
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; уточнить.
-
-#### Toro · 5.75 € (`yaho_nigiri_toro`)
-- **display_name:** Нигири с нежной брюшной частью тунца (торо)
-- **venue_facts:** 2 шт. на фото
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** значки не указаны; уточнить.
+- **allergens_notes:** —
 
 #### Ikura · 5.75 € (`yaho_nigiri_ikura`)
 - **display_name:** Гункан с красной икрой
-- **venue_facts:** 2 шт. на фото
+- **venue_facts:** 2 шт. в карте
 - **contains:** —
 - **verified_free:** —
-- **allergens_notes:** значки не указаны; уточнить.
+- **allergens_notes:** —
+
+#### Mantequilla · 4.75 € (`yaho_nigiri_mantequilla`)
+- **display_name:** Нигири с масляной рыбой
+- **venue_facts:** 2 шт. в карте
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### Salmón · 4.75 € (`yaho_nigiri_salmon`)
+- **display_name:** Нигири с лососем
+- **venue_facts:** 2 шт. в карте
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### Salmón flameado · 5.25 € (`yaho_nigiri_salmon_flameado`)
+- **display_name:** Нигири с опалённым лососем
+- **venue_facts:** 2 шт. в карте
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### Toro · 5.75 € (`yaho_nigiri_toro`)
+- **display_name:** Нигири с нежной брюшной частью тунца (торо)
+- **venue_facts:** 2 шт. в карте
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### Vieira · 5.75 € (`yaho_nigiri_vieira`)
+- **display_name:** Нигири с морским гребешком
+- **venue_facts:** 2 шт. в карте
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** —
+
+#### Wagyu · 5.75 € (`yaho_nigiri_wagyu`)
+- **display_name:** Нигири с говядиной Wagyu
+- **venue_facts:** 2 шт. в карте
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** —
 
 ### Конусы темаки (1 шт.)
 
-#### Salmón · 4.25 € (`yaho_temaki_salmon`)
-- **display_name:** Хрустящий конус нори с лососем (1 шт.)
+#### Anguila con aguacate · 6.95 € (`yaho_temaki_anguila_aguacate`)
+- **display_name:** Хрустящий конус нори с угрём и авокадо (1 шт.)
 - **venue_facts:** —
 - **contains:** —
 - **verified_free:** —
@@ -989,8 +985,8 @@
 - **verified_free:** —
 - **allergens_notes:** —
 
-#### Anguila con aguacate · 6.95 € (`yaho_temaki_anguila_aguacate`)
-- **display_name:** Хрустящий конус нори с угрём и авокадо (1 шт.)
+#### Salmón · 4.25 € (`yaho_temaki_salmon`)
+- **display_name:** Хрустящий конус нори с лососем (1 шт.)
 - **venue_facts:** —
 - **contains:** —
 - **verified_free:** —
@@ -998,8 +994,8 @@
 
 ### Тонкие роллы маки (8 шт.)
 
-#### Pepino · 3.75 € (`yaho_maki_pepino`)
-- **display_name:** Мини-роллы маки с огурцом (8 шт.)
+#### Aguacate · 3.75 € (`yaho_maki_aguacate`)
+- **display_name:** Мини-роллы маки с авокадо (8 шт.)
 - **venue_facts:** —
 - **contains:** —
 - **verified_free:** —
@@ -1012,8 +1008,8 @@
 - **verified_free:** —
 - **allergens_notes:** —
 
-#### Aguacate · 3.75 € (`yaho_maki_aguacate`)
-- **display_name:** Мини-роллы маки с авокадо (8 шт.)
+#### Pepino · 3.75 € (`yaho_maki_pepino`)
+- **display_name:** Мини-роллы маки с огурцом (8 шт.)
 - **venue_facts:** —
 - **contains:** —
 - **verified_free:** —
@@ -1040,7 +1036,7 @@
 - **venue_facts:** Рис для суши, манго, авокадо, вакамэ, эдамаме, лосось или тунец и кукуруза
 - **contains:** —
 - **verified_free:** —
-- **allergens_notes:** значки не указаны (в составе есть эдамаме/рыба — уточнить).
+- **allergens_notes:** В составе есть эдамаме/рыба — уточнить.
 
 #### POKE VEGETAL · 9.95 € (`yaho_gohan_poke_vegetal`)
 - **display_name:** Овощной боул поке
@@ -1062,6 +1058,18 @@
 - **verified_free:** —
 - **allergens_notes:** Объём, газация и цена — уточняйте у официанта.
 - **facets:** `{"spiciness":0,"kid_friendly":true,"shareable":false}`
+
+#### Café · уточнить в карте (`yaho_drink_coffee`)
+- **display_name:** Кофе (эспрессо / американо / с молоком)
+- **source:** `preview_placeholder`
+- **venue_facts:** —
+- **highlight_story:** Горячий кофе после ужина (входит на выбор в комбо наряду с десертом); виды и цены уточняются в бумажной карте.
+- **description_source:** `ai_draft`
+- **paired_with:** `yaho_1`
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** При заказе с молоком учитывайте молоко (milk); альтернативное молоко уточняйте у официанта.
+- **facets:** `{"spiciness":0,"kid_friendly":false,"shareable":false}`
 
 #### Cerveza · уточнить в карте (`yaho_drink_beer`)
 - **display_name:** Пиво (разливное / бутылочное / азиатское)
@@ -1111,18 +1119,6 @@
 - **allergens_notes:** Возможные ароматизаторы и добавки уточняйте у официанта.
 - **facets:** `{"spiciness":0,"kid_friendly":null,"shareable":false}`
 
-#### Café · уточнить в карте (`yaho_drink_coffee`)
-- **display_name:** Кофе (эспрессо / американо / с молоком)
-- **source:** `preview_placeholder`
-- **venue_facts:** —
-- **highlight_story:** Горячий кофе после ужина (входит на выбор в комбо наряду с десертом); виды и цены уточняются в бумажной карте.
-- **description_source:** `ai_draft`
-- **paired_with:** `yaho_1`
-- **contains:** —
-- **verified_free:** —
-- **allergens_notes:** При заказе с молоком учитывайте молоко (milk); альтернативное молоко уточняйте у официанта.
-- **facets:** `{"spiciness":0,"kid_friendly":false,"shareable":false}`
-
 ## Internal TODO
 <!-- Эта секция вырезается компилятором и не попадает в base_context.json и llms.txt -->
 - Адрес и вход: в Google указано `Carrer de Manuel Latur Doctor, 7`, в других каталогах — `1 Bajo, Local E-1` (`38.84028, 0.112722`). Уточнить точный адрес входа.
@@ -1137,3 +1133,4 @@
 - Проверить `yaho_28` / `yaho_71`: почему в меню отмечен `milk` (кокосовое молоко или молочный продукт?) и `sulphites`.
 - Собрать реальные `image_url` и подтверждённые `nutrition` (КБЖУ), если появятся техкарты.
 - Заменить 6 напитков-заглушек (`source: preview_placeholder`, `price: null`) реальными позициями, объёмами и ценами из бумажной карты напитков.
+- `yaho_31` (Pollo Taiwan): уточнить третий значок аллергена (на фото похож на `peanuts`/`egg`/`soy`).

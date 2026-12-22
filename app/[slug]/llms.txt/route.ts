@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { formatCoverageLine, GUEST_ASSISTANT_INSTRUCTIONS_LINES } from "@/lib/guestPrompt";
 import { DOGS_LABELS_RU, type MenuItem } from "@/lib/types";
 import {
-  DAY_LABELS_RU,
   DAY_ORDER,
   formatEur,
   getDisplayTitle,
@@ -186,7 +185,12 @@ export async function GET(_req: Request, { params }: RouteContext) {
     if (tagsStr) parts.push(tagsStr);
     if (item.portion?.pieces != null) parts.push(`${item.portion.pieces} шт.`);
     else if (item.portion?.servings != null) parts.push(`${item.portion.servings} чел.`);
-    if (item.venue_facts.length > 0) parts.push(`facts: ${item.venue_facts.join("; ")}`);
+    if (item.venue_facts.length > 0) {
+      const factsStr = item.venue_facts.join("; ").trim();
+      if (factsStr.toLowerCase() !== safeTitle.trim().toLowerCase()) {
+        parts.push(`facts: ${factsStr}`);
+      }
+    }
     const pairs = (item.paired_with ?? [])
       .map((pid) => itemById.get(pid))
       .filter((pi): pi is MenuItem => Boolean(pi))
@@ -199,13 +203,41 @@ export async function GET(_req: Request, { params }: RouteContext) {
   }
   lines.push("");
 
-  // 6. Opening Hours (compact, bottom)
+  // 6. Opening Hours (collapse identical consecutive/grouped days)
   lines.push("## Opening Hours (Europe/Madrid)");
-  for (const d of DAY_ORDER) {
+  const shortDay: Record<(typeof DAY_ORDER)[number], string> = {
+    mon: "Пн",
+    tue: "Вт",
+    wed: "Ср",
+    thu: "Чт",
+    fri: "Пт",
+    sat: "Сб",
+    sun: "Вс",
+  };
+  const groupOrder: string[] = [];
+  const dayIndicesByHours = new Map<string, number[]>();
+  DAY_ORDER.forEach((d, idx) => {
     const slots = venue.schedule.weekly[d] ?? [];
-    lines.push(
-      `- ${DAY_LABELS_RU[d]}: ${slots.length ? slots.map((s) => `${s.start}-${s.end}`).join(", ") : "Закрыто"}`,
-    );
+    const label = slots.length ? slots.map((s) => `${s.start}-${s.end}`).join(", ") : "Закрыто";
+    if (!dayIndicesByHours.has(label)) {
+      groupOrder.push(label);
+      dayIndicesByHours.set(label, []);
+    }
+    dayIndicesByHours.get(label)!.push(idx);
+  });
+  for (const label of groupOrder) {
+    const idxs = dayIndicesByHours.get(label)!;
+    const ranges: string[] = [];
+    let s = 0;
+    while (s < idxs.length) {
+      let e = s;
+      while (e + 1 < idxs.length && idxs[e + 1] === idxs[e] + 1) e++;
+      if (e - s >= 2) ranges.push(`${shortDay[DAY_ORDER[idxs[s]]]}–${shortDay[DAY_ORDER[idxs[e]]]}`);
+      else if (e - s === 1) ranges.push(`${shortDay[DAY_ORDER[idxs[s]]]}, ${shortDay[DAY_ORDER[idxs[e]]]}`);
+      else ranges.push(shortDay[DAY_ORDER[idxs[s]]]);
+      s = e + 1;
+    }
+    lines.push(`- ${ranges.join(", ")}: ${label}`);
   }
   if (venue.schedule.holiday_notes) lines.push(`- Notes: ${venue.schedule.holiday_notes}`);
   lines.push("");
