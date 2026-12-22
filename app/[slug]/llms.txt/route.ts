@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { formatCoverageLine, GUEST_ASSISTANT_INSTRUCTIONS_LINES } from "@/lib/guestPrompt";
-import { DOGS_LABELS_RU, type MenuItem } from "@/lib/types";
+import type { MenuItem } from "@/lib/types";
 import {
   DAY_ORDER,
-  formatEur,
   getDisplayTitle,
   getEffectiveState,
   listVenueSlugs,
@@ -21,10 +20,10 @@ interface RouteContext {
 }
 
 /**
- * INTENTIONAL ANONYMIZATION (ADR-0012 / ADR-0015 / ADR-0017):
+ * INTENTIONAL ANONYMIZATION & PURE-ENGLISH COMPACT FORMAT (ADR-0012 / ADR-0017 / ADR-0018):
  * Never emit restaurant name, address, phone, or external links into llms.txt.
- * Compact format drops [ai_typical] ingredients and [ai_draft] descriptions so
- * full 115-item menus stay well inside the 30 KB soft / 45 KB hard budget.
+ * Drops [ai_typical] ingredients and [ai_draft] descriptions so full menus stay
+ * well under the 30 KB soft / 45 KB hard budget.
  */
 function sanitizeVenueMentions(text: string, slug: string, replacement: string): string {
   return text.replace(new RegExp(`\\b${slug}\\b`, "gi"), replacement);
@@ -33,13 +32,18 @@ function sanitizeVenueMentions(text: string, slug: string, replacement: string):
 function sanitizeStoryForAi(story: string, venueName: string): string {
   const escaped = venueName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const out = story
-    .replace(new RegExp(escaped, "gi"), "заведение")
-    .replace(/\bYaho\s+Restaurant\s+D[eé]nia\b/gi, "заведение")
-    .replace(/\bYaho\b/gi, "заведение")
+    .replace(new RegExp(escaped, "gi"), "restaurant")
+    .replace(/\bYaho\s+Restaurant\s+D[eé]nia\b/gi, "restaurant")
+    .replace(/\bYaho\b/gi, "restaurant")
     .replace(/\(Carrer de[^)]*\)/gi, "")
     .replace(/\s{2,}/g, " ")
     .trim();
   return out.length > 0 ? out[0].toUpperCase() + out.slice(1) : out;
+}
+
+function formatEurEn(amount: number | null): string {
+  if (amount === null) return "check card";
+  return `${amount.toFixed(2).replace(".", ",")} €`;
 }
 
 function formatMadridIso(iso: string): string {
@@ -81,6 +85,23 @@ function formatOfferRef(item: MenuItem, slug: string): string {
     : `${safeOriginal} (no #)`;
 }
 
+const DOGS_EN: Record<string, string> = {
+  inside: "inside & terrace",
+  terrace_only: "terrace only",
+  no: "no",
+  unknown: "unknown",
+};
+
+const SHORT_DAY_EN: Record<(typeof DAY_ORDER)[number], string> = {
+  mon: "Mon",
+  tue: "Tue",
+  wed: "Wed",
+  thu: "Thu",
+  fri: "Fri",
+  sat: "Sat",
+  sun: "Sun",
+};
+
 export async function GET(_req: Request, { params }: RouteContext) {
   const { slug } = await params;
   const ctx = loadVenueContext(slug);
@@ -95,12 +116,12 @@ export async function GET(_req: Request, { params }: RouteContext) {
   const itemById = new Map(items.map((i) => [i.id, i]));
   const lines: string[] = [];
 
-  // 1. Anonymized Header
-  lines.push("# Ресторан в Дении");
+  // 1. Anonymized Header (EN)
+  lines.push("# Restaurant in Dénia");
   lines.push("");
   lines.push(`> ${sanitizeStoryForAi(venue.story, venue.name)}`);
   lines.push("");
-  lines.push(`- Timezone: ${venue.timezone} | Languages: menu ${venue.menu_language}, content ${venue.content_language}`);
+  lines.push(`- Timezone: ${venue.timezone} | Menu language: ${venue.menu_language} | Instructions: en`);
   lines.push(`- Menu coverage: ${formatCoverageLine(venue.menu_coverage)}`);
   lines.push(`- Last updated: ${venue.last_updated_at}`);
   lines.push("");
@@ -124,11 +145,11 @@ export async function GET(_req: Request, { params }: RouteContext) {
     lines.push("");
   }
 
-  // 3. Single Source of Truth Assistant Instructions
+  // 3. Single Source of Truth Assistant Instructions (pure EN)
   lines.push(...GUEST_ASSISTANT_INSTRUCTIONS_LINES);
   lines.push("");
 
-  // 4. Offers & Set Menus (with full included_groups serialized)
+  // 4. Offers & Set Menus
   if (offers.length > 0) {
     lines.push("## Offers & Set Menus");
     for (const o of offers) {
@@ -136,21 +157,21 @@ export async function GET(_req: Request, { params }: RouteContext) {
       const mode = o.selection_mode ? ` | mode: ${o.selection_mode}` : "";
       const avail = o.availability_rules.status ? ` | availability: ${o.availability_rules.status}` : "";
       lines.push(
-        `- ${o.name}: ${formatEur(eff.price)}${mode}${avail}${o.includes_extras.length ? ` | extras: ${o.includes_extras.join(", ")}` : ""}${o.availability_rules.notes ? ` | ${o.availability_rules.notes}` : ""}`,
+        `- ${o.name}: ${formatEurEn(eff.price)}${mode}${avail}${o.includes_extras.length ? ` | extras: ${o.includes_extras.join(", ")}` : ""}${o.availability_rules.notes ? ` | ${o.availability_rules.notes}` : ""}`,
       );
       for (const g of o.included_groups) {
-        const pick = g.pick_count ? ` (выбрать ${g.pick_count})` : "";
+        const pick = g.pick_count ? ` (pick ${g.pick_count})` : "";
         const entries: string[] = [];
         for (const id of g.item_ids) {
           const refItem = itemById.get(id);
           if (refItem) entries.push(formatOfferRef(refItem, venue.slug));
         }
         for (const ul of g.unlinked_options ?? []) {
-          entries.push(`${sanitizeVenueMentions(ul, venue.slug, "фирменное")} (no #)`);
+          entries.push(`${sanitizeVenueMentions(ul, venue.slug, "house")} (no #)`);
         }
         if (entries.length === 0) {
           for (const opt of g.options_text) {
-            entries.push(`${sanitizeVenueMentions(opt, venue.slug, "фирменное")} (no #)`);
+            entries.push(`${sanitizeVenueMentions(opt, venue.slug, "house")} (no #)`);
           }
         }
         if (entries.length > 0) {
@@ -161,7 +182,7 @@ export async function GET(_req: Request, { params }: RouteContext) {
     lines.push("");
   }
 
-  // 5. Compact Menu Items (1 tight line per dish, no [ai_typical] / [ai_draft] / empty fields)
+  // 5. Compact Menu Items
   lines.push("## Menu Items");
   let currentCat = "";
   for (const item of items) {
@@ -172,23 +193,23 @@ export async function GET(_req: Request, { params }: RouteContext) {
     const eff = getEffectiveState("MenuItem", item.id, item.price, activeOverrides);
     const numLabel = item.dish_number !== null ? `#${item.dish_number}` : "(no #)";
     const safeOriginal = sanitizeVenueMentions(item.name_original, venue.slug, "de la casa");
-    const safeTitle = sanitizeVenueMentions(getDisplayTitle(item), venue.slug, "фирменное");
+    const safeTitle = sanitizeVenueMentions(getDisplayTitle(item), venue.slug, "house");
     const stock = eff.outOfStock ? " [OUT OF STOCK]" : "";
 
     const parts: string[] = [];
-    if (safeTitle && safeTitle !== safeOriginal) parts.push(safeTitle);
+    if (safeTitle && safeTitle.toLowerCase() !== safeOriginal.toLowerCase()) parts.push(safeTitle);
     if (item.source === "preview_placeholder") parts.push("placeholder");
     if (item.allergens.contains.length > 0) parts.push(`icons: ${item.allergens.contains.join(", ")}`);
     if (item.allergens.verified_free.length > 0) parts.push(`free: ${item.allergens.verified_free.join(", ")}`);
     if (item.allergens.notes) parts.push(`warn: ${item.allergens.notes}`);
     const tagsStr = formatTagsCompact(item);
     if (tagsStr) parts.push(tagsStr);
-    if (item.portion?.pieces != null) parts.push(`${item.portion.pieces} шт.`);
-    else if (item.portion?.servings != null) parts.push(`${item.portion.servings} чел.`);
+    if (item.portion?.pieces != null) parts.push(`${item.portion.pieces} pcs`);
+    else if (item.portion?.servings != null) parts.push(`${item.portion.servings} pax`);
     if (item.venue_facts.length > 0) {
       const factsStr = item.venue_facts.join("; ").trim();
       if (factsStr.toLowerCase() !== safeTitle.trim().toLowerCase()) {
-        parts.push(`facts: ${factsStr}`);
+        parts.push(factsStr);
       }
     }
     const pairs = (item.paired_with ?? [])
@@ -198,27 +219,18 @@ export async function GET(_req: Request, { params }: RouteContext) {
     if (pairs.length > 0) parts.push(`pairs: ${pairs.join(", ")}`);
 
     lines.push(
-      `- ${numLabel} "${safeOriginal}" — ${formatEur(eff.price)}${stock}${parts.length ? ` | ${parts.join(" | ")}` : ""}`,
+      `- ${numLabel} "${safeOriginal}" — ${formatEurEn(eff.price)}${stock}${parts.length ? ` | ${parts.join(" | ")}` : ""}`,
     );
   }
   lines.push("");
 
-  // 6. Opening Hours (collapse identical consecutive/grouped days)
+  // 6. Opening Hours (collapsed identical days)
   lines.push("## Opening Hours (Europe/Madrid)");
-  const shortDay: Record<(typeof DAY_ORDER)[number], string> = {
-    mon: "Пн",
-    tue: "Вт",
-    wed: "Ср",
-    thu: "Чт",
-    fri: "Пт",
-    sat: "Сб",
-    sun: "Вс",
-  };
   const groupOrder: string[] = [];
   const dayIndicesByHours = new Map<string, number[]>();
   DAY_ORDER.forEach((d, idx) => {
     const slots = venue.schedule.weekly[d] ?? [];
-    const label = slots.length ? slots.map((s) => `${s.start}-${s.end}`).join(", ") : "Закрыто";
+    const label = slots.length ? slots.map((s) => `${s.start}–${s.end}`).join(", ") : "Closed";
     if (!dayIndicesByHours.has(label)) {
       groupOrder.push(label);
       dayIndicesByHours.set(label, []);
@@ -232,29 +244,29 @@ export async function GET(_req: Request, { params }: RouteContext) {
     while (s < idxs.length) {
       let e = s;
       while (e + 1 < idxs.length && idxs[e + 1] === idxs[e] + 1) e++;
-      if (e - s >= 2) ranges.push(`${shortDay[DAY_ORDER[idxs[s]]]}–${shortDay[DAY_ORDER[idxs[e]]]}`);
-      else if (e - s === 1) ranges.push(`${shortDay[DAY_ORDER[idxs[s]]]}, ${shortDay[DAY_ORDER[idxs[e]]]}`);
-      else ranges.push(shortDay[DAY_ORDER[idxs[s]]]);
+      if (e - s >= 2) ranges.push(`${SHORT_DAY_EN[DAY_ORDER[idxs[s]]]}–${SHORT_DAY_EN[DAY_ORDER[idxs[e]]]}`);
+      else if (e - s === 1) ranges.push(`${SHORT_DAY_EN[DAY_ORDER[idxs[s]]]}, ${SHORT_DAY_EN[DAY_ORDER[idxs[e]]]}`);
+      else ranges.push(SHORT_DAY_EN[DAY_ORDER[idxs[s]]]);
       s = e + 1;
     }
     lines.push(`- ${ranges.join(", ")}: ${label}`);
   }
-  if (venue.schedule.holiday_notes) lines.push(`- Notes: ${venue.schedule.holiday_notes}`);
+  if (venue.schedule.holiday_notes) lines.push(`- ${venue.schedule.holiday_notes}`);
   lines.push("");
 
   // 7. Logistics (compact, no phone/address)
   lines.push("## Logistics");
   if (venue.logistics.wifi) lines.push(`- Wi-Fi: ${venue.logistics.wifi}`);
   lines.push(
-    `- Card: ${venue.logistics.card_payment ?? "unknown"} | Terrace: ${venue.logistics.terrace ?? "unknown"} | High chairs: ${venue.logistics.high_chairs ?? "unknown"} | Dogs: ${venue.logistics.dogs_allowed} (${DOGS_LABELS_RU[venue.logistics.dogs_allowed]})`,
+    `- Card: ${venue.logistics.card_payment === true ? "yes" : venue.logistics.card_payment === false ? "no" : "unknown"} | Terrace: ${venue.logistics.terrace === true ? "yes" : venue.logistics.terrace === false ? "no" : "unknown"} | High chairs: ${venue.logistics.high_chairs === true ? "yes" : venue.logistics.high_chairs === false ? "no" : "unknown"} | Dogs: ${DOGS_EN[venue.logistics.dogs_allowed] ?? "unknown"}`,
   );
   lines.push(
-    `- Takeaway: ${venue.logistics.takeaway ?? "unknown"} | Delivery: ${venue.logistics.delivery ?? "unknown"}${venue.logistics.price_range ? ` | Price: ${venue.logistics.price_range}` : ""}`,
+    `- Takeaway: ${venue.logistics.takeaway === true ? "yes" : venue.logistics.takeaway === false ? "no" : "unknown"} | Delivery: ${venue.logistics.delivery === true ? "yes" : venue.logistics.delivery === false ? "no" : "unknown"}${venue.logistics.price_range ? ` | Price: ${venue.logistics.price_range}` : ""}`,
   );
   if (venue.logistics.parking) lines.push(`- Parking: ${venue.logistics.parking}`);
   if (venue.logistics.wheelchair_accessible) lines.push(`- Accessibility: ${venue.logistics.wheelchair_accessible}`);
   if (venue.logistics.reservations_policy) lines.push(`- Reservations: ${venue.logistics.reservations_policy}`);
-  if (venue.logistics.notes) lines.push(`- Details: ${venue.logistics.notes}`);
+  if (venue.logistics.notes) lines.push(`- ${venue.logistics.notes}`);
   lines.push("");
 
   return new NextResponse(lines.join("\n"), {

@@ -54,7 +54,7 @@ function parseNullableText(s) {
 
 function parsePrice(s, lineNo, allowNull = false) {
   const raw = s.trim();
-  if (allowNull && /^(уточнить в карте|уточнить|null|—|-)$/i.test(raw)) {
+  if (allowNull && /^(уточнить в карте|уточнить|check card|null|—|-)$/i.test(raw)) {
     return null;
   }
   const cleaned = raw.replace("€", "").trim().replace(",", ".");
