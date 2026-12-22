@@ -1,0 +1,149 @@
+{
+  "venue": {
+    "id": "yaho-synthetic",
+    "slug": "yaho-synthetic",
+    "name": "Yaho (СИНТЕТИЧЕСКАЯ ФИКСТУРА ДЛЯ ТЕСТОВ)",
+    "timezone": "Europe/Madrid",
+    "base_language": "es",
+    "schedule": {
+      "weekly": {
+        "mon": [],
+        "tue": [
+          { "start": "12:30", "end": "16:00", "label": "Обед" },
+          { "start": "19:30", "end": "23:30", "label": "Ужин" }
+        ],
+        "wed": [
+          { "start": "12:30", "end": "16:00", "label": "Обед" },
+          { "start": "19:30", "end": "23:30", "label": "Ужин" }
+        ],
+        "thu": [
+          { "start": "12:30", "end": "16:00", "label": "Обед" },
+          { "start": "19:30", "end": "23:30", "label": "Ужин" }
+        ],
+        "fri": [
+          { "start": "12:30", "end": "16:00", "label": "Обед" },
+          { "start": "19:30", "end": "00:00", "label": "Ужин" }
+        ],
+        "sat": [
+          { "start": "12:30", "end": "16:30", "label": "Обед" },
+          { "start": "19:30", "end": "00:00", "label": "Ужин" }
+        ],
+        "sun": [
+          { "start": "12:30", "end": "16:30", "label": "Обед" },
+          { "start": "19:30", "end": "23:30", "label": "Ужин" }
+        ]
+      },
+      "kitchen_last_order_minutes_before_close": 30,
+      "holiday_notes": "В государственные праздники график может меняться — уточняйте в ресторане."
+    },
+    "logistics": {
+      "terrace": true,
+      "high_chairs": null,
+      "dogs_allowed": false,
+      "card_payment": true,
+      "takeaway": true,
+      "delivery": null,
+      "parking": null,
+      "notes": "Тестовая фикстура для валидатора и evals — НЕ реальные данные ресторана yaho."
+    },
+    "story": "Синтетический пример структуры данных для проверки схемы и промптов до оцифровки реального меню yaho.",
+    "last_updated_at": "2026-12-22T10:00:00+01:00"
+  },
+  "items": [
+    {
+      "id": "yaho_1",
+      "dish_number": "1",
+      "category": "Закуски",
+      "name_original": "Rollo de primavera",
+      "price": 3.5,
+      "venue_facts": [
+        "Жарится во фритюре",
+        "1 порция — 2 штуки"
+      ],
+      "highlight_story": "Классическая хрустящая закуска для начала ужина.",
+      "paired_with": ["yaho_42"],
+      "allergens": {
+        "contains": ["gluten"],
+        "verified_free": ["milk"],
+        "notes": "Общий фритюр — возможно перекрёстное загрязнение."
+      },
+      "facets": {
+        "spiciness": 0,
+        "kid_friendly": true,
+        "shareable": true
+      }
+    },
+    {
+      "id": "yaho_14",
+      "dish_number": "14",
+      "category": "Лапша",
+      "name_original": "Tallarines fritos con gambas",
+      "price": 8.9,
+      "venue_facts": [
+        "Жареная пшеничная лапша с креветками"
+      ],
+      "highlight_story": null,
+      "paired_with": [],
+      "allergens": {
+        "contains": ["gluten", "crustaceans"],
+        "verified_free": [],
+        "notes": "Готовится в общем воке."
+      },
+      "facets": {
+        "spiciness": "unknown",
+        "kid_friendly": null,
+        "shareable": true
+      }
+    },
+    {
+      "id": "yaho_42",
+      "dish_number": "42",
+      "category": "Рис",
+      "name_original": "Arroz tres delicias",
+      "price": 6.5,
+      "venue_facts": [],
+      "highlight_story": "Популярный гарнир на стол, обычно берут на несколько человек.",
+      "paired_with": ["yaho_1"],
+      "allergens": {
+        "contains": [],
+        "verified_free": ["nuts"],
+        "notes": "Остальные аллергены не подтверждены владельцем."
+      },
+      "facets": {
+        "spiciness": 0,
+        "kid_friendly": true,
+        "shareable": true
+      }
+    }
+  ],
+  "offers": [
+    {
+      "id": "yaho_menu_del_dia",
+      "name": "Menú del día (тестовое комбо)",
+      "price": 12.9,
+      "included_groups": [
+        {
+          "label": "Первое на выбор",
+          "pick_count": 1,
+          "item_ids": ["yaho_1"],
+          "options_text": ["Суп дня"]
+        },
+        {
+          "label": "Основное / рис на выбор",
+          "pick_count": 1,
+          "item_ids": ["yaho_14", "yaho_42"],
+          "options_text": []
+        }
+      ],
+      "includes_extras": ["Хлеб", "Напиток (вода или бокал вина)", "Кофе или десерт"],
+      "availability_rules": {
+        "days": ["tue", "wed", "thu", "fri"],
+        "time_slots": [
+          { "start": "12:30", "end": "16:00", "label": "Обед" }
+        ],
+        "excluded_holidays": ["2026-12-25", "2027-01-01"],
+        "notes": "Не действует в выходные и праздничные дни."
+      }
+    }
+  ]
+}

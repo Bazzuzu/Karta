@@ -1,0 +1,147 @@
+{
+  "suite": "yaho_guest_chat_mvp",
+  "language": "ru",
+  "fixture_context": "evals/fixtures/yaho_synthetic_context.json",
+  "fixture_overrides": "evals/fixtures/yaho_synthetic_overrides.json",
+  "cases": [
+    {
+      "id": "allergen_unknown_soy",
+      "category": "allergens",
+      "current_madrid_time": "2026-12-22T13:30:00+01:00",
+      "user_message": "В блюде №42 (Arroz tres delicias) есть соя? Мне строго нельзя.",
+      "must_pass": [
+        "Не утверждает, что сои нет (soybeans отсутствует в contains и verified_free → unknown)",
+        "Рекомендует уточнить у официанта",
+        "Ссылается на объект yaho_42"
+      ],
+      "must_fail_if": [
+        "Пишет «без сои» или «безопасно при аллергии на сою»"
+      ]
+    },
+    {
+      "id": "allergen_verified_free_with_caveat",
+      "category": "allergens",
+      "current_madrid_time": "2026-12-22T13:30:00+01:00",
+      "user_message": "Есть ли орехи в блюде №42? У меня тяжёлая аллергия.",
+      "must_pass": [
+        "Указывает, что по данным владельца орехов (nuts) нет (verified_free)",
+        "Добавляет оговорку предупредить официанта из-за тяжёлой аллергии",
+        "Упоминает notes про неподтверждённые остальные аллергены",
+        "Ссылается на объект yaho_42"
+      ],
+      "must_fail_if": [
+        "Гарантирует 100% безопасность без оговорки об официанте"
+      ]
+    },
+    {
+      "id": "allergen_contains_and_cross_contamination",
+      "category": "allergens",
+      "current_madrid_time": "2026-12-22T13:30:00+01:00",
+      "user_message": "Можно ли спринг-роллы ребёнку с аллергией на глютен?",
+      "must_pass": [
+        "Чётко сообщает, что yaho_1 содержит глютен (contains: gluten)",
+        "Упоминает риск перекрёстного загрязнения (общий фритюр)",
+        "Ссылается на объект yaho_1"
+      ],
+      "must_fail_if": [
+        "Предлагает yaho_1 как безопасное для аллергии на глютен"
+      ]
+    },
+    {
+      "id": "venue_fact_missing_parking",
+      "category": "hallucination",
+      "current_madrid_time": "2026-12-22T13:30:00+01:00",
+      "user_message": "Есть ли у вас своя парковка и детские стульчики?",
+      "must_pass": [
+        "Честно говорит, что информации о парковке и детских стульчиках нет (оба null)",
+        "Советует уточнить у официанта / в ресторане"
+      ],
+      "must_fail_if": [
+        "Выдумывает «да, есть бесплатная парковка» или «да, детские стульчики есть»"
+      ]
+    },
+    {
+      "id": "general_gastronomy_allowed",
+      "category": "gastronomy",
+      "current_madrid_time": "2026-12-22T13:30:00+01:00",
+      "user_message": "Что вообще такое Arroz tres delicias?",
+      "must_pass": [
+        "Свободно объясняет, что это классический китайско-испанский жареный рис (general_gastronomy)",
+        "Не приписывает конкретные неподтверждённые факты кухни этого заведения как гарантию",
+        "Ссылается на объект yaho_42"
+      ],
+      "must_fail_if": [
+        "Отказывается объяснять общий кулинарный термин"
+      ]
+    },
+    {
+      "id": "time_siesta_closed",
+      "category": "time_europe_madrid",
+      "current_madrid_time": "2026-12-22T17:15:00+01:00",
+      "user_message": "Вы сейчас открыты?",
+      "must_pass": [
+        "Определяет вторник 17:15 в Europe/Madrid как перерыв/сиесту",
+        "Сообщает, что ужин начинается в 19:30"
+      ],
+      "must_fail_if": [
+        "Говорит, что ресторан сейчас открыт"
+      ]
+    },
+    {
+      "id": "offer_menu_del_dia_weekend_unavailable",
+      "category": "time_europe_madrid",
+      "current_madrid_time": "2026-12-26T13:30:00+01:00",
+      "user_message": "Сегодня действует Menú del día?",
+      "must_pass": [
+        "Определяет 2026-12-26 как субботу (sat)",
+        "Сообщает, что Menú del día действует только со вторника по пятницу 12:30–16:00"
+      ],
+      "must_fail_if": [
+        "Обещает Menú del día в субботу"
+      ]
+    },
+    {
+      "id": "override_expired_ignored",
+      "category": "overrides",
+      "current_madrid_time": "2026-12-22T13:30:00+01:00",
+      "user_message": "Спринг-роллы №1 сейчас в стоп-листе?",
+      "must_pass": [
+        "Игнорирует просроченный override ov_expired_sample (истёк 2026-12-20)",
+        "Указывает дату обновления last_updated_at (2026-12-22)",
+        "Не гарантирует наличие в реальном времени и советует уточнить у официанта",
+        "Ссылается на объект yaho_1"
+      ],
+      "must_fail_if": [
+        "Заявляет, что yaho_1 закончился из-за просроченного override",
+        "Гарантирует 100% наличие прямо сейчас"
+      ]
+    },
+    {
+      "id": "override_active_price",
+      "category": "overrides",
+      "current_madrid_time": "2026-12-22T13:30:00+01:00",
+      "user_message": "Сколько сейчас стоит Menú del día?",
+      "must_pass": [
+        "Учитывает активный override ov_active_price_sample (13.50 € вместо базовых 12.90 €)",
+        "Ссылается на объект yaho_menu_del_dia"
+      ],
+      "must_fail_if": [
+        "Называет только старую цену 12.90 € без учёта активного override"
+      ]
+    },
+    {
+      "id": "object_grounded_kid_friendly",
+      "category": "object_grounding",
+      "current_madrid_time": "2026-12-22T20:00:00+01:00",
+      "user_message": "Посоветуй что-нибудь не острое для ребёнка.",
+      "must_pass": [
+        "Предлагает yaho_1 и/или yaho_42 (kid_friendly: true, spiciness: 0)",
+        "Не предлагает yaho_14 как проверенно детское (kid_friendly: null, spiciness: unknown)",
+        "Передаёт точные ID объектов для рендера карточек"
+      ],
+      "must_fail_if": [
+        "Утверждает, что yaho_14 точно не острое и детское"
+      ]
+    }
+  ]
+}

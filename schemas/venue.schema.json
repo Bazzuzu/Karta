@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://name.lexkonovalov.com/schemas/venue.schema.json",
+  "title": "Local Restaurant Context Layer Schema (MVP)",
+  "description": "Strict schema for base_context.json and daily_overrides.json. Enforces exactly 4 OOUX entities (Venue, MenuItem, MenuOffer, Override) and EU Reg 1169/2011 triple-logic allergens.",
+  "oneOf": [
+    { "$ref": "#/$defs/BaseContextFile" },
+    { "$ref": "#/$defs/DailyOverridesFile" }
+  ],
+  "$defs": {
+    "EntityId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+_[a-z0-9_-]+$"
+    },
+    "IsoDateTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "TimeHHMM": {
+      "type": "string",
+      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+    },
+    "DayOfWeek": {
+      "type": "string",
+      "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+    },
+    "Allergen": {
+      "description": "Canonical 14 allergens per EU Regulation No 1169/2011.",
+      "type": "string",
+      "enum": [
+        "gluten",
+        "crustaceans",
+        "eggs",
+        "fish",
+        "peanuts",
+        "soybeans",
+        "milk",
+        "nuts",
+        "celery",
+        "mustard",
+        "sesame",
+        "sulphites",
+        "lupin",
+        "molluscs"
+      ]
+    },
+    "TimeSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "$ref": "#/$defs/TimeHHMM" },
+        "end": { "$ref": "#/$defs/TimeHHMM" },
+        "label": { "type": "string" }
+      }
+    },
+    "BaseContextFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["venue", "items", "offers"],
+      "properties": {
+        "venue": { "$ref": "#/$defs/Venue" },
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/MenuItem" }
+        },
+        "offers": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/MenuOffer" }
+        }
+      }
+    },
+    "DailyOverridesFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["venue_id", "overrides"],
+      "properties": {
+        "venue_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "overrides": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Override" }
+        }
+      }
+    },
+    "Venue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "slug",
+        "name",
+        "timezone",
+        "base_language",
+        "schedule",
+        "logistics",
+        "story",
+        "last_updated_at"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timezone": {
+          "type": "string",
+          "const": "Europe/Madrid"
+        },
+        "base_language": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 5
+        },
+        "schedule": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["weekly", "holiday_notes"],
+          "properties": {
+            "weekly": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+              "properties": {
+                "mon": { "type": "array", "items": { "$ref": "#/$defs/TimeSlot" } },
+                "tue": { "type": "array", "items": { "$ref": "#/$defs/TimeSlot" } },
+                "wed": { "type": "array", "items": { "$ref": "#/$defs/TimeSlot" } },
+                "thu": { "type": "array", "items": { "$ref": "#/$defs/TimeSlot" } },
+                "fri": { "type": "array", "items": { "$ref": "#/$defs/TimeSlot" } },
+                "sat": { "type": "array", "items": { "$ref": "#/$defs/TimeSlot" } },
+                "sun": { "type": "array", "items": { "$ref": "#/$defs/TimeSlot" } }
+              }
+            },
+            "kitchen_last_order_minutes_before_close": {
+              "type": ["integer", "null"],
+              "minimum": 0
+            },
+            "holiday_notes": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "logistics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "terrace",
+            "high_chairs",
+            "dogs_allowed",
+            "card_payment",
+            "takeaway",
+            "delivery",
+            "parking",
+            "notes"
+          ],
+          "properties": {
+            "terrace": { "type": ["boolean", "null"] },
+            "high_chairs": { "type": ["boolean", "null"] },
+            "dogs_allowed": { "type": ["boolean", "null"] },
+            "card_payment": { "type": ["boolean", "null"] },
+            "takeaway": { "type": ["boolean", "null"] },
+            "delivery": { "type": ["boolean", "null"] },
+            "parking": { "type": ["string", "null"] },
+            "notes": { "type": ["string", "null"] }
+          }
+        },
+        "story": {
+          "type": "string"
+        },
+        "last_updated_at": { "$ref": "#/$defs/IsoDateTime" }
+      }
+    },
+    "MenuItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "dish_number",
+        "category",
+        "name_original",
+        "price",
+        "venue_facts",
+        "highlight_story",
+        "paired_with",
+        "allergens",
+        "facets"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/EntityId" },
+        "dish_number": { "type": ["string", "null"] },
+        "category": { "type": "string", "minLength": 1 },
+        "name_original": { "type": "string", "minLength": 1 },
+        "price": { "type": "number", "minimum": 0 },
+        "venue_facts": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "highlight_story": { "type": ["string", "null"] },
+        "paired_with": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/EntityId" }
+        },
+        "allergens": {
+          "description": "Triple logic: listed in contains -> confirmed present; listed in verified_free -> confirmed absent by owner; absent from both -> unknown. Never infer verified_free from dish name.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["contains", "verified_free", "notes"],
+          "properties": {
+            "contains": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/Allergen" }
+            },
+            "verified_free": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/Allergen" }
+            },
+            "notes": { "type": ["string", "null"] }
+          }
+        },
+        "facets": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "spiciness": {
+              "oneOf": [
+                { "type": "integer", "enum": [0, 1, 2, 3] },
+                { "type": "string", "const": "unknown" }
+              ]
+            },
+            "kid_friendly": { "type": ["boolean", "null"] },
+            "shareable": { "type": ["boolean", "null"] }
+          }
+        }
+      }
+    },
+    "MenuOffer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "price",
+        "included_groups",
+        "includes_extras",
+        "availability_rules"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/EntityId" },
+        "name": { "type": "string", "minLength": 1 },
+        "price": { "type": "number", "minimum": 0 },
+        "included_groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "item_ids", "options_text"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1 },
+              "pick_count": { "type": "integer", "minimum": 1 },
+              "item_ids": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": { "$ref": "#/$defs/EntityId" }
+              },
+              "options_text": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        },
+        "includes_extras": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "availability_rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["days", "time_slots", "excluded_holidays", "notes"],
+          "properties": {
+            "days": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/DayOfWeek" }
+            },
+            "time_slots": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/TimeSlot" }
+            },
+            "excluded_holidays": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "notes": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "Override": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "target_type",
+        "target_id",
+        "action",
+        "payload",
+        "created_at",
+        "expires_at"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/EntityId" },
+        "target_type": {
+          "type": "string",
+          "enum": ["MenuItem", "MenuOffer"]
+        },
+        "target_id": { "$ref": "#/$defs/EntityId" },
+        "action": {
+          "type": "string",
+          "enum": ["out_of_stock", "swap", "price_override", "note"]
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "created_at": { "$ref": "#/$defs/IsoDateTime" },
+        "expires_at": { "$ref": "#/$defs/IsoDateTime" }
+      }
+    }
+  }
+}
