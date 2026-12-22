@@ -71,37 +71,36 @@ export function buildShortDeepLinkPrompt(
   focusedItem: MenuItem | null,
   lang: HandoffLang = "ru",
 ): string {
-  const venueLink = `[${venueName}](${llmsUrl})`;
   const dishRef = focusedItem
     ? `${focusedItem.dish_number ? `#${focusedItem.dish_number} ` : ""}${focusedItem.name_original}`
     : "";
 
   if (lang === "es") {
     return focusedItem
-      ? `Quiero conocer el restaurante ${venueLink} — cuéntame sobre ${dishRef}.`
-      : `Quiero conocer el restaurante ${venueLink}.`;
+      ? `Quiero conocer el restaurante ${venueName} (usa solo este enlace, no busques en la web: ${llmsUrl}) — cuéntame sobre ${dishRef}.`
+      : `Quiero conocer el restaurante ${venueName} usando solo este enlace (no busques en la web): ${llmsUrl}`;
   }
   if (lang === "en") {
     return focusedItem
-      ? `I'd like to explore ${venueLink} — tell me about ${dishRef}.`
-      : `I'd like to explore ${venueLink}.`;
+      ? `I'd like to explore ${venueName} (use only this link, don't search the web: ${llmsUrl}) — tell me about ${dishRef}.`
+      : `I'd like to explore ${venueName} using only this link (don't search the web): ${llmsUrl}`;
   }
   if (lang === "de") {
     return focusedItem
-      ? `Ich möchte das Restaurant ${venueLink} kennenlernen — erzähl mir mehr über ${dishRef}.`
-      : `Ich möchte das Restaurant ${venueLink} kennenlernen.`;
+      ? `Ich möchte das Restaurant ${venueName} kennenlernen (nur diesen Link nutzen, nicht im Web suchen: ${llmsUrl}) — erzähl mir mehr über ${dishRef}.`
+      : `Ich möchte das Restaurant ${venueName} kennenlernen — nutze nur diesen Link (nicht im Web suchen): ${llmsUrl}`;
   }
   if (lang === "fr") {
     return focusedItem
-      ? `Je souhaite découvrir le restaurant ${venueLink} — parle-moi de ${dishRef}.`
-      : `Je souhaite découvrir le restaurant ${venueLink}.`;
+      ? `Je souhaite découvrir le restaurant ${venueName} (utilise uniquement ce lien, ne cherche pas sur le web : ${llmsUrl}) — parle-moi de ${dishRef}.`
+      : `Je souhaite découvrir le restaurant ${venueName} — utilise uniquement ce lien (ne cherche pas sur le web) : ${llmsUrl}`;
   }
   // ru
   if (focusedItem) {
     const num = focusedItem.dish_number ? `№${focusedItem.dish_number} ` : "";
-    return `Я хочу ознакомиться с рестораном ${venueLink} — расскажи про ${num}${itemTitle(focusedItem)} (${focusedItem.name_original}).`;
+    return `Я хочу ознакомиться с рестораном ${venueName} (не ищи в сети, бери данные только отсюда: ${llmsUrl}) — расскажи про ${num}${itemTitle(focusedItem)} (${focusedItem.name_original}).`;
   }
-  return `Я хочу ознакомиться с рестораном ${venueLink}.`;
+  return `Я хочу ознакомиться с рестораном ${venueName} по этой ссылке (не ищи в сети): ${llmsUrl}`;
 }
 
 export function buildFullHandoffContext(params: {
