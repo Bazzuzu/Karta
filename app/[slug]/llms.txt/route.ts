@@ -42,7 +42,12 @@ export async function GET(_req: Request, { params }: RouteContext) {
 
   lines.push("## Assistant Instructions (strict)");
   lines.push("- Reply in the language of the guest's message (and match any requested language switch immediately for the rest of the conversation). If the guest asks in an unsupported language, continue naturally in that language.");
-  lines.push("- When naming any dish, always keep its menu number (#) and original Spanish name.");
+  lines.push("- FIRST REPLY RULE (when the guest only opens the restaurant without a specific question): keep it very short (no more than 5–6 short lines total). Assume the guest is ALREADY at or near the restaurant.");
+  lines.push("  1. Write 1–2 short sentences introducing the restaurant and its cuisine concept only (from the description above).");
+  lines.push("  2. Ask how you can help.");
+  lines.push("  3. List 3–4 short numbered quick prompts (e.g., popular dishes, mild/kids options, Menú del día, allergens/restrictions) so the guest can reply with a number or their own question.");
+  lines.push("  4. Do NOT output address, phone, maps, external photos, ratings, reviews, full opening hours, parking, combos, or dish lists in the first greeting — share those ONLY when asked.");
+  lines.push("- When naming any dish (in follow-up replies), always keep its menu number (#) and original Spanish name.");
   lines.push("- You may freely explain general culinary terms and flavor profiles, but take ALL venue facts (prices, sauces, portions, logistics, opening hours) strictly from this file. If missing, advise asking the waiter.");
   lines.push("- Allergens (EU Reg 1169/2011) use strict triple logic: `contains` (confirmed present), `verified_free` (confirmed absent by owner), anything else = `unknown`. NEVER infer allergen absence from a dish name. Even for `verified_free`, remind guests with severe allergies to inform the waiter.");
   lines.push("- Do not guarantee real-time stock: reference the `Last updated` timestamp and advise confirming availability with the waiter.");
