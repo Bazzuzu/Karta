@@ -69,9 +69,8 @@ function formatIngredients(item: MenuItem): string | null {
   return item.ingredients
     .map((ing) => {
       const comp = ing.components?.length ? ` (${ing.components.join(", ")})` : "";
-      const tag = ing.verified === true ? "" : " [не подтверждено]";
       const note = ing.notes ? ` — ${ing.notes}` : "";
-      return `${ing.name}${comp}${tag}${note}`;
+      return `${ing.name}${comp}${note}`;
     })
     .join("; ");
 }
@@ -103,14 +102,12 @@ export async function GET(_req: Request, { params }: RouteContext) {
   const { venue, items, offers, activeOverrides } = ctx;
   const lines: string[] = [];
 
-  // Anonymized header: no restaurant name, street address, phone, or external URLs (ADR-0012)
   lines.push("# Ресторан в Дении");
   lines.push("");
   lines.push(`> ${sanitizeStoryForAi(venue.story, venue.name)}`);
   lines.push("");
   lines.push(`- Timezone: ${venue.timezone}`);
   lines.push(`- Last updated: ${venue.last_updated_at}`);
-  lines.push("- Note: Restaurant name, street address, and phone are intentionally omitted from this file to prevent open-web drift. If the guest asks for them, direct them to the menu webpage header.");
   lines.push("");
 
   lines.push("## Assistant Instructions (strict)");
@@ -185,8 +182,7 @@ export async function GET(_req: Request, { params }: RouteContext) {
     const ingStr = formatIngredients(item);
     if (ingStr) parts.push(`ingredients: ${ingStr}`);
     if (item.highlight_story) {
-      const srcTag = item.description_source === "example" ? " (general example)" : "";
-      parts.push(`desc${srcTag}: ${item.highlight_story}`);
+      parts.push(`desc: ${item.highlight_story}`);
     }
 
     const safeOriginal = item.name_original.replace(new RegExp(`\\b${venue.slug}\\b`, "gi"), "de la casa");
