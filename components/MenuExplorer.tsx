@@ -280,7 +280,6 @@ export default function MenuExplorer({
       lang: handoffLang,
     });
     const shortPrompt = buildShortDeepLinkPrompt(
-      venue.name,
       resolvedLlms,
       aiFocusItem,
       handoffLang,
@@ -291,7 +290,7 @@ export default function MenuExplorer({
   function getProviderHref(provider: "chatgpt" | "claude" | "gemini"): string {
     if (provider === "gemini") return "https://gemini.google.com/app";
     const encoded = encodeURIComponent(
-      buildShortDeepLinkPrompt(venue.name, llmsUrl, aiFocusItem, handoffLang),
+      buildShortDeepLinkPrompt(llmsUrl, aiFocusItem, handoffLang),
     );
     return provider === "chatgpt"
       ? `https://chatgpt.com/?q=${encoded}`
