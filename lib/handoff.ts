@@ -12,8 +12,37 @@ const DAY_LABELS_SHORT: Record<DayOfWeek, string> = {
 
 const DAYS: DayOfWeek[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 
+export type HandoffLang = "ru" | "es" | "en" | "de" | "fr";
+
+export const HANDOFF_LANGUAGES: { code: HandoffLang; label: string; nativeName: string }[] = [
+  { code: "ru", label: "RU", nativeName: "Русский" },
+  { code: "es", label: "ES", nativeName: "Español" },
+  { code: "en", label: "EN", nativeName: "English" },
+  { code: "de", label: "DE", nativeName: "Deutsch" },
+  { code: "fr", label: "FR", nativeName: "Français" },
+];
+
+export function detectDeviceHandoffLang(): HandoffLang {
+  if (typeof navigator === "undefined") return "ru";
+  const candidates =
+    Array.isArray(navigator.languages) && navigator.languages.length > 0
+      ? navigator.languages
+      : [navigator.language];
+  for (const raw of candidates) {
+    const base = raw?.toLowerCase().split("-")[0];
+    if (base === "ru" || base === "es" || base === "en" || base === "de" || base === "fr") {
+      return base;
+    }
+  }
+  return "en";
+}
+
+function getLangName(lang: HandoffLang): string {
+  return HANDOFF_LANGUAGES.find((l) => l.code === lang)?.nativeName ?? "English";
+}
+
 function getMadridNowDisplay(now: Date): string {
-  const formatter = new Intl.DateTimeFormat("ru-RU", {
+  const formatter = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Madrid",
     weekday: "short",
     day: "2-digit",
@@ -21,6 +50,7 @@ function getMadridNowDisplay(now: Date): string {
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    hour12: false,
   });
   return `${formatter.format(now)} (Europe/Madrid)`;
 }
@@ -39,8 +69,34 @@ export function buildShortDeepLinkPrompt(
   venueName: string,
   llmsUrl: string,
   focusedItem: MenuItem | null,
+  lang: HandoffLang = "ru",
 ): string {
   const venueLink = `[${venueName}](${llmsUrl})`;
+  const dishRef = focusedItem
+    ? `${focusedItem.dish_number ? `#${focusedItem.dish_number} ` : ""}${focusedItem.name_original}`
+    : "";
+
+  if (lang === "es") {
+    return focusedItem
+      ? `Cuéntame más sobre ${dishRef} en ${venueLink}. Respóndeme en español.`
+      : `Ayúdame a elegir platos en ${venueLink}. Respóndeme en español.`;
+  }
+  if (lang === "en") {
+    return focusedItem
+      ? `Tell me more about ${dishRef} at ${venueLink}. Please reply in English.`
+      : `Help me choose dishes at ${venueLink}. Please reply in English.`;
+  }
+  if (lang === "de") {
+    return focusedItem
+      ? `Erzähl mir mehr über ${dishRef} im ${venueLink}. Bitte antworte auf Deutsch.`
+      : `Hilf mir bei der Auswahl im ${venueLink}. Bitte antworte auf Deutsch.`;
+  }
+  if (lang === "fr") {
+    return focusedItem
+      ? `Parle-moi de ${dishRef} chez ${venueLink}. Réponds-moi en français.`
+      : `Aide-moi à choisir des plats chez ${venueLink}. Réponds-moi en français.`;
+  }
+  // ru
   if (focusedItem) {
     const num = focusedItem.dish_number ? `№${focusedItem.dish_number} ` : "";
     return `Расскажи подробнее про ${num}${itemTitle(focusedItem)} (${focusedItem.name_original}) в ${venueLink}.`;
@@ -55,9 +111,19 @@ export function buildFullHandoffContext(params: {
   activeOverrides: Override[];
   llmsUrl: string;
   focusedItem: MenuItem | null;
+  lang?: HandoffLang;
   now?: Date;
 }): string {
-  const { venue, items, offers, activeOverrides, llmsUrl, focusedItem, now = new Date() } = params;
+  const {
+    venue,
+    items,
+    offers,
+    activeOverrides,
+    llmsUrl,
+    focusedItem,
+    lang = "ru",
+    now = new Date(),
+  } = params;
   const nowMs = now.getTime();
   const liveOverrides = activeOverrides.filter((ov) => {
     const exp = Date.parse(ov.expires_at);
@@ -67,12 +133,13 @@ export function buildFullHandoffContext(params: {
   const lines: string[] = [];
   lines.push(`# Контекст ресторана: ${venue.name}`);
   lines.push(`Источник данных (llms.txt): ${llmsUrl}`);
+  lines.push(`Предпочтительный язык ответа: ${getLangName(lang)} (${lang})`);
   lines.push(`Текущее время: ${getMadridNowDisplay(now)}`);
   lines.push(`Последнее обновление данных (last_updated_at): ${venue.last_updated_at}`);
   lines.push("");
 
   lines.push("## Правила ответа для ИИ (обязательно соблюдай)");
-  lines.push("- Отвечай на языке гостя (по умолчанию на русском). Называя блюдо, сохраняй его номер (№) и оригинальное испанское название.");
+  lines.push(`- Отвечай на языке ${getLangName(lang)} (${lang}), но если гость попросит перейти на любой другой язык — сразу переключись и продолжай на нём. Называя блюдо, сохраняй его номер (№) и оригинальное испанское название.`);
   lines.push("- Общие кулинарные термины и вкусы можно объяснять свободно, но ФАКТЫ о заведении (состав соусов, порции, парковка, наличие в реальном времени) бери ТОЛЬКО из данных ниже; если информации нет — честно советуй уточнить у официанта.");
   lines.push("- Аллергены (EU Reg 1169/2011): строгая тройная логика — contains (содержит) / verified_free (подтверждено владельцем отсутствует) / всё остальное = unknown (неизвестно). КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО делать вывод «без глютена / без орехов / без сои» по названию блюда. Даже для verified_free напоминай предупредить официанта при тяжёлой аллергии.");
   lines.push("- Наличие блюд в реальном времени не гарантируется: ссылайся на last_updated_at.");

@@ -4,6 +4,9 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   buildFullHandoffContext,
   buildShortDeepLinkPrompt,
+  detectDeviceHandoffLang,
+  HANDOFF_LANGUAGES,
+  type HandoffLang,
 } from "@/lib/handoff";
 import {
   ALLERGEN_LABELS_RU,
@@ -137,6 +140,8 @@ export default function MenuExplorer({
 
   const aiDialogRef = useRef<HTMLDialogElement>(null);
   const [aiFocusItem, setAiFocusItem] = useState<MenuItem | null>(null);
+  const [handoffLang, setHandoffLang] = useState<HandoffLang>("ru");
+  const [llmsUrl, setLlmsUrl] = useState<string>("/llms.txt");
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
   const [canShare, setCanShare] = useState(false);
 
@@ -145,6 +150,8 @@ export default function MenuExplorer({
   useEffect(() => attachClosedByFallback(aiDialogRef.current), []);
   useEffect(() => {
     setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
+    setHandoffLang(detectDeviceHandoffLang());
+    setLlmsUrl(getAbsoluteLlmsUrl());
   }, []);
 
   const itemById = useMemo(() => {
@@ -262,17 +269,33 @@ export default function MenuExplorer({
   }
 
   function getContextPayload(): { fullText: string; shortPrompt: string; llmsUrl: string } {
-    const llmsUrl = getAbsoluteLlmsUrl();
+    const resolvedLlms = getAbsoluteLlmsUrl();
     const fullText = buildFullHandoffContext({
       venue,
       items,
       offers,
       activeOverrides,
-      llmsUrl,
+      llmsUrl: resolvedLlms,
       focusedItem: aiFocusItem,
+      lang: handoffLang,
     });
-    const shortPrompt = buildShortDeepLinkPrompt(venue.name, llmsUrl, aiFocusItem);
-    return { fullText, shortPrompt, llmsUrl };
+    const shortPrompt = buildShortDeepLinkPrompt(
+      venue.name,
+      resolvedLlms,
+      aiFocusItem,
+      handoffLang,
+    );
+    return { fullText, shortPrompt, llmsUrl: resolvedLlms };
+  }
+
+  function getProviderHref(provider: "chatgpt" | "claude" | "gemini"): string {
+    if (provider === "gemini") return "https://gemini.google.com/app";
+    const encoded = encodeURIComponent(
+      buildShortDeepLinkPrompt(venue.name, llmsUrl, aiFocusItem, handoffLang),
+    );
+    return provider === "chatgpt"
+      ? `https://chatgpt.com/?q=${encoded}`
+      : `https://claude.ai/new?q=${encoded}`;
   }
 
   async function copyText(text: string): Promise<boolean> {
@@ -297,25 +320,17 @@ export default function MenuExplorer({
     }
   }
 
-  async function handleOpenProvider(provider: "chatgpt" | "claude" | "gemini") {
-    const { fullText, shortPrompt } = getContextPayload();
-    const copied = await copyText(fullText);
-    const encoded = encodeURIComponent(shortPrompt);
-    const url =
-      provider === "chatgpt"
-        ? `https://chatgpt.com/?q=${encoded}`
-        : provider === "claude"
-          ? `https://claude.ai/new?q=${encoded}`
-          : "https://gemini.google.com/app";
-
+  function handleProviderClick(provider: "chatgpt" | "claude" | "gemini") {
+    const { fullText } = getContextPayload();
     const label =
       provider === "chatgpt" ? "ChatGPT" : provider === "claude" ? "Claude" : "Gemini";
-    setCopyFeedback(
-      copied
-        ? `Контекст скопирован в буфер обмена (${Math.round(fullText.length / 1000)} КБ). Открываем ${label} — если ссылка не загрузится сама, просто вставьте текст в чат.`
-        : `Открываем ${label}. Скопировать автоматически не вышло — нажмите «Скопировать контекст» ниже.`,
-    );
-    window.open(url, "_blank", "noopener,noreferrer");
+    void copyText(fullText).then((copied) => {
+      setCopyFeedback(
+        copied
+          ? `Контекст скопирован в буфер обмена (${Math.round(fullText.length / 1000)} КБ). Если ссылка в ${label} не загрузится сама — просто вставьте текст в чат.`
+          : `Открываем ${label}. Скопировать автоматически не вышло — нажмите «Скопировать контекст» ниже.`,
+      );
+    });
   }
 
   async function handleCopyOnly() {
@@ -918,37 +933,76 @@ export default function MenuExplorer({
 
         <div className="space-y-4 overflow-y-auto p-4 text-sm leading-relaxed">
           <p className="text-text-muted">
-            Мы скопируем в буфер обмена полный контекст меню (расписание{" "}
-            <code>Europe/Madrid</code>, цены, описания и строгие правила по
-            аллергенам EU 1169/2011) и откроем выбранный вами чат. ChatGPT и
-            Claude также получат ссылку на <code>llms.txt</code>.
+            Язык сообщения определяется по телефону автоматически — при желании
+            переключите его ниже (в самом чате можно перейти на любой другой
+            язык). Полный контекст также копируется в буфер обмена.
           </p>
 
+          <div>
+            <p className="mb-1.5 text-xs font-bold text-text">
+              Язык стартового сообщения
+            </p>
+            <div
+              className="flex flex-wrap gap-1.5"
+              role="group"
+              aria-label="Язык стартового сообщения для ИИ"
+            >
+              {HANDOFF_LANGUAGES.map((l) => {
+                const active = handoffLang === l.code;
+                return (
+                  <button
+                    key={l.code}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setHandoffLang(l.code)}
+                    className={`touch-target inline-flex items-center gap-1 rounded-chip border px-3 py-1.5 text-xs font-bold ${
+                      active
+                        ? "border-accent bg-accent text-accent-text"
+                        : "border-border bg-surface text-text hover:bg-surface-subtle"
+                    }`}
+                  >
+                    <span aria-hidden="true">{active ? "✓" : "○"}</span>
+                    <span>
+                      {l.label}{" "}
+                      <span className="visually-hidden">{l.nativeName}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 gap-2.5">
-            <button
-              type="button"
-              onClick={() => handleOpenProvider("chatgpt")}
+            <a
+              href={getProviderHref("chatgpt")}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => handleProviderClick("chatgpt")}
               className="touch-target flex w-full items-center justify-between rounded-control bg-accent px-4 py-3 text-left text-sm font-bold text-accent-text hover:bg-accent-hover"
             >
               <span>Открыть ChatGPT</span>
               <span aria-hidden="true">↗</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleOpenProvider("claude")}
+            </a>
+            <a
+              href={getProviderHref("claude")}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => handleProviderClick("claude")}
               className="touch-target flex w-full items-center justify-between rounded-control border border-border bg-surface px-4 py-3 text-left text-sm font-bold text-text hover:bg-surface-subtle"
             >
               <span>Открыть Claude</span>
               <span aria-hidden="true">↗</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleOpenProvider("gemini")}
+            </a>
+            <a
+              href={getProviderHref("gemini")}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => handleProviderClick("gemini")}
               className="touch-target flex w-full items-center justify-between rounded-control border border-border bg-surface px-4 py-3 text-left text-sm font-bold text-text hover:bg-surface-subtle"
             >
               <span>Открыть Gemini (скопируется для вставки)</span>
               <span aria-hidden="true">↗</span>
-            </button>
+            </a>
           </div>
 
           <div className="flex flex-wrap gap-2 border-t border-border-subtle pt-3">
