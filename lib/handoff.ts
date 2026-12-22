@@ -156,7 +156,7 @@ export function buildFullHandoffContext(params: {
   });
 
   const lines: string[] = [];
-  lines.push("# Меню и справка заведения (анонимизированный источник)");
+  lines.push("# Ресторан в Дении");
   lines.push(`Источник данных (llms.txt): ${llmsUrl}`);
   lines.push(`Предпочтительный язык ответа: ${getLangName(lang)} (${lang})`);
   lines.push(`Текущее время: ${getMadridNowDisplay(now)}`);
@@ -256,7 +256,9 @@ export function buildFullHandoffContext(params: {
     parts.push(`contains: [${item.allergens.contains.join(", ") || "нет отметок"}]`);
     parts.push(`verified_free: [${item.allergens.verified_free.join(", ") || "нет"}]`);
     if (item.allergens.notes) parts.push(`прим. аллергены: ${item.allergens.notes}`);
-    lines.push(`- (${num}) ${itemTitle(item)} (${item.name_original}) — ${fmtPrice(item.price)} | ${parts.join(" | ")}`);
+    const safeOriginal = item.name_original.replace(new RegExp(`\\b${venue.slug}\\b`, "gi"), "de la casa");
+    const safeTitle = itemTitle(item).replace(new RegExp(`\\b${venue.slug}\\b`, "gi"), "фирменное");
+    lines.push(`- (${num}) ${safeTitle} (${safeOriginal}) — ${fmtPrice(item.price)} | ${parts.join(" | ")}`);
   }
 
   lines.push("");

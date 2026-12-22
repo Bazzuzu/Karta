@@ -104,7 +104,7 @@ export async function GET(_req: Request, { params }: RouteContext) {
   const lines: string[] = [];
 
   // Anonymized header: no restaurant name, street address, phone, or external URLs (ADR-0012)
-  lines.push("# Меню и справка заведения (анонимизированный источник)");
+  lines.push("# Ресторан в Дении");
   lines.push("");
   lines.push(`> ${sanitizeStoryForAi(venue.story, venue.name)}`);
   lines.push("");
@@ -156,7 +156,7 @@ export async function GET(_req: Request, { params }: RouteContext) {
     for (const o of offers) {
       const eff = getEffectiveState("MenuOffer", o.id, o.price, activeOverrides);
       lines.push(
-        `- [${o.id}] ${o.name}: ${formatEur(eff.price)}${o.includes_extras.length ? ` | extras: ${o.includes_extras.join(", ")}` : ""}${o.availability_rules.notes ? ` | ${o.availability_rules.notes}` : ""}`,
+        `- ${o.name}: ${formatEur(eff.price)}${o.includes_extras.length ? ` | extras: ${o.includes_extras.join(", ")}` : ""}${o.availability_rules.notes ? ` | ${o.availability_rules.notes}` : ""}`,
       );
     }
     lines.push("");
@@ -189,8 +189,10 @@ export async function GET(_req: Request, { params }: RouteContext) {
       parts.push(`desc${srcTag}: ${item.highlight_story}`);
     }
 
+    const safeOriginal = item.name_original.replace(new RegExp(`\\b${venue.slug}\\b`, "gi"), "de la casa");
+    const safeTitle = getDisplayTitle(item).replace(new RegExp(`\\b${venue.slug}\\b`, "gi"), "фирменное");
     lines.push(
-      `- [${item.id}] (${numLabel}) ${getDisplayTitle(item)} — original: "${item.name_original}" — ${formatEur(eff.price)}${stock} | ${parts.join(" | ")}`,
+      `- (${numLabel}) ${safeTitle} — original: "${safeOriginal}" — ${formatEur(eff.price)}${stock} | ${parts.join(" | ")}`,
     );
   }
   lines.push("");

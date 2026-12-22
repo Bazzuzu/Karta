@@ -1,4 +1,4 @@
-# Yaho Restaurante
+# Ресторан в Дении
 
 > **Основной источник правды для постоянных данных заведения (ADR-0009).**
 > Этот файл автоматически компилируется в `base_context.json` командой `node scripts/compile_venue_md.mjs data/venues/yaho/base_context.md`. Не редактируйте JSON вручную.
