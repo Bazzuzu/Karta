@@ -32,6 +32,7 @@ const ALLERGENS = new Set([
 
 const DOGS_ALLOWED = new Set(["inside", "terrace_only", "no", "unknown"]);
 const ING_SOURCES = new Set(["menu_card", "ai_typical", "owner_confirmed"]);
+const ITEM_SOURCES = new Set(["menu_card", "owner_confirmed", "preview_placeholder"]);
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const DAYS_SET = new Set(DAYS);
 const ENTITY_ID_RE = /^[a-z0-9]+_[a-z0-9_-]+$/;
@@ -217,7 +218,7 @@ function validateBaseContext(data, errors) {
       checkExactKeys(
         item,
         ["id", "dish_number", "category", "name_original", "price", "venue_facts", "highlight_story", "paired_with", "allergens", "facets"],
-        ["display_name", "description_source", "portion", "nutrition", "image_url", "ingredients"],
+        ["display_name", "source", "description_source", "portion", "nutrition", "image_url", "ingredients"],
         ictx,
         errors,
       );
@@ -234,8 +235,11 @@ function validateBaseContext(data, errors) {
       if ("display_name" in item && !isNullableString(item.display_name)) {
         errors.push(`${ictx}.display_name: expected string|null`);
       }
-      if (typeof item.price !== "number" || !Number.isFinite(item.price) || item.price < 0) {
-        errors.push(`${ictx}.price: expected finite number >= 0`);
+      if (item.price !== null && (typeof item.price !== "number" || !Number.isFinite(item.price) || item.price < 0)) {
+        errors.push(`${ictx}.price: expected finite number >= 0 or null`);
+      }
+      if ("source" in item && item.source !== null && !ITEM_SOURCES.has(item.source)) {
+        errors.push(`${ictx}.source: expected menu_card|owner_confirmed|preview_placeholder|null, got ${JSON.stringify(item.source)}`);
       }
       if (!Array.isArray(item.venue_facts) || !item.venue_facts.every(isNonEmptyString)) {
         errors.push(`${ictx}.venue_facts: expected array of non-empty strings`);

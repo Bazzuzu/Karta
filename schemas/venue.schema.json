@@ -203,7 +203,12 @@
         "category": { "type": "string", "minLength": 1 },
         "name_original": { "type": "string", "minLength": 1 },
         "display_name": { "type": ["string", "null"] },
-        "price": { "type": "number", "minimum": 0 },
+        "price": { "type": ["number", "null"], "minimum": 0 },
+        "source": {
+          "description": "Origin of the MenuItem entry (ADR-0015). preview_placeholder marks temporary items without verified card prices.",
+          "type": ["string", "null"],
+          "enum": ["menu_card", "owner_confirmed", "preview_placeholder", null]
+        },
         "venue_facts": {
           "type": "array",
           "items": { "type": "string", "minLength": 1 }

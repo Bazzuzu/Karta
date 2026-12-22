@@ -16,6 +16,7 @@ function fmtBool(v) {
   return "неизвестно";
 }
 function fmtPrice(p) {
+  if (p === null || p === undefined) return "уточнить в карте";
   return `${Number(p).toFixed(2)} €`;
 }
 function fmtSlots(slots) {
@@ -126,6 +127,7 @@ for (const cat of catOrder) {
     const numPrefix = item.dish_number !== null ? `№${item.dish_number} — ` : "";
     out.push(`#### ${numPrefix}${item.name_original} · ${fmtPrice(item.price)} (\`${item.id}\`)`);
     if (item.display_name) out.push(`- **display_name:** ${item.display_name}`);
+    if (item.source) out.push(`- **source:** \`${item.source}\``);
     if (item.venue_facts.length === 0) out.push("- **venue_facts:** —");
     else {
       out.push("- **venue_facts:**");

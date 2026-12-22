@@ -11,7 +11,7 @@
 - **timezone:** `Europe/Madrid`
 - **menu_language:** `es`
 - **content_language:** `ru`
-- **last_updated_at:** `2026-12-22T21:45:00+01:00`
+- **last_updated_at:** `2026-12-22T22:05:00+01:00`
 - **story:** Ресторан азиатской кухни в Дении с концепцией Asian Fusion: здесь объединены китайская, японская, тайская, тайваньская и средиземноморская кухни. Светлый современный интерьер, щедрые порции, удобное меню для компаний и семей с детьми.
 
 ## Расписание
@@ -23,14 +23,14 @@
 - **Сб (`sat`):** 12:00–16:00 (Обед); 19:00–23:30 (Ужин)
 - **Вс (`sun`):** 12:00–16:00 (Обед); 19:00–23:30 (Ужин)
 - **kitchen_last_order_minutes_before_close:** null
-- **holiday_notes:** Выходной — вторник. В праздники (например, 25 декабря — Рождество) часы работы могут отличаться; уточняйте по телефону.
+- **holiday_notes:** Выходной — вторник. В праздники (например, 25 декабря — Рождество) часы работы могут отличаться; уточняйте у официанта.
 
 ## Логистика
 - **address:** Carrer de Manuel Latur Doctor, 7, 03700 Dénia, Alicante
 - **phone:** +34 966 43 26 65
 - **geo:** `{"lat":38.84028,"lng":0.112722}`
 - **price_range:** 10–20 € на человека
-- **reservations_policy:** Принимают бронирование; перед визитом в часы пик лучше уточнить по телефону.
+- **reservations_policy:** Принимают бронирование на следующий визит (уточняйте у персонала).
 - **wheelchair_accessible:** Адаптированные вход, посадочные места и туалет.
 - **wifi:** Бесплатный Wi-Fi
 - **source_menu_url:** `https://n9.cl/a9gvy`
@@ -104,7 +104,7 @@
 - **paired_with:** `yaho_22`, `yaho_california_tempurizado`
 - **contains:** gluten, eggs, milk
 - **verified_free:** —
-- **allergens_notes:** Официальные отметки меню: gluten, eggs, milk. Не отмечены, но вероятны: моллюски (molluscs — осьминог), рыба (fish — бульон даси) и соя (soybeans) в соусе. Уточняйте у официанта.
+- **allergens_notes:** Не отмечены, но вероятны: моллюски (molluscs — осьминог), рыба (fish — бульон даси) и соя (soybeans) в соусе. Уточняйте у официанта.
 - **facets:** `{"spiciness":0,"kid_friendly":null,"shareable":true}`
 
 #### №12 — Goyza de cerdo (4 ud.) · 5.50 € (`yaho_12`)
@@ -122,7 +122,7 @@
 - **paired_with:** `yaho_22`, `yaho_21`
 - **contains:** gluten, soybeans
 - **verified_free:** —
-- **allergens_notes:** Официальные отметки меню: gluten, soybeans. Вероятно присутствие кунжута (sesame) в соусе и глютена/сои в маринаде — уточняйте у официанта.
+- **allergens_notes:** Вероятно присутствие кунжута (sesame) в соусе и глютена/сои в маринаде — уточняйте у официанта.
 - **facets:** `{"spiciness":0,"kid_friendly":true,"shareable":true,"dietary_tags":["contains_pork"]}`
 
 #### №13 — Dim-Sum mixto (4 ud.) · 5.50 € (`yaho_13`)
@@ -140,7 +140,7 @@
 - **paired_with:** `yaho_22`, `yaho_28`
 - **contains:** gluten, soybeans
 - **verified_free:** —
-- **allergens_notes:** Официальные отметки меню: gluten, soybeans. Вероятны кунжут (sesame), соя и глютен в соусах и маринадах — уточняйте у официанта.
+- **allergens_notes:** Вероятны кунжут (sesame), соя и глютен в соусах и маринадах — уточняйте у официанта.
 - **facets:** `{"spiciness":0,"kid_friendly":true,"shareable":true,"dietary_tags":["contains_pork"]}`
 
 #### №14 — Brochetas de pollo Satay (2 ud.) · 5.95 € (`yaho_14`)
@@ -157,7 +157,7 @@
 - **paired_with:** `yaho_65`, `yaho_21`
 - **contains:** soybeans, peanuts
 - **verified_free:** —
-- **allergens_notes:** Официальные отметки меню: soybeans, peanuts. Вероятен глютен (gluten) в соевом соусе маринада и перекрёстное загрязнение древесными орехами (nuts) — уточняйте у официанта.
+- **allergens_notes:** Вероятен глютен (gluten) в соевом соусе маринада и перекрёстное загрязнение древесными орехами (nuts) — уточняйте у официанта.
 - **facets:** `{"spiciness":0,"kid_friendly":null,"shareable":true}`
 
 ### Супы
@@ -168,15 +168,15 @@
   - Горячий тайский кисло-острый суп с креветками и ананасом
 - **highlight_story:** Насыщенный ароматный бульон с цитрусовой кислинкой, сладостью ананаса и заметной согревающей остротой.
 - **description_source:** `ai_draft`
-- **portion:** `{"servings":1,"notes":"рекомендация подачи, не вес"}`
+- **portion:** `{"servings":1}`
 - **ingredients:**
   - Креветки | source=menu_card
   - Ананас | source=menu_card
   - Бульон Том Ям | source=ai_typical | components=лемонграсс, лайм, галангал, перец чили, рыбный соус
-- **paired_with:** `yaho_65`, `yaho_12`
+- **paired_with:** `yaho_65`, `yaho_12`, `yaho_drink_water`
 - **contains:** crustaceans, sulphites
 - **verified_free:** —
-- **allergens_notes:** Официальные отметки меню: crustaceans, sulphites. В бульоне вероятен рыбный соус (fish) — уточняйте у официанта.
+- **allergens_notes:** В бульоне вероятен рыбный соус (fish) — уточняйте у официанта.
 - **facets:** `{"spiciness":2,"kid_friendly":false,"shareable":false}`
 
 #### №22 — Sopa Miso (verdura) · 4.75 € (`yaho_22`)
@@ -185,7 +185,7 @@
   - Японский суп с тофу и овощами
 - **highlight_story:** Тёплый прозрачный японский бульон на ферментированной соевой пасте мисо с мягкими кубиками тофу.
 - **description_source:** `ai_draft`
-- **portion:** `{"servings":1,"notes":"рекомендация подачи, не вес"}`
+- **portion:** `{"servings":1}`
 - **ingredients:**
   - Тофу | source=menu_card
   - Овощи | source=menu_card
@@ -194,7 +194,7 @@
 - **paired_with:** `yaho_12`, `yaho_california_tempurizado`
 - **contains:** soybeans, sulphites
 - **verified_free:** —
-- **allergens_notes:** Официальные отметки меню: soybeans, sulphites. Основа бульона даси не подтверждена — может содержать рыбу (fish). Вегетарианский статус не подтверждён; уточняйте у официанта.
+- **allergens_notes:** Основа бульона даси не подтверждена — может содержать рыбу (fish). Вегетарианский статус не подтверждён; уточняйте у официанта.
 - **facets:** `{"spiciness":0,"kid_friendly":true,"shareable":false}`
 
 ### Салаты
@@ -205,7 +205,7 @@
   - Бекон, морковь, ананас, сыр, помидор, орехи, жареный лук; слегка острый, с фирменным соусом
 - **highlight_story:** Контрастный салат на общий стол: свежие овощи, солёный бекон и сыр, сладкий ананас, хрустящий лук и орехи.
 - **description_source:** `ai_draft`
-- **portion:** `{"servings":2,"notes":"рекомендация подачи, не вес"}`
+- **portion:** `{"servings":2}`
 - **ingredients:**
   - Бекон | source=menu_card
   - Сыр | source=menu_card
@@ -217,7 +217,7 @@
 - **paired_with:** `yaho_33`, `yaho_65`
 - **contains:** eggs, peanuts, milk, nuts
 - **verified_free:** —
-- **allergens_notes:** Официальные отметки меню: eggs, peanuts, milk, nuts. Жареный лук может содержать глютен (gluten) — уточняйте у официанта.
+- **allergens_notes:** Жареный лук может содержать глютен (gluten) — уточняйте у официанта.
 - **facets:** `{"spiciness":1,"kid_friendly":false,"shareable":true,"dietary_tags":["contains_pork"]}`
 
 ### Курица
@@ -228,14 +228,14 @@
   - Курица в соусе зелёного карри; в меню отмечена острота
 - **highlight_story:** Куриное филе в сливочно-пряном тайском зелёном карри с травяной свежестью и мягкой остротой.
 - **description_source:** `ai_draft`
-- **portion:** `{"servings":1,"notes":"рекомендация подачи, не вес"}`
+- **portion:** `{"servings":1}`
 - **ingredients:**
   - Куриное филе | source=menu_card
   - Соус зелёного карри | source=ai_typical | components=кокосовое молоко, паста зелёного карри, базилик, лайм, чеснок
 - **paired_with:** `yaho_65`, `yaho_22`
 - **contains:** gluten, milk, sulphites
 - **verified_free:** —
-- **allergens_notes:** Официальные отметки меню: gluten, milk, sulphites. Паста карри может содержать следы рыбы (fish) или ракообразных (crustaceans) — уточняйте у официанта.
+- **allergens_notes:** Паста карри может содержать следы рыбы (fish) или ракообразных (crustaceans) — уточняйте у официанта.
 - **facets:** `{"spiciness":1,"kid_friendly":false,"shareable":true}`
 
 ### Утка
@@ -246,17 +246,17 @@
   - Утка с блинчиками, луком-пореем, огурцом и соусом из морепродуктов (salsa de marisco)
 - **highlight_story:** Праздничное блюдо для стола: хрустящая утка, которую заворачивают в тонкие тёплые блинчики со свежими овощами и соусом.
 - **description_source:** `ai_draft`
-- **portion:** `{"servings":2,"notes":"рекомендация подачи, не вес"}`
+- **portion:** `{"servings":2}`
 - **ingredients:**
   - Утка | source=menu_card
   - Тонкие блинчики | source=menu_card
   - Огурец и лук-порей | source=menu_card
   - Соус из морепродуктов (salsa de marisco) | source=menu_card
   - Типовые компоненты соуса | source=ai_typical | components=ферментированная соя, сахар, чеснок, экстракт морепродуктов
-- **paired_with:** `yaho_26`, `yaho_65`
+- **paired_with:** `yaho_26`, `yaho_65`, `yaho_drink_wine`
 - **contains:** gluten, sulphites
 - **verified_free:** —
-- **allergens_notes:** Официальные отметки меню: gluten, sulphites. В соусе salsa de marisco вероятны соя (soybeans) и морепродукты (crustaceans, molluscs), не вынесенные отдельными значками — уточняйте у официанта.
+- **allergens_notes:** В соусе salsa de marisco вероятны соя (soybeans) и морепродукты (crustaceans, molluscs), не вынесенные отдельными значками — уточняйте у официанта.
 - **facets:** `{"spiciness":0,"kid_friendly":null,"shareable":true}`
 
 ### Говядина
@@ -267,15 +267,15 @@
   - Говядина с овощами и острым сычуаньским соусом — в меню помечено bastante picante
 - **highlight_story:** Яркий вок с говядиной и овощами в насыщенном остром соусе для любителей пикантной кухни.
 - **description_source:** `ai_draft`
-- **portion:** `{"servings":1,"notes":"рекомендация подачи, не вес"}`
+- **portion:** `{"servings":1}`
 - **ingredients:**
   - Говядина | source=menu_card
   - Овощи | source=menu_card
   - Сычуаньский острый соус | source=ai_typical | components=перец чили, чеснок, соевый соус, сычуаньский перец, кунжутное масло
-- **paired_with:** `yaho_65`, `yaho_22`
+- **paired_with:** `yaho_65`, `yaho_22`, `yaho_drink_beer`
 - **contains:** celery, gluten, peanuts, soybeans, nuts
 - **verified_free:** —
-- **allergens_notes:** Официальные отметки меню: celery, gluten, peanuts, soybeans, nuts. Вероятен кунжут (sesame), а также дополнительная соя и глютен в соусах и маринадах; общий вок — риск перекрёстного загрязнения.
+- **allergens_notes:** Вероятен кунжут (sesame), а также дополнительная соя и глютен в соусах и маринадах; общий вок — риск перекрёстного загрязнения.
 - **facets:** `{"spiciness":3,"kid_friendly":false,"shareable":true}`
 
 ### Рыба и морепродукты
@@ -286,14 +286,14 @@
   - Лосось без термической обработки (тартар)
 - **highlight_story:** Свежий лосось мелкой нарезки с нежной текстурой — лёгкая холодная закуска или основное блюдо.
 - **description_source:** `ai_draft`
-- **portion:** `{"servings":1,"notes":"рекомендация подачи, не вес"}`
+- **portion:** `{"servings":1}`
 - **ingredients:**
   - Свежий лосось | source=menu_card
   - Заправка и гарнир тартара | source=ai_typical | components=авокадо, соевый соус, цитрусовый сок, кунжутное масло
 - **paired_with:** `yaho_california_tempurizado`, `yaho_22`
 - **contains:** fish
 - **verified_free:** —
-- **allergens_notes:** Официальные отметки меню: fish. Вероятны кунжут (sesame), соя (soybeans) и глютен (gluten) в заправке и маринадах; сырая рыба — учитывайте индивидуальные ограничения.
+- **allergens_notes:** Вероятны кунжут (sesame), соя (soybeans) и глютен (gluten) в заправке и маринадах; сырая рыба — учитывайте индивидуальные ограничения.
 - **facets:** `{"spiciness":0,"kid_friendly":false,"shareable":false,"dietary_tags":["raw_fish"]}`
 
 ### Рис
@@ -304,7 +304,7 @@
   - Белый рис
 - **highlight_story:** Рассыпчатый белый рис с лёгким ароматом — нейтральный гарнир к карри и острым блюдам.
 - **description_source:** `ai_draft`
-- **portion:** `{"servings":1,"notes":"рекомендация подачи, не вес"}`
+- **portion:** `{"servings":1}`
 - **ingredients:**
   - Белый рис жасмин | source=menu_card
 - **paired_with:** `yaho_28`, `yaho_43`, `yaho_33`
@@ -321,7 +321,7 @@
   - Широкая рисовая лапша с креветками, мясом, овощами и тайским соусом
 - **highlight_story:** Широкая эластичная рисовая лапша с кисло-сладко-пряным вкусом, креветками, мясом, овощами и лёгкой остротой.
 - **description_source:** `ai_draft`
-- **portion:** `{"servings":1,"notes":"рекомендация подачи, не вес"}`
+- **portion:** `{"servings":1}`
 - **ingredients:**
   - Широкая рисовая лапша | source=menu_card
   - Креветки | source=menu_card
@@ -332,7 +332,7 @@
 - **paired_with:** `yaho_21`, `yaho_12`
 - **contains:** gluten, crustaceans, soybeans, milk, peanuts, nuts
 - **verified_free:** —
-- **allergens_notes:** Официальные отметки меню: gluten, crustaceans, soybeans, milk, peanuts, nuts. В тайском соусе вероятен рыбный соус (fish); готовится в общем воке — риск перекрёстного загрязнения.
+- **allergens_notes:** В тайском соусе вероятен рыбный соус (fish); готовится в общем воке — риск перекрёстного загрязнения.
 - **facets:** `{"spiciness":1,"kid_friendly":null,"shareable":true}`
 
 ### Детское меню
@@ -343,15 +343,15 @@
   - Раздел детского меню, куриные стрипсы с картофелем фри
 - **highlight_story:** Понятное блюдо для детей без острых специй: куриное филе в хрустящей панировке и картофель фри.
 - **description_source:** `ai_draft`
-- **portion:** `{"servings":1,"notes":"рекомендация подачи, не вес"}`
+- **portion:** `{"servings":1}`
 - **ingredients:**
   - Куриное филе в панировке | source=menu_card
   - Картофель фри | source=menu_card
   - Панировочная смесь | source=ai_typical | components=пшеничные сухари, яйцо, молоко
-- **paired_with:** `yaho_22`, `yaho_65`
+- **paired_with:** `yaho_22`, `yaho_65`, `yaho_drink_soda`
 - **contains:** gluten, eggs, milk
 - **verified_free:** —
-- **allergens_notes:** Официальные отметки меню: gluten, eggs, milk. Общий фритюр — уточняйте риск перекрёстного загрязнения.
+- **allergens_notes:** Общий фритюр — уточняйте риск перекрёстного загрязнения.
 - **facets:** `{"spiciness":0,"kid_friendly":true,"shareable":false}`
 
 ### Роллы
@@ -373,6 +373,80 @@
 - **allergens_notes:** Иконки аллергенов в меню отсутствуют — все аллергены имеют статус unknown. Обязательно уточните состав у официанта (в подобных роллах часто встречаются gluten, fish, crustaceans, eggs, milk, soybeans, sesame).
 - **facets:** `{"spiciness":0,"kid_friendly":null,"shareable":true}`
 
+### Напитки
+
+#### Agua mineral · уточнить в карте (`yaho_drink_water`)
+- **display_name:** Минеральная вода (без газа / с газом)
+- **source:** `preview_placeholder`
+- **venue_facts:** —
+- **highlight_story:** Базовая позиция напитков; марки, объёмы и цены уточняются в бумажной карте.
+- **description_source:** `ai_draft`
+- **paired_with:** `yaho_21`, `yaho_43`
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** Объём, газация и цена — уточняйте у официанта.
+- **facets:** `{"spiciness":0,"kid_friendly":true,"shareable":false}`
+
+#### Cerveza · уточнить в карте (`yaho_drink_beer`)
+- **display_name:** Пиво (разливное / бутылочное / азиатское)
+- **source:** `preview_placeholder`
+- **venue_facts:** —
+- **highlight_story:** Базовая позиция напитков; конкретные марки (включая азиатские сорта), объём и цены уточняются в бумажной карте.
+- **description_source:** `ai_draft`
+- **paired_with:** `yaho_43`, `yaho_12`
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** В ячменном/пшеничном пиве присутствует глютен (gluten) — марку и состав уточняйте у официанта.
+- **facets:** `{"spiciness":0,"kid_friendly":false,"shareable":false}`
+
+#### Copa de vino · уточнить в карте (`yaho_drink_wine`)
+- **display_name:** Бокал вина (красное / белое / розовое)
+- **source:** `preview_placeholder`
+- **venue_facts:** —
+- **highlight_story:** Базовая позиция напитков; конкретные позиции винной карты и цены уточняются в бумажной карте.
+- **description_source:** `ai_draft`
+- **paired_with:** `yaho_33`, `yaho_50`
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** Вино обычно содержит сульфиты (sulphites) — уточняйте этикетку и состав у официанта.
+- **facets:** `{"spiciness":0,"kid_friendly":false,"shareable":false}`
+
+#### Refresco · уточнить в карте (`yaho_drink_soda`)
+- **display_name:** Прохладительный напиток / газировка
+- **source:** `preview_placeholder`
+- **venue_facts:** —
+- **highlight_story:** Базовая позиция безалкогольных напитков; ассортимент и цены уточняются в бумажной карте.
+- **description_source:** `ai_draft`
+- **paired_with:** `yaho_74`, `yaho_california_tempurizado`
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** Конкретный состав (сахар, подсластители, красители) уточняйте у официанта.
+- **facets:** `{"spiciness":0,"kid_friendly":true,"shareable":false}`
+
+#### Té · уточнить в карте (`yaho_drink_tea`)
+- **display_name:** Чай (виды уточнять в карте)
+- **source:** `preview_placeholder`
+- **venue_facts:** —
+- **highlight_story:** Горячий чай как завершение ужина или сопровождение к лёгким блюдам; сорта и цены уточняются в бумажной карте.
+- **description_source:** `ai_draft`
+- **paired_with:** `yaho_13`, `yaho_22`
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** Возможные ароматизаторы и добавки уточняйте у официанта.
+- **facets:** `{"spiciness":0,"kid_friendly":null,"shareable":false}`
+
+#### Café · уточнить в карте (`yaho_drink_coffee`)
+- **display_name:** Кофе (эспрессо / американо / с молоком)
+- **source:** `preview_placeholder`
+- **venue_facts:** —
+- **highlight_story:** Горячий кофе после ужина (входит на выбор в комбо наряду с десертом); виды и цены уточняются в бумажной карте.
+- **description_source:** `ai_draft`
+- **paired_with:** `yaho_1`
+- **contains:** —
+- **verified_free:** —
+- **allergens_notes:** При заказе с молоком учитывайте молоко (milk); альтернативное молоко уточняйте у официанта.
+- **facets:** `{"spiciness":0,"kid_friendly":false,"shareable":false}`
+
 ## Internal TODO
 <!-- Эта секция вырезается компилятором и не попадает в base_context.json и llms.txt -->
 - Адрес и вход: в Google указано `Carrer de Manuel Latur Doctor, 7`, в других каталогах — `1 Bajo, Local E-1` (`38.84028, 0.112722`). Уточнить точный адрес входа.
@@ -386,3 +460,4 @@
 - Проверить `yaho_1` (Takoyaki): наличие осьминога (`molluscs`) и рыбы/сои в соусе.
 - Проверить `yaho_28` / `yaho_71`: почему в меню отмечен `milk` (кокосовое молоко или молочный продукт?) и `sulphites`.
 - Собрать реальные `image_url` и подтверждённые `nutrition` (КБЖУ), если появятся техкарты.
+- Заменить 6 напитков-заглушек (`source: preview_placeholder`, `price: null`) реальными позициями, объёмами и ценами из бумажной карты напитков.

@@ -7,10 +7,18 @@
  * - HTML comments <!-- ... -->
  * - Entire "## Internal TODO" section (never leaks into JSON or llms.txt)
  *
- * Also fails fast on legacy "verified=true" lines with uncertainty markers.
+ * INTENTIONAL ANONYMIZATION (ADR-0012 / ADR-0015):
+ * Do NOT restore restaurant name, address, phone, or external links into compiled
+ * llms.txt / AI handoff text. External LLMs use web search if they identify a venue.
+ *
+ * Also fails fast on:
+ * - Legacy "verified=true" lines with uncertainty markers
+ * - References to "телефон" inside AI-visible schedule/logistics/offers/items fields
+ * - MenuOffer entries with empty rendered dish composition
+ * - Optional `--check-txt <llms.txt>` post-build audit on the rendered .txt file
  *
  * Usage:
- *   node scripts/compile_venue_md.mjs <base_context.md> [output_base_context.json]
+ *   node scripts/compile_venue_md.mjs <base_context.md> [output_base_context.json] [--check-txt <llms.txt>]
  */
 
 import fs from "node:fs";
@@ -41,8 +49,12 @@ function parseNullableText(s) {
   return t;
 }
 
-function parsePrice(s, lineNo) {
-  const cleaned = s.replace("€", "").trim().replace(",", ".");
+function parsePrice(s, lineNo, allowNull = false) {
+  const raw = s.trim();
+  if (allowNull && /^(уточнить в карте|уточнить|null|—|-)$/i.test(raw)) {
+    return null;
+  }
+  const cleaned = raw.replace("€", "").trim().replace(",", ".");
   const n = Number(cleaned);
   if (!Number.isFinite(n) || n < 0) {
     throw new Error(`Line ${lineNo}: invalid price "${s}"`);
@@ -207,7 +219,7 @@ function compileMarkdown(mdText) {
         dish_number: m[1] ? m[1].trim() : null,
         category: currentCategory,
         name_original: m[2].trim(),
-        price: parsePrice(m[3], lineNo),
+        price: parsePrice(m[3], lineNo, true),
         venue_facts: [],
         highlight_story: null,
         paired_with: [],
@@ -364,6 +376,8 @@ function compileMarkdown(mdText) {
       currentListKey = null;
       if (kv.key === "display_name") {
         currentItem.display_name = parseNullableText(kv.value);
+      } else if (kv.key === "source") {
+        currentItem.source = parseNullableText(stripTicks(kv.value));
       } else if (kv.key === "venue_facts") {
         if (kv.value === "") currentListKey = "venue_facts";
         else if (kv.value !== "—") currentItem.venue_facts = [kv.value];
@@ -421,22 +435,117 @@ function compileMarkdown(mdText) {
   return { venue, items, offers };
 }
 
-const args = process.argv.slice(2);
-if (args.length < 1 || args.length > 2) {
-  console.error("Usage: node scripts/compile_venue_md.mjs <base_context.md> [output_base_context.json]");
+function lintAiExport(compiled) {
+  const { venue, items, offers } = compiled;
+  const itemById = new Map(items.map((i) => [i.id, i]));
+  const aiErrors = [];
+
+  // 1. No "телефон" references in AI-visible text (guests are already seated at the table)
+  const aiFields = [
+    ["venue.story", venue.story],
+    ["venue.schedule.holiday_notes", venue.schedule.holiday_notes],
+    ["venue.logistics.price_range", venue.logistics.price_range],
+    ["venue.logistics.reservations_policy", venue.logistics.reservations_policy],
+    ["venue.logistics.wheelchair_accessible", venue.logistics.wheelchair_accessible],
+    ["venue.logistics.wifi", venue.logistics.wifi],
+    ["venue.logistics.parking", venue.logistics.parking],
+    ["venue.logistics.notes", venue.logistics.notes],
+  ];
+  for (const o of offers) {
+    aiFields.push([`offer:${o.id}.name`, o.name]);
+    aiFields.push([`offer:${o.id}.availability_rules.notes`, o.availability_rules.notes]);
+    for (const ex of o.includes_extras) aiFields.push([`offer:${o.id}.includes_extras`, ex]);
+    for (const g of o.included_groups) {
+      aiFields.push([`offer:${o.id}.group:${g.label}`, g.label]);
+      for (const opt of g.unlinked_options ?? []) aiFields.push([`offer:${o.id}.unlinked_options`, opt]);
+      for (const opt of g.options_text ?? []) aiFields.push([`offer:${o.id}.options_text`, opt]);
+    }
+  }
+  for (const item of items) {
+    aiFields.push([`item:${item.id}.display_name`, item.display_name]);
+    aiFields.push([`item:${item.id}.highlight_story`, item.highlight_story]);
+    aiFields.push([`item:${item.id}.allergens.notes`, item.allergens.notes]);
+    for (const vf of item.venue_facts) aiFields.push([`item:${item.id}.venue_facts`, vf]);
+  }
+  for (const [field, val] of aiFields) {
+    if (typeof val === "string" && /телефон/iu.test(val)) {
+      aiErrors.push(`${field}: forbidden "телефон" reference in AI-visible text ("${val}") — use "у официанта" / "у персонала"`);
+    }
+  }
+
+  // 2. Every MenuOffer must render a non-empty dish composition
+  for (const o of offers) {
+    let renderedEntries = 0;
+    for (const g of o.included_groups ?? []) {
+      const linked = (g.item_ids ?? []).filter((id) => itemById.has(id)).length;
+      const unlinked = (g.unlinked_options ?? []).length;
+      const fallback = linked === 0 && unlinked === 0 ? (g.options_text ?? []).length : 0;
+      renderedEntries += linked + unlinked + fallback;
+    }
+    if (renderedEntries === 0) {
+      aiErrors.push(`offer:${o.id}: empty rendered composition (add item_ids, unlinked_options, or options_text)`);
+    }
+  }
+
+  if (aiErrors.length > 0) {
+    console.error(`\nFAIL: ${aiErrors.length} AI export lint error(s):`);
+    for (const e of aiErrors) console.error(`  - ${e}`);
+    process.exit(1);
+  }
+}
+
+function lintRenderedTxt(txtPath, offers) {
+  const txt = fs.readFileSync(path.resolve(txtPath), "utf8");
+  const txtErrors = [];
+  if (/телефон/iu.test(txt)) {
+    txtErrors.push(`${txtPath}: contains forbidden word "телефон"`);
+  }
+  for (const o of offers) {
+    const escapedName = o.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const offerLineRe = new RegExp(`^- ${escapedName}:.*$`, "m");
+    const m = txt.match(offerLineRe);
+    if (!m) {
+      txtErrors.push(`${txtPath}: missing offer line for "${o.name}"`);
+    } else if (!txt.includes(`${m[0]}\n  - `) && !m[0].includes(" | items:")) {
+      txtErrors.push(`${txtPath}: offer "${o.name}" is missing rendered dish composition`);
+    }
+  }
+  if (txtErrors.length > 0) {
+    console.error(`\nFAIL: ${txtErrors.length} rendered .txt lint error(s):`);
+    for (const e of txtErrors) console.error(`  - ${e}`);
+    process.exit(1);
+  }
+  console.log(`OK: ${txtPath} passed AI export .txt checks (no "телефон", ${offers.length} offer(s) with composition).`);
+}
+
+const rawArgs = process.argv.slice(2);
+const positional = [];
+let checkTxtPath = null;
+for (let i = 0; i < rawArgs.length; i++) {
+  if (rawArgs[i] === "--check-txt" && rawArgs[i + 1]) {
+    checkTxtPath = rawArgs[++i];
+  } else {
+    positional.push(rawArgs[i]);
+  }
+}
+if (positional.length < 1 || positional.length > 2) {
+  console.error("Usage: node scripts/compile_venue_md.mjs <base_context.md> [output_base_context.json] [--check-txt <llms.txt>]");
   process.exit(2);
 }
 
-const mdPath = path.resolve(args[0]);
-const outPath = args[1] ? path.resolve(args[1]) : path.join(path.dirname(mdPath), "base_context.json");
+const mdPath = path.resolve(positional[0]);
+const outPath = positional[1] ? path.resolve(positional[1]) : path.join(path.dirname(mdPath), "base_context.json");
 const compiled = compileMarkdown(fs.readFileSync(mdPath, "utf8"));
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, JSON.stringify(compiled, null, 2) + "\n", "utf8");
-console.log(`Compiled ${args[0]} -> ${path.relative(process.cwd(), outPath)} (${compiled.items.length} items, ${compiled.offers.length} offers)`);
+console.log(`Compiled ${positional[0]} -> ${path.relative(process.cwd(), outPath)} (${compiled.items.length} items, ${compiled.offers.length} offers)`);
 
 const validatorPath = path.resolve(path.dirname(new URL(import.meta.url).pathname), "validate_venue.mjs");
 const overridesCandidate = path.join(path.dirname(mdPath), "daily_overrides.json");
 const valArgs = [validatorPath, outPath];
 if (fs.existsSync(overridesCandidate)) valArgs.push(overridesCandidate);
 execFileSync(process.execPath, valArgs, { stdio: "inherit" });
+
+lintAiExport(compiled);
+if (checkTxtPath) lintRenderedTxt(checkTxtPath, compiled.offers);

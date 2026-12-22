@@ -176,10 +176,10 @@ export function resolveActiveOverrides(overrides: Override[], now: Date = new Da
 export function getEffectiveState(
   targetType: "MenuItem" | "MenuOffer",
   targetId: string,
-  basePrice: number,
+  basePrice: number | null,
   activeOverrides: Override[],
 ): EffectiveState {
-  let price = basePrice;
+  let price: number | null = basePrice;
   let outOfStock = false;
   const notes: string[] = [];
 
@@ -233,7 +233,8 @@ export function loadVenueContext(slug: string, now: Date = new Date()): VenueCon
   };
 }
 
-export function formatEur(amount: number): string {
+export function formatEur(amount: number | null): string {
+  if (amount === null) return "уточнить в карте";
   return `${amount.toFixed(2).replace(".", ",")} €`;
 }
 
@@ -325,14 +326,17 @@ export function buildSchemaOrgJsonLd(ctx: VenueContextLoaded): Record<string, un
                   carbohydrateContent: item.nutrition.carbs_g != null ? `${item.nutrition.carbs_g} g` : undefined,
                 }
               : undefined,
-            offers: {
-              "@type": "Offer",
-              price: eff.price.toFixed(2),
-              priceCurrency: "EUR",
-              availability: eff.outOfStock
-                ? "https://schema.org/OutOfStock"
-                : "https://schema.org/InStock",
-            },
+            offers:
+              eff.price !== null
+                ? {
+                    "@type": "Offer",
+                    price: eff.price.toFixed(2),
+                    priceCurrency: "EUR",
+                    availability: eff.outOfStock
+                      ? "https://schema.org/OutOfStock"
+                      : "https://schema.org/InStock",
+                  }
+                : undefined,
           };
         }),
       })),

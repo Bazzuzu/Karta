@@ -3,6 +3,7 @@ export type DayOfWeek = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 export type DogsAllowed = "inside" | "terrace_only" | "no" | "unknown";
 
 export type IngredientSource = "menu_card" | "ai_typical" | "owner_confirmed";
+export type MenuItemSource = "menu_card" | "owner_confirmed" | "preview_placeholder";
 
 export type AllergenCode =
   | "gluten"
@@ -112,7 +113,8 @@ export interface MenuItem {
   category: string;
   name_original: string;
   display_name?: string | null;
-  price: number;
+  price: number | null;
+  source?: MenuItemSource | null;
   venue_facts: string[];
   highlight_story: string | null;
   description_source?: "venue" | "ai_draft" | null;
@@ -184,8 +186,8 @@ export interface VenueContextLoaded extends BaseContextFile {
 }
 
 export interface EffectiveState {
-  price: number;
-  originalPrice: number;
+  price: number | null;
+  originalPrice: number | null;
   outOfStock: boolean;
   notes: string[];
 }

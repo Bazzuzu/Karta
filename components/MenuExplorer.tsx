@@ -41,11 +41,11 @@ const COMMON_ALLERGEN_FILTERS: AllergenCode[] = [
 function computeEffective(
   targetType: "MenuItem" | "MenuOffer",
   targetId: string,
-  basePrice: number,
+  basePrice: number | null,
   activeOverrides: Override[],
 ) {
   const nowMs = Date.now();
-  let price = basePrice;
+  let price: number | null = basePrice;
   let outOfStock = false;
   const notes: string[] = [];
   for (const ov of activeOverrides) {
@@ -65,7 +65,8 @@ function computeEffective(
   return { price, originalPrice: basePrice, outOfStock, notes };
 }
 
-function fmtPrice(value: number): string {
+function fmtPrice(value: number | null): string {
+  if (value === null) return "уточнить в карте";
   return `${value.toFixed(2).replace(".", ",")} €`;
 }
 
@@ -589,6 +590,11 @@ export default function MenuExplorer({
                                   №{item.dish_number}
                                 </span>
                               )}
+                              {item.source === "preview_placeholder" && (
+                                <span className="badge-allergen-unknown inline-flex items-center rounded-chip px-2 py-0.5 text-xs font-semibold">
+                                  пример позиции
+                                </span>
+                              )}
                               {eff.outOfStock && (
                                 <span className="badge-closed inline-flex items-center gap-1 rounded-chip px-2 py-0.5 text-xs font-bold">
                                   <span aria-hidden="true">✕</span>
@@ -789,7 +795,7 @@ export default function MenuExplorer({
                   <p className="mt-1 text-text-muted">
                     {[
                       activeDish.portion.pieces != null ? `${activeDish.portion.pieces} шт.` : null,
-                      activeDish.portion.servings != null ? `на ${activeDish.portion.servings} чел.` : null,
+                      activeDish.portion.servings != null ? `${activeDish.portion.servings} чел. (ориентир подачи, не вес)` : null,
                       activeDish.portion.notes ?? null,
                     ]
                       .filter(Boolean)
