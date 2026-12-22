@@ -22,6 +22,7 @@
 | [ADR-0013](0013-menuitem-nutrition-and-photo.md) | Опциональные поля `nutrition` (БЖУ + ккал) и `image_url` в `MenuItem` | Accepted | 2026-12-22 |
 | [ADR-0014](0014-honest-provenance-and-compiler-linter.md) | Честная разметка фактов/черновиков ИИ, структурированная логистика и авто-линтер | Accepted | 2026-12-22 |
 | [ADR-0015](0015-table-qr-flow-drinks-and-compact-llms.md) | Сценарий QR за столом, напитки-заглушки, состав комбо и компактный `llms.txt` | Accepted | 2026-12-22 |
+| [ADR-0016](0016-silent-guardrails-and-context-url-config.md) | Тихие предохранители ИИ, 3-строчный промпт BYO-AI и конфиг URL контекста | Accepted | 2026-12-22 |
 
 ## Статусы
 - `Proposed` — варианты зафиксированы, финальный выбор ещё не сделан.

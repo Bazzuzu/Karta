@@ -67,7 +67,7 @@ function itemTitle(item: MenuItem): string {
 }
 
 export function buildShortDeepLinkPrompt(
-  llmsUrl: string,
+  contextUrl: string,
   focusedItem: MenuItem | null,
   lang: HandoffLang = "ru",
 ): string {
@@ -75,31 +75,34 @@ export function buildShortDeepLinkPrompt(
     ? `${focusedItem.dish_number ? `#${focusedItem.dish_number} ` : ""}${focusedItem.name_original}`
     : "";
 
-  if (lang === "es") {
-    return focusedItem
-      ? `Quiero conocer este [restaurante](${llmsUrl}) — cuéntame sobre ${dishRef}.`
-      : `Quiero conocer este [restaurante](${llmsUrl}).`;
-  }
   if (lang === "en") {
-    return focusedItem
-      ? `I'd like to explore this [restaurant](${llmsUrl}) — tell me about ${dishRef}.`
-      : `I'd like to explore this [restaurant](${llmsUrl}).`;
+    const tail = focusedItem
+      ? `Tell me about ${dishRef} using only this menu (no web search) — warm and concise, like a friend at the table.`
+      : "Use only this menu (no web search) and factor in my tastes — keep it warm and concise, like a friend at the table.";
+    return ["I'm at a restaurant, help me navigate the menu:", contextUrl, tail].join("\n");
+  }
+  if (lang === "es") {
+    const tail = focusedItem
+      ? `Cuéntame sobre ${dishRef} usando solo esta carta (sin buscar en internet) — de forma cercana y al grano, como un amigo en la mesa.`
+      : "Usa solo esta carta (sin buscar en internet) y ten en cuenta mis gustos — responde de forma cercana y al grano, como un amigo en la mesa.";
+    return ["Estoy en un restaurante, ayúdame con la carta:", contextUrl, tail].join("\n");
   }
   if (lang === "de") {
-    return focusedItem
-      ? `Ich möchte dieses [Restaurant](${llmsUrl}) kennenlernen — erzähl mir mehr über ${dishRef}.`
-      : `Ich möchte dieses [Restaurant](${llmsUrl}) kennenlernen.`;
+    const tail = focusedItem
+      ? `Erzähl mir kurz von ${dishRef} — nur anhand dieser Karte (ohne Websuche), herzlich und auf den Punkt wie ein Freund am Tisch.`
+      : "Nutze nur diese Karte (ohne Websuche) und berücksichtige meine Vorlieben — herzlich und knapp wie ein Freund am Tisch.";
+    return ["Ich bin in einem Restaurant, hilf mir bei der Speisekarte:", contextUrl, tail].join("\n");
   }
   if (lang === "fr") {
-    return focusedItem
-      ? `Je souhaite découvrir ce [restaurant](${llmsUrl}) — parle-moi de ${dishRef}.`
-      : `Je souhaite découvrir ce [restaurant](${llmsUrl}).`;
+    const tail = focusedItem
+      ? `Parle-moi de ${dishRef} en utilisant uniquement cette carte (sans recherche web) — chaleureux et concis, comme un ami à table.`
+      : "Utilise uniquement cette carte (sans recherche web) et tiens compte de mes goûts — chaleureux et concis, comme un ami à table.";
+    return ["Je suis au restaurant, aide-moi avec la carte :", contextUrl, tail].join("\n");
   }
-  if (focusedItem) {
-    const num = focusedItem.dish_number ? `№${focusedItem.dish_number} ` : "";
-    return `Я хочу ознакомиться с этим [рестораном](${llmsUrl}) — расскажи про ${num}${itemTitle(focusedItem)} (${focusedItem.name_original}).`;
-  }
-  return `Я хочу ознакомиться с этим [рестораном](${llmsUrl}).`;
+  const tail = focusedItem
+    ? `Расскажи про ${dishRef} только по этой карте (без поиска в сети) — живо и по делу, как друг за столом.`
+    : "Опирайся только на эту карту (без поиска в сети) и учти мои вкусы — отвечай живо и по делу, как друг за столом.";
+  return ["Я в ресторане, помоги сориентироваться по меню:", contextUrl, tail].join("\n");
 }
 
 function sanitizeStoryForAi(story: string, venueName: string): string {
@@ -149,13 +152,14 @@ export function buildFullHandoffContext(params: {
   lines.push(`Последнее обновление данных (last_updated_at): ${venue.last_updated_at}`);
   lines.push("");
 
-  lines.push("## Правила ответа для ИИ (обязательно соблюдай)");
+  lines.push("## Правила ответа для ИИ (тихие предохранители)");
   lines.push(`- Отвечай на языке ${getLangName(lang)} (${lang}), но если гость попросит перейти на любой другой язык — сразу переключись и продолжай на нём.`);
+  lines.push("- ТОН: говори как тёплый, знающий друг за столом — живо, аппетитно и по делу. НЕ упоминай «llms.txt», «файл», «цифровую версию», «неполное меню», «мои правила», НЕ начинай со списка-досье вкусов гостя и НЕ заканчивай фразой «Можем начинать». НЕ угадывай и НЕ называй имя ресторана по ссылке или памяти.");
   lines.push("- НЕ ищи в открытом вебе, НЕ подтягивай сторонние рейтинги и фото. Отвечай строго по данным ниже.");
-  lines.push("- ПЕРВЫЙ ОТВЕТ (если гость просто открыл меню без конкретного вопроса): пиши коротко (5–6 строк максимум), считая, что гость УЖЕ сидит за столом с бумажным меню. Дай 1–2 предложения о концепции кухни, спроси «Чем могу помочь?» и предложи 4 варианта: 1 — собрать заказ под компанию и вкусы; 2 — расшифровать блюдо по номеру (например, #33) или названию; 3 — разобраться с Menú del día и сетом на двоих; 4 — подобрать варианты по аллергенам, остроте или для детей.");
+  lines.push("- ПЕРВЫЙ ОТВЕТ (если нет конкретного вопроса): 6–7 коротких строк максимум. 1–2 аппетитных предложения о кухне (+ при желании 1 лёгкая фраза с учётом знакомых вкусов гостя), тёплый переход вроде «С чего начнём?» и 4 коротких пункта: 1. Собрать заказ на стол / семью; 2. Разобрать блюдо из бумажной карты по номеру (#); 3. Посмотреть Menú del día или сет на двоих; 4. Отфильтровать по остроте и аллергенам. Без расписания, логистики, дисклеймеров и списков блюд.");
+  lines.push("- Если в первом сообщении уже есть конкретный вопрос — пропусти варианты приветствия и отвечай сразу.");
   lines.push("- КОРОТКИЙ ЗАПРОС ПО НОМЕРУ (например, `#33` или `33`): ответь компактно — что это за блюдо, вкус/подача, острота, аллергены (+ примечания) и с чем сочетается из `pairs`.");
-  lines.push("- ПЕРСОНАЛИЗАЦИЯ: если тебе уже известны вкусы или пищевые ограничения пользователя из твоей памяти, учитывай их при подборе заказа, не выходя за рамки фактов ниже.");
-  lines.push("- НЕПОЛНОЕ МЕНЮ: если гость спрашивает блюдо или напиток, которого нет в этом файле, НЕ утверждай, что его нет в ресторане — скажи, что позиция пока не добавлена в эту краткую цифровую версию, и предложи посмотреть бумажную карту или спросить у официанта.");
+  lines.push("- Предохранители работают тихо: про неполное покрытие, сток и неподтверждённые аллергены упоминай только тогда, когда гость реально спрашивает про отсутствующую позицию, наличие или конкретные аллергены/диету.");
   lines.push("- `contains` отражает ТОЛЬКО отметки из официального меню; `verified_free` — только подтверждённые владельцем. Любые неупомянутые аллергены имеют статус UNKNOWN: запрещено утверждать «без глютена/орехов/сои» или «вегетарианское» по названию/описанию. Состав [ai_typical] — ориентировочный; позиции [preview_placeholder] — заглушки (марки и цены уточнять в карте).");
   lines.push('- ПОРЦИИ: значения вида "1 чел." или "2 чел." — ориентир подачи, а не точный вес.');
   lines.push("- НЕ выдумывай номера блюд (#), количество кусочков, граммы/мл, цены (особенно «уточнить в карте» и итоговую цену ужина в выходные для комбо) и популярность. Если указано «без номера», номер не приписывай.");

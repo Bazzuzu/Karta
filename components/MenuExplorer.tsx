@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { buildContextFileUrl } from "@/lib/config";
 import {
   buildFullHandoffContext,
   buildShortDeepLinkPrompt,
@@ -109,14 +110,6 @@ function attachClosedByFallback(dialog: HTMLDialogElement | null): (() => void) 
   };
 }
 
-function getAbsoluteLlmsUrl(): string {
-  if (typeof window === "undefined") return "/llms.txt";
-  const path = window.location.pathname.endsWith("/")
-    ? window.location.pathname
-    : `${window.location.pathname}/`;
-  return `${window.location.origin}${path}llms.txt`;
-}
-
 export default function MenuExplorer({
   venue,
   lastUpdatedDisplay,
@@ -142,7 +135,7 @@ export default function MenuExplorer({
   const aiDialogRef = useRef<HTMLDialogElement>(null);
   const [aiFocusItem, setAiFocusItem] = useState<MenuItem | null>(null);
   const [handoffLang, setHandoffLang] = useState<HandoffLang>("ru");
-  const [llmsUrl, setLlmsUrl] = useState<string>("/llms.txt");
+  const contextUrl = useMemo(() => buildContextFileUrl(venue.slug), [venue.slug]);
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
   const [canShare, setCanShare] = useState(false);
 
@@ -152,7 +145,6 @@ export default function MenuExplorer({
   useEffect(() => {
     setCanShare(typeof navigator !== "undefined" && typeof navigator.share === "function");
     setHandoffLang(detectDeviceHandoffLang());
-    setLlmsUrl(getAbsoluteLlmsUrl());
   }, []);
 
   const itemById = useMemo(() => {
@@ -270,28 +262,27 @@ export default function MenuExplorer({
   }
 
   function getContextPayload(): { fullText: string; shortPrompt: string; llmsUrl: string } {
-    const resolvedLlms = getAbsoluteLlmsUrl();
     const fullText = buildFullHandoffContext({
       venue,
       items,
       offers,
       activeOverrides,
-      llmsUrl: resolvedLlms,
+      llmsUrl: contextUrl,
       focusedItem: aiFocusItem,
       lang: handoffLang,
     });
     const shortPrompt = buildShortDeepLinkPrompt(
-      resolvedLlms,
+      contextUrl,
       aiFocusItem,
       handoffLang,
     );
-    return { fullText, shortPrompt, llmsUrl: resolvedLlms };
+    return { fullText, shortPrompt, llmsUrl: contextUrl };
   }
 
   function getProviderHref(provider: "chatgpt" | "claude" | "gemini"): string {
     if (provider === "gemini") return "https://gemini.google.com/app";
     const encoded = encodeURIComponent(
-      buildShortDeepLinkPrompt(llmsUrl, aiFocusItem, handoffLang),
+      buildShortDeepLinkPrompt(contextUrl, aiFocusItem, handoffLang),
     );
     return provider === "chatgpt"
       ? `https://chatgpt.com/?q=${encoded}`
