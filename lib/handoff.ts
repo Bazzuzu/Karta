@@ -1,4 +1,4 @@
-import type { DayOfWeek, MenuItem, MenuOffer, Override, Venue } from "./types";
+import { DOGS_LABELS_RU, type DayOfWeek, type MenuItem, type MenuOffer, type Override, type Venue } from "./types";
 
 const DAY_LABELS_SHORT: Record<DayOfWeek, string> = {
   mon: "Пн",
@@ -94,27 +94,11 @@ export function buildShortDeepLinkPrompt(
       ? `Je souhaite découvrir ce [restaurant](${llmsUrl}) — parle-moi de ${dishRef}.`
       : `Je souhaite découvrir ce [restaurant](${llmsUrl}).`;
   }
-  // ru
   if (focusedItem) {
     const num = focusedItem.dish_number ? `№${focusedItem.dish_number} ` : "";
     return `Я хочу ознакомиться с этим [рестораном](${llmsUrl}) — расскажи про ${num}${itemTitle(focusedItem)} (${focusedItem.name_original}).`;
   }
   return `Я хочу ознакомиться с этим [рестораном](${llmsUrl}).`;
-}
-
-function sanitizeNotesForAi(notes: string | null): string | null {
-  if (!notes) return null;
-  const cleaned = notes
-    .replace(/Адрес:[^.]*\.\s*/gi, "")
-    .replace(/Телефон:[^.]*\.\s*/gi, "")
-    .replace(/Ссылка меню из Google:[^.]*\.\s*/gi, "")
-    .replace(/https?:\/\/\S+/gi, "")
-    .replace(/Plus Code:[^)]*/gi, "")
-    .replace(/\b\d{2}\.\d+,\s*\d+\.\d+\b/g, "")
-    .replace(/\+\d[\d\s-]{6,}/g, "")
-    .replace(/\s{2,}/g, " ")
-    .trim();
-  return cleaned.length > 0 ? cleaned : null;
 }
 
 function sanitizeStoryForAi(story: string, venueName: string): string {
@@ -166,10 +150,9 @@ export function buildFullHandoffContext(params: {
   lines.push("## Правила ответа для ИИ (обязательно соблюдай)");
   lines.push(`- Отвечай на языке ${getLangName(lang)} (${lang}), но если гость попросит перейти на любой другой язык — сразу переключись и продолжай на нём.`);
   lines.push("- НЕ ищи в открытом вебе, НЕ подтягивай сторонние рейтинги и фото. Отвечай строго по данным ниже.");
-  lines.push("- НЕ выдумывай номера блюд (#), количество кусочков, граммы/мл, ингредиенты или цены. Если указано «без номера», номер не приписывай.");
-  lines.push("- ПЕРВЫЙ ОТВЕТ (если гость просто знакомится с рестораном без конкретного вопроса): пиши максимально коротко (5–6 строк максимум), считая, что гость УЖЕ в ресторане или рядом. Дай 1–2 коротких предложения о концепции кухни, спроси «Чем могу помочь?» и предложи 3–4 коротких пронумерованных варианта (1 — популярные блюда, 2 — детям / не острое, 3 — Menú del día, 4 — аллергены/ограничения), чтобы можно было ответить просто цифрой.");
-  lines.push("- Называя блюдо (в следующих ответах), сохраняй его реальный номер (если есть) и оригинальное испанское название.");
-  lines.push("- Аллергены (EU Reg 1169/2011): строгая тройная логика — contains (содержит) / verified_free (подтверждено владельцем отсутствует) / всё остальное = unknown (неизвестно). КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО делать вывод «без глютена / без орехов / без сои» по названию блюда. Даже для verified_free напоминай предупредить официанта при тяжелой аллергии.");
+  lines.push("- ПЕРВЫЙ ОТВЕТ (если гость просто знакомится с рестораном без конкретного вопроса): пиши коротко (5–6 строк максимум), считая, что гость УЖЕ в ресторане или рядом. Дай 1–2 предложения о концепции кухни, спроси «Чем могу помочь?» и предложи 3–4 коротких пронумерованных варианта (1 — популярные блюда, 2 — детям / не острое, 3 — Menú del día, 4 — аллергены/ограничения).");
+  lines.push("- `contains` отражает ТОЛЬКО отметки из официального меню; `verified_free` — только подтверждённые владельцем. Любые неупомянутые аллергены имеют статус UNKNOWN: запрещено утверждать «без глютена/орехов/сои» или «вегетарианское» по названию/описанию. Состав с пометкой [ai_typical] — ориентировочный.");
+  lines.push("- НЕ выдумывай номера блюд (#), количество кусочков, граммы/мл и цены. Если указано «без номера», номер не приписывай.");
   lines.push("- Наличие блюд в реальном времени не гарантируется: ссылайся на last_updated_at.");
   lines.push("");
 
@@ -184,11 +167,14 @@ export function buildFullHandoffContext(params: {
   lines.push("## О заведении и логистика");
   lines.push(sanitizeStoryForAi(venue.story, venue.name));
   lines.push(
-    `Терраса: ${venue.logistics.terrace ?? "неизвестно"} | Детские стульчики: ${venue.logistics.high_chairs ?? "неизвестно"} | Собаки: ${venue.logistics.dogs_allowed ?? "неизвестно"} | Оплата картой: ${venue.logistics.card_payment ?? "неизвестно"} | На вынос: ${venue.logistics.takeaway ?? "неизвестно"} | Доставка: ${venue.logistics.delivery ?? "неизвестно"}`,
+    `Терраса: ${venue.logistics.terrace ?? "неизвестно"} | Детские стульчики: ${venue.logistics.high_chairs ?? "неизвестно"} | Собаки: ${DOGS_LABELS_RU[venue.logistics.dogs_allowed]} | Оплата картой: ${venue.logistics.card_payment ?? "неизвестно"} | На вынос: ${venue.logistics.takeaway ?? "неизвестно"} | Доставка: ${venue.logistics.delivery ?? "неизвестно"}`,
   );
+  if (venue.logistics.price_range) lines.push(`Средний чек: ${venue.logistics.price_range}`);
+  if (venue.logistics.reservations_policy) lines.push(`Бронирование: ${venue.logistics.reservations_policy}`);
+  if (venue.logistics.wheelchair_accessible) lines.push(`Доступность: ${venue.logistics.wheelchair_accessible}`);
+  if (venue.logistics.wifi) lines.push(`Wi-Fi: ${venue.logistics.wifi}`);
   if (venue.logistics.parking) lines.push(`Парковка: ${venue.logistics.parking}`);
-  const safeNotes = sanitizeNotesForAi(venue.logistics.notes);
-  if (safeNotes) lines.push(`Подробности: ${safeNotes}`);
+  if (venue.logistics.notes) lines.push(`Подробности: ${venue.logistics.notes}`);
   lines.push("");
 
   lines.push("## Расписание (Europe/Madrid)");
@@ -198,9 +184,7 @@ export function buildFullHandoffContext(params: {
       `- ${DAY_LABELS_SHORT[d]}: ${slots.length ? slots.map((s) => `${s.start}–${s.end}`).join(", ") : "выходной"}`,
     );
   }
-  if (venue.schedule.holiday_notes) {
-    lines.push(`Праздники: ${venue.schedule.holiday_notes.replace(/\+\d[\d\s-]{6,}/g, "(телефон на странице меню)")}`);
-  }
+  if (venue.schedule.holiday_notes) lines.push(`Праздники: ${venue.schedule.holiday_notes}`);
   lines.push("");
 
   if (liveOverrides.length > 0) {
@@ -230,29 +214,22 @@ export function buildFullHandoffContext(params: {
     const parts: string[] = [];
     if (item.portion) {
       const pp: string[] = [];
-      if (item.portion.pieces !== undefined && item.portion.pieces !== null) pp.push(`${item.portion.pieces} шт.`);
-      if (item.portion.weight_g !== undefined && item.portion.weight_g !== null) pp.push(`${item.portion.weight_g} г`);
-      if (item.portion.volume_ml !== undefined && item.portion.volume_ml !== null) pp.push(`${item.portion.volume_ml} мл`);
-      if (item.portion.servings !== undefined && item.portion.servings !== null) pp.push(`на ${item.portion.servings} чел.`);
+      if (item.portion.pieces != null) pp.push(`${item.portion.pieces} шт.`);
+      if (item.portion.servings != null) pp.push(`на ${item.portion.servings} чел.`);
       if (item.portion.notes) pp.push(item.portion.notes);
       if (pp.length) parts.push(`порция: ${pp.join(", ")}`);
     }
     if (item.ingredients?.length) {
       parts.push(
-        `состав: ${item.ingredients.map((ing) => `${ing.name}${ing.components?.length ? ` (${ing.components.join(", ")})` : ""}`).join("; ")}`,
+        `состав: ${item.ingredients.map((ing) => `${ing.name}${ing.components?.length ? ` (${ing.components.join(", ")})` : ""} [${ing.source}]`).join("; ")}`,
       );
     }
-    if (item.venue_facts.length > 0) parts.push(`факты: ${item.venue_facts.join("; ")}`);
+    if (item.venue_facts.length > 0) parts.push(`факты меню: ${item.venue_facts.join("; ")}`);
     if (item.facets.spiciness !== undefined && item.facets.spiciness !== "unknown") {
       parts.push(`острота: ${item.facets.spiciness}/3`);
     }
-    if (item.facets.cooking_method && item.facets.cooking_method !== "unknown") {
-      parts.push(`приготовление: ${item.facets.cooking_method}`);
-    }
-    if (item.facets.richness && item.facets.richness !== "unknown") {
-      parts.push(`жирность: ${item.facets.richness}`);
-    }
     if (item.facets.kid_friendly === true) parts.push("детям: да");
+    if (item.facets.dietary_tags?.length) parts.push(`теги: ${item.facets.dietary_tags.join("/")}`);
     parts.push(`contains: [${item.allergens.contains.join(", ") || "нет отметок"}]`);
     parts.push(`verified_free: [${item.allergens.verified_free.join(", ") || "нет"}]`);
     if (item.allergens.notes) parts.push(`прим. аллергены: ${item.allergens.notes}`);

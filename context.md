@@ -41,25 +41,27 @@
 Запрещено плодить дополнительные сущности (никаких отдельных таблиц `Ingredient`, `Allergen`, `Staff`, `Producer` в MVP).
 
 1. **`Venue`** — паспорт заведения:
-   * `id`, `slug`, `name`, `timezone` (`Europe/Madrid`), `base_language`.
+   * `id`, `slug`, `name`, `timezone` (`Europe/Madrid`), `menu_language` (язык оригинальных названий блюд, например `es`), `content_language` (язык описаний, например `ru`) — [ADR-0014](docs/decisions/0014-honest-provenance-and-compiler-linter.md).
    * `schedule`: рабочие часы, сиеста, выходные.
-   * `logistics`: терраса, детские стульчики, собаки, оплата картой, takeaway/delivery, парковка.
+   * `logistics`: структурированные поля (`address`, `phone`, `geo`, `price_range`, `reservations_policy`, `wheelchair_accessible`, `wifi`, `source_menu_url`, `terrace`, `high_chairs`, `dogs_allowed`: enum `inside | terrace_only | no | unknown`, `card_payment`, `takeaway`, `delivery`, `parking`, `notes`).
    * `story`: контекст заведения, факты, которые владелец хочет подчеркнуть.
    * `last_updated_at`: ISO timestamp для отображения свежести данных.
 2. **`MenuItem`** — блюдо или напиток:
-   * **Ядро:** `id`, `dish_number` (nullable), `category`, `name_original`, `display_name` (понятное локализованное название, [ADR-0010](docs/decisions/0010-localized-display-name.md)), `price`, `venue_facts` (подтверждённые факты о составе/порции/происхождении), `highlight_story` (краткое описание), `description_source` (`"venue" | "example" | null`), `paired_with` (массив ID других `MenuItem`).
-   * **Кулинарный слой (опционально, [ADR-0012](docs/decisions/0012-menuitem-culinary-model-and-anon-llms.md)):**
-     * `ingredients`: массив `{ name, components?, verified?, notes? }` (1 уровень вложенности для сложных соусов/котлет — без отдельной сущности!).
-     * `portion`: `{ weight_g?, volume_ml?, pieces?, servings?, notes? }` (неизвестные поля — `null`).
+   * **Ядро:** `id`, `dish_number` (nullable), `category`, `name_original`, `display_name` (понятное локализованное название, [ADR-0010](docs/decisions/0010-localized-display-name.md)), `price`, `venue_facts` (только подтверждённые факты меню/владельца), `highlight_story` (краткое описание), `description_source` (`"venue" | "ai_draft" | null`), `paired_with` (массив ID других `MenuItem`).
+   * **Кулинарный слой (опционально, [ADR-0012](docs/decisions/0012-menuitem-culinary-model-and-anon-llms.md), [ADR-0014](docs/decisions/0014-honest-provenance-and-compiler-linter.md)):**
+     * `ingredients`: массив `{ name, components?, source: "menu_card" | "owner_confirmed" | "ai_typical", notes? }` (1 уровень вложенности для сложных соусов/котлет — без отдельной сущности!).
+     * `portion`: `{ pieces?, servings?, notes? }` (без выдуманных `weight_g`/`volume_ml`; `servings` помечается как рекомендация подачи).
+     * `nutrition` *(опц., [ADR-0013](docs/decisions/0013-menuitem-nutrition-and-photo.md))*: `{ kcal?, protein_g?, fat_g?, carbs_g?, basis?: "per_serving" | "per_100g" | null, notes? }` — заполняется только по реальным техкартам.
+     * `image_url` *(опц., [ADR-0013](docs/decisions/0013-menuitem-nutrition-and-photo.md))*: ссылка на официальное фото блюда.
    * **Аллергены (строгая тройная логика, EU Reg 1169/2011):**
-     * `contains`: `string[]` (подтвержденно есть)
-     * `verified_free`: `string[]` (подтвержденно владельцем отсутствует)
-     * `notes`: `string | null` (например, риск перекрестного загрязнения в общем воке)
+     * `contains`: `string[]` (строго официально заявленные отметки меню)
+     * `verified_free`: `string[]` (подтверждённо владельцем/шефом отсутствует; пока пусто `[]`)
+     * `notes`: `string | null` (возможные скрытые аллергены, расхождения с иконками и риск перекрёстного загрязнения)
      * *Любой аллерген, отсутствующий в обоих списках, считается `unknown`.*
-   * **Гибкие `facets` (под специфику кухни):** `spiciness` (`0..3 | unknown`), `richness` (`light | medium | rich | unknown`), `cooking_method` (`fried | steamed | grilled | raw | stir_fry | baked | boiled | unknown`), `serving_temp` (`hot | cold | room | unknown`), `flavor_profile` (`string[]`), `dietary_tags` (`string[]`), `kid_friendly` (`boolean | null`), `shareable` (`boolean | null`).
+   * **Упрощённые `facets` ([ADR-0014](docs/decisions/0014-honest-provenance-and-compiler-linter.md)):** `spiciness` (`0..3 | unknown`), `kid_friendly` (`boolean | null`), `shareable` (`boolean | null`), `dietary_tags` (`string[]`).
 3. **`MenuOffer`** — комбо, бизнес-ланчи (*Menú del día*), сеты:
-   * `id`, `name`, `price`, `included_groups` (ссылки на `MenuItem` или списки опций), `includes_extras` (напиток/десерт/кофе/рис).
-   * `availability_rules`: дни недели, временные слоты, исключения по праздникам.
+   * `id`, `name`, `price`, `selection_mode` (`choice_per_group | fixed_set`), `included_groups` (ссылки на `MenuItem`, `unlinked_options` и списки опций), `includes_extras` (напиток/десерт/кофе/рис).
+   * `availability_rules`: `status` (`scheduled | unverified | always`), дни недели, временные слоты, исключения по праздникам, `notes`.
 4. **`Override`** — временный оперативный патч (хранится в `daily_overrides.json`):
    * `id`, `target_type` (`MenuItem | MenuOffer`), `target_id`, `action` (`out_of_stock | swap | price_override | note`), `payload`, `created_at`, `expires_at` (TTL, по умолчанию конец дня в `Europe/Madrid`).
    * Просроченные патчи игнорируются автоматически при рендере и сборке промпта.
@@ -124,6 +126,7 @@
 - [x] Добавлены адрес, телефон, расписание (`Europe/Madrid`, выходной — вторник), доступность для колясок, парковка и логистика `yaho` из Google Business Profile.
 - [x] Добавлены понятные русские названия блюд (`display_name`) рядом с `name_original` для всех 109 позиций `yaho` ([ADR-0010](docs/decisions/0010-localized-display-name.md)).
 - [x] Настроен GitHub Actions CI ([.github/workflows/validate.yml](.github/workflows/validate.yml)) и собран каркас мобильного SSR-приложения (`app/`, `components/`, `lib/`) с дизайн-токенами, a11y, Schema.org, `/yaho/llms.txt` и `POST /api/chat`.
-- [ ] Подтвердить с `yaho` статус аллергенов (`verified_free` пока пустой), необходимость бронирования и актуальность цен из печатного буклета (Temakis / Maki fino / Gohan).
+- [x] Проведён аудит и рефакторинг честной разметки источника данных и авто-линтер компилятора ([ADR-0014](docs/decisions/0014-honest-provenance-and-compiler-linter.md)): `menu_language`/`content_language`, `dogs_allowed` enum, структурированная `logistics`, `description_source: ai_draft`, `ingredients[].source`, очищены `verified_free` и синтетические граммовки/КБЖУ, вынесен `## Internal TODO`.
+- [ ] Подтвердить с `yaho` открытые вопросы из секции `## Internal TODO` в `data/venues/yaho/base_context.md` (статус аллергенов `verified_free`, основа даси в Мисо, мясо в Пад Тай, салат и доплата в `Menú del día`, адрес входа, бронирование, актуальность цен из печатного буклета).
 - [x] Создать стартовый набор кейсов `evals/yaho_cases.json` и промпты в `prompts/`.
 - [ ] Зафиксировать порог качества (pass criteria) и автоматический прогон для `evals/yaho_cases.json` перед показом пилота ресторану.

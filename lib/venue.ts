@@ -290,12 +290,21 @@ export function buildSchemaOrgJsonLd(ctx: VenueContextLoaded): Record<string, un
     name: venue.name,
     description: venue.story,
     servesCuisine: ["Asian Fusion", "Chinese", "Japanese", "Sushi", "Thai"],
-    priceRange: "€€",
+    priceRange: venue.logistics.price_range ?? undefined,
+    address: venue.logistics.address ?? undefined,
+    telephone: venue.logistics.phone ?? undefined,
+    geo: venue.logistics.geo
+      ? {
+          "@type": "GeoCoordinates",
+          latitude: venue.logistics.geo.lat,
+          longitude: venue.logistics.geo.lng,
+        }
+      : undefined,
     openingHoursSpecification,
     hasMenu: {
       "@type": "Menu",
       name: `Меню ${venue.name}`,
-      inLanguage: "ru",
+      inLanguage: venue.content_language,
       hasMenuSection: Array.from(sectionMap.entries()).map(([cat, catItems]) => ({
         "@type": "MenuSection",
         name: cat,
@@ -306,6 +315,16 @@ export function buildSchemaOrgJsonLd(ctx: VenueContextLoaded): Record<string, un
             name: getDisplayTitle(item),
             alternateName: item.name_original,
             description: item.highlight_story ?? undefined,
+            image: item.image_url ?? undefined,
+            nutrition: item.nutrition
+              ? {
+                  "@type": "NutritionInformation",
+                  calories: item.nutrition.kcal != null ? `${item.nutrition.kcal} kcal` : undefined,
+                  proteinContent: item.nutrition.protein_g != null ? `${item.nutrition.protein_g} g` : undefined,
+                  fatContent: item.nutrition.fat_g != null ? `${item.nutrition.fat_g} g` : undefined,
+                  carbohydrateContent: item.nutrition.carbs_g != null ? `${item.nutrition.carbs_g} g` : undefined,
+                }
+              : undefined,
             offers: {
               "@type": "Offer",
               price: eff.price.toFixed(2),

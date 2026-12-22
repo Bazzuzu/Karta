@@ -4,7 +4,8 @@
     "slug": "yaho-synthetic",
     "name": "Yaho (СИНТЕТИЧЕСКАЯ ФИКСТУРА ДЛЯ ТЕСТОВ)",
     "timezone": "Europe/Madrid",
-    "base_language": "es",
+    "menu_language": "es",
+    "content_language": "ru",
     "schedule": {
       "weekly": {
         "mon": [],
@@ -39,7 +40,7 @@
     "logistics": {
       "terrace": true,
       "high_chairs": null,
-      "dogs_allowed": false,
+      "dogs_allowed": "no",
       "card_payment": true,
       "takeaway": true,
       "delivery": null,

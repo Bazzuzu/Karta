@@ -1,11 +1,16 @@
 #!/usr/bin/env node
 /**
- * Compiles human-readable base_context.md (Source of Truth, ADR-0009)
- * into base_context.json and validates it with scripts/validate_venue.mjs rules.
+ * Compiles human-readable base_context.md (Source of Truth, ADR-0009 / ADR-0014)
+ * into base_context.json and runs strict validation via scripts/validate_venue.mjs.
+ *
+ * Automatically strips:
+ * - HTML comments <!-- ... -->
+ * - Entire "## Internal TODO" section (never leaks into JSON or llms.txt)
+ *
+ * Also fails fast on legacy "verified=true" lines with uncertainty markers.
  *
  * Usage:
  *   node scripts/compile_venue_md.mjs <base_context.md> [output_base_context.json]
- * If output path is omitted, writes base_context.json next to base_context.md.
  */
 
 import fs from "node:fs";
@@ -13,6 +18,8 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 
 const DAYS = new Set(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]);
+const DOGS_ALLOWED = new Set(["inside", "terrace_only", "no", "unknown"]);
+const UNCERTAINTY_RE = /(?:^|[^\p{L}])(или|вероятно|может|уточн\p{L}*)(?:[^\p{L}]|$)/iu;
 
 function stripTicks(s) {
   const t = s.trim();
@@ -75,24 +82,39 @@ function parseKeyValue(line) {
   return { key: m[1].trim(), value: m[2].trim() };
 }
 
+function stripHtmlComments(text) {
+  // Preserve line count so error line numbers remain accurate
+  return text.replace(/<!--[\s\S]*?-->/g, (match) => match.replace(/[^\n]/g, ""));
+}
+
 function compileMarkdown(mdText) {
-  const lines = mdText.split(/\r?\n/);
+  const cleanedText = stripHtmlComments(mdText);
+  const lines = cleanedText.split(/\r?\n/);
 
   const venue = {
     id: "",
     slug: "",
     name: "",
     timezone: "",
-    base_language: "",
+    menu_language: "",
+    content_language: "",
     schedule: {
       weekly: { mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] },
       kitchen_last_order_minutes_before_close: null,
       holiday_notes: null,
     },
     logistics: {
+      address: null,
+      phone: null,
+      geo: null,
+      price_range: null,
+      reservations_policy: null,
+      wheelchair_accessible: null,
+      wifi: null,
+      source_menu_url: null,
       terrace: null,
       high_chairs: null,
-      dogs_allowed: null,
+      dogs_allowed: "unknown",
       card_payment: null,
       takeaway: null,
       delivery: null,
@@ -109,7 +131,7 @@ function compileMarkdown(mdText) {
   let currentCategory = null;
   let currentOffer = null;
   let currentItem = null;
-  let currentListKey = null; // "venue_facts" | "includes_extras" | "included_groups"
+  let currentListKey = null;
   let currentGroup = null;
 
   for (let i = 0; i < lines.length; i++) {
@@ -119,7 +141,7 @@ function compileMarkdown(mdText) {
     if (trimmed === "" || trimmed.startsWith(">")) continue;
 
     // Top-level title = venue name
-    if (trimmed.startsWith("# ")) {
+    if (trimmed.startsWith("# ") && !trimmed.startsWith("## ")) {
       venue.name = trimmed.slice(2).trim();
       continue;
     }
@@ -131,7 +153,8 @@ function compileMarkdown(mdText) {
       currentItem = null;
       currentListKey = null;
       currentGroup = null;
-      if (h.startsWith("Паспорт")) section = "passport";
+      if (h.startsWith("Internal TODO")) section = "internal_todo";
+      else if (h.startsWith("Паспорт")) section = "passport";
       else if (h.startsWith("Расписание")) section = "schedule";
       else if (h.startsWith("Логистика")) section = "logistics";
       else if (h.startsWith("Спецпредложения")) section = "offers";
@@ -139,6 +162,9 @@ function compileMarkdown(mdText) {
       else section = "other";
       continue;
     }
+
+    // Strictly skip Internal TODO section (never emitted to JSON or llms.txt)
+    if (section === "internal_todo") continue;
 
     // Offer or Menu Category heading
     if (trimmed.startsWith("### ")) {
@@ -155,9 +181,10 @@ function compileMarkdown(mdText) {
           id: m[2].trim(),
           name: m[1].trim(),
           price: parsePrice(m[3], lineNo),
+          selection_mode: null,
           included_groups: [],
           includes_extras: [],
-          availability_rules: { days: [], time_slots: [], excluded_holidays: [], notes: null },
+          availability_rules: { status: null, days: [], time_slots: [], excluded_holidays: [], notes: null },
         };
         offers.push(currentOffer);
       } else if (section === "menu") {
@@ -191,7 +218,7 @@ function compileMarkdown(mdText) {
       continue;
     }
 
-    // Nested list lines (2+ or 4+ spaces)
+    // Nested list lines (4+ spaces)
     if (/^\s{4}-\s+/.test(raw) && section === "offers" && currentGroup) {
       currentGroup.options_text.push(raw.replace(/^\s+-\s+/, "").trim());
       continue;
@@ -204,11 +231,20 @@ function compileMarkdown(mdText) {
       }
       if (section === "menu" && currentItem && currentListKey === "ingredients") {
         const segs = content.split("|").map((s) => s.trim());
-        const ing = { name: segs[0] };
+        const ing = { name: segs[0], source: "" };
+        let sawLegacyVerifiedTrue = false;
         for (const seg of segs.slice(1)) {
-          if (seg === "verified=true") ing.verified = true;
-          else if (seg === "verified=false") ing.verified = false;
-          else if (seg.startsWith("components=")) {
+          if (seg === "verified=true") {
+            sawLegacyVerifiedTrue = true;
+            if (UNCERTAINTY_RE.test(content)) {
+              throw new Error(`Line ${lineNo}: false verified=true with uncertainty marker in "${content}"`);
+            }
+            throw new Error(`Line ${lineNo}: legacy "verified=true" is deprecated (ADR-0014) — use source=menu_card, source=ai_typical, or source=owner_confirmed`);
+          } else if (seg === "verified=false") {
+            throw new Error(`Line ${lineNo}: legacy "verified=false" is deprecated (ADR-0014) — use source=ai_typical`);
+          } else if (seg.startsWith("source=")) {
+            ing.source = seg.slice("source=".length).trim();
+          } else if (seg.startsWith("components=")) {
             ing.components = seg
               .slice("components=".length)
               .split(",")
@@ -217,6 +253,12 @@ function compileMarkdown(mdText) {
           } else if (seg.startsWith("notes=")) {
             ing.notes = seg.slice("notes=".length).trim() || null;
           }
+        }
+        if (!ing.source && !sawLegacyVerifiedTrue) {
+          throw new Error(`Line ${lineNo}: ingredient missing required source=menu_card|ai_typical|owner_confirmed in "${content}"`);
+        }
+        if (ing.source === "owner_confirmed" && UNCERTAINTY_RE.test(content)) {
+          throw new Error(`Line ${lineNo}: false owner_confirmed with uncertainty marker in "${content}"`);
         }
         if (!currentItem.ingredients) currentItem.ingredients = [];
         currentItem.ingredients.push(ing);
@@ -238,6 +280,9 @@ function compileMarkdown(mdText) {
             g.pick_count = pc;
           } else if (p.startsWith("item_ids:")) {
             g.item_ids = parseInlineList(p.slice("item_ids:".length));
+          } else if (p.startsWith("unlinked_options:")) {
+            const ul = parseInlineList(p.slice("unlinked_options:".length));
+            if (ul.length > 0) g.unlinked_options = ul;
           }
         }
         currentOffer.included_groups.push(g);
@@ -256,7 +301,8 @@ function compileMarkdown(mdText) {
       if (kv.key === "id") venue.id = stripTicks(kv.value);
       else if (kv.key === "slug") venue.slug = stripTicks(kv.value);
       else if (kv.key === "timezone") venue.timezone = stripTicks(kv.value);
-      else if (kv.key === "base_language") venue.base_language = stripTicks(kv.value);
+      else if (kv.key === "menu_language") venue.menu_language = stripTicks(kv.value);
+      else if (kv.key === "content_language") venue.content_language = stripTicks(kv.value);
       else if (kv.key === "last_updated_at") venue.last_updated_at = stripTicks(kv.value);
       else if (kv.key === "story") venue.story = kv.value;
       else throw new Error(`Line ${lineNo}: unknown passport field "${kv.key}"`);
@@ -273,22 +319,41 @@ function compileMarkdown(mdText) {
         throw new Error(`Line ${lineNo}: unknown schedule field "${kv.key}"`);
       }
     } else if (section === "logistics") {
-      if (["terrace", "high_chairs", "dogs_allowed", "card_payment", "takeaway", "delivery"].includes(kv.key)) {
+      if (["terrace", "high_chairs", "card_payment", "takeaway", "delivery"].includes(kv.key)) {
         venue.logistics[kv.key] = parseBool(kv.value, lineNo);
-      } else if (kv.key === "parking" || kv.key === "notes") {
-        venue.logistics[kv.key] = parseNullableText(kv.value);
+      } else if (kv.key === "dogs_allowed") {
+        const dv = stripTicks(kv.value);
+        if (!DOGS_ALLOWED.has(dv)) {
+          throw new Error(`Line ${lineNo}: invalid dogs_allowed "${dv}" (expected inside|terrace_only|no|unknown)`);
+        }
+        venue.logistics.dogs_allowed = dv;
+      } else if (kv.key === "geo") {
+        const gv = kv.value.trim();
+        if (gv === "—" || gv === "null" || gv === "") {
+          venue.logistics.geo = null;
+        } else {
+          try {
+            venue.logistics.geo = JSON.parse(stripTicks(gv));
+          } catch (err) {
+            throw new Error(`Line ${lineNo}: invalid geo JSON (${err.message})`);
+          }
+        }
+      } else if (["parking", "notes", "address", "phone", "price_range", "reservations_policy", "wheelchair_accessible", "wifi", "source_menu_url"].includes(kv.key)) {
+        venue.logistics[kv.key] = parseNullableText(stripTicks(kv.value));
       } else {
         throw new Error(`Line ${lineNo}: unknown logistics field "${kv.key}"`);
       }
     } else if (section === "offers" && currentOffer) {
       currentListKey = null;
       currentGroup = null;
-      if (kv.key === "days") currentOffer.availability_rules.days = parseInlineList(kv.value);
+      if (kv.key === "selection_mode") currentOffer.selection_mode = parseNullableText(stripTicks(kv.value));
+      else if (kv.key === "availability") currentOffer.availability_rules.status = parseNullableText(stripTicks(kv.value));
+      else if (kv.key === "days") currentOffer.availability_rules.days = parseInlineList(kv.value);
       else if (kv.key === "time_slots") currentOffer.availability_rules.time_slots = parseSlots(kv.value, lineNo);
       else if (kv.key === "excluded_holidays") currentOffer.availability_rules.excluded_holidays = parseInlineList(kv.value);
       else if (kv.key === "notes") currentOffer.availability_rules.notes = parseNullableText(kv.value);
       else if (kv.key === "includes_extras") {
-        if (kv.value === "" ) currentListKey = "includes_extras";
+        if (kv.value === "") currentListKey = "includes_extras";
         else if (kv.value !== "—") currentOffer.includes_extras = parseInlineList(kv.value);
       } else if (kv.key === "included_groups") {
         if (kv.value === "") currentListKey = "included_groups";
@@ -305,7 +370,7 @@ function compileMarkdown(mdText) {
       } else if (kv.key === "highlight_story") {
         currentItem.highlight_story = parseNullableText(kv.value);
       } else if (kv.key === "description_source") {
-        currentItem.description_source = parseNullableText(kv.value);
+        currentItem.description_source = parseNullableText(stripTicks(kv.value));
       } else if (kv.key === "portion") {
         const v = kv.value.trim();
         if (v === "—" || v === "null" || v === "") {
@@ -317,6 +382,19 @@ function compileMarkdown(mdText) {
             throw new Error(`Line ${lineNo}: invalid portion JSON (${err.message})`);
           }
         }
+      } else if (kv.key === "nutrition") {
+        const v = kv.value.trim();
+        if (v === "—" || v === "null" || v === "") {
+          currentItem.nutrition = null;
+        } else {
+          try {
+            currentItem.nutrition = JSON.parse(stripTicks(v));
+          } catch (err) {
+            throw new Error(`Line ${lineNo}: invalid nutrition JSON (${err.message})`);
+          }
+        }
+      } else if (kv.key === "image_url") {
+        currentItem.image_url = parseNullableText(stripTicks(kv.value));
       } else if (kv.key === "ingredients") {
         if (kv.value === "") currentListKey = "ingredients";
         else if (kv.value === "—") currentItem.ingredients = [];
@@ -357,7 +435,6 @@ fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, JSON.stringify(compiled, null, 2) + "\n", "utf8");
 console.log(`Compiled ${args[0]} -> ${path.relative(process.cwd(), outPath)} (${compiled.items.length} items, ${compiled.offers.length} offers)`);
 
-// Immediately validate with validate_venue.mjs (and daily_overrides.json if present alongside)
 const validatorPath = path.resolve(path.dirname(new URL(import.meta.url).pathname), "validate_venue.mjs");
 const overridesCandidate = path.join(path.dirname(mdPath), "daily_overrides.json");
 const valArgs = [validatorPath, outPath];

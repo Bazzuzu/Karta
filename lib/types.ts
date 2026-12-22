@@ -1,5 +1,9 @@
 export type DayOfWeek = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 
+export type DogsAllowed = "inside" | "terrace_only" | "no" | "unknown";
+
+export type IngredientSource = "menu_card" | "ai_typical" | "owner_confirmed";
+
 export type AllergenCode =
   | "gluten"
   | "crustaceans"
@@ -33,6 +37,13 @@ export const ALLERGEN_LABELS_RU: Record<AllergenCode, string> = {
   molluscs: "Моллюски",
 };
 
+export const DOGS_LABELS_RU: Record<DogsAllowed, string> = {
+  inside: "Можно в зале и снаружи",
+  terrace_only: "Только на террасе",
+  no: "Нельзя",
+  unknown: "Неизвестно",
+};
+
 export interface TimeSlot {
   start: string;
   end: string;
@@ -44,16 +55,25 @@ export interface Venue {
   slug: string;
   name: string;
   timezone: "Europe/Madrid";
-  base_language: string;
+  menu_language: string;
+  content_language: string;
   schedule: {
     weekly: Record<DayOfWeek, TimeSlot[]>;
     kitchen_last_order_minutes_before_close?: number | null;
     holiday_notes: string | null;
   };
   logistics: {
+    address?: string | null;
+    phone?: string | null;
+    geo?: { lat: number; lng: number } | null;
+    price_range?: string | null;
+    reservations_policy?: string | null;
+    wheelchair_accessible?: string | null;
+    wifi?: string | null;
+    source_menu_url?: string | null;
     terrace: boolean | null;
     high_chairs: boolean | null;
-    dogs_allowed: boolean | null;
+    dogs_allowed: DogsAllowed;
     card_payment: boolean | null;
     takeaway: boolean | null;
     delivery: boolean | null;
@@ -66,16 +86,23 @@ export interface Venue {
 
 export interface MenuItemIngredient {
   name: string;
+  source: IngredientSource;
   components?: string[];
-  verified?: boolean;
   notes?: string | null;
 }
 
 export interface MenuItemPortion {
-  weight_g?: number | null;
-  volume_ml?: number | null;
   pieces?: number | null;
   servings?: number | null;
+  notes?: string | null;
+}
+
+export interface MenuItemNutrition {
+  kcal?: number | null;
+  protein_g?: number | null;
+  fat_g?: number | null;
+  carbs_g?: number | null;
+  basis?: "per_serving" | "per_100g" | null;
   notes?: string | null;
 }
 
@@ -88,8 +115,10 @@ export interface MenuItem {
   price: number;
   venue_facts: string[];
   highlight_story: string | null;
-  description_source?: "venue" | "example" | null;
+  description_source?: "venue" | "ai_draft" | null;
   portion?: MenuItemPortion | null;
+  nutrition?: MenuItemNutrition | null;
+  image_url?: string | null;
   ingredients?: MenuItemIngredient[];
   paired_with: string[];
   allergens: {
@@ -99,14 +128,9 @@ export interface MenuItem {
   };
   facets: {
     spiciness?: 0 | 1 | 2 | 3 | "unknown";
-    richness?: "light" | "medium" | "rich" | "unknown";
-    cooking_method?: "fried" | "steamed" | "grilled" | "raw" | "stir_fry" | "baked" | "boiled" | "unknown";
-    serving_temp?: "hot" | "cold" | "room" | "unknown";
-    flavor_profile?: string[];
-    dietary_tags?: string[];
     kid_friendly?: boolean | null;
     shareable?: boolean | null;
-    [key: string]: unknown;
+    dietary_tags?: string[];
   };
 }
 
@@ -114,14 +138,17 @@ export interface MenuOffer {
   id: string;
   name: string;
   price: number;
+  selection_mode?: "fixed_set" | "choice_per_group" | null;
   included_groups: {
     label: string;
     pick_count?: number;
     item_ids: string[];
+    unlinked_options?: string[];
     options_text: string[];
   }[];
   includes_extras: string[];
   availability_rules: {
+    status?: "scheduled" | "unverified" | null;
     days: DayOfWeek[];
     time_slots: TimeSlot[];
     excluded_holidays: string[];

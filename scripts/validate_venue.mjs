@@ -1,15 +1,13 @@
 #!/usr/bin/env node
 /**
  * Zero-dependency validator for Local Restaurant Context Layer JSON files.
- * Checks structural rules from schemas/venue.schema.json plus cross-field invariants:
+ * Enforces schemas/venue.schema.json plus semantic & safety invariants (ADR-0014):
  * - EU Reg 1169/2011 allergen enum + empty intersection (contains ∩ verified_free = ∅)
- * - Unique IDs across MenuItem / MenuOffer / Override
- * - Valid references (paired_with, included_groups.item_ids, Override.target_id)
+ * - Dogs allowed enum (inside | terrace_only | no | unknown)
+ * - No "false verified": uncertainty markers rejected in owner_confirmed ingredients
+ * - Diet/allergen conflict check (vegetarian/vegan vs contains & ingredient keywords)
+ * - Unique IDs & referential integrity (paired_with, included_groups.item_ids, Override.target_id)
  * - Europe/Madrid timezone and ISO-8601 timestamps with explicit offset
- * - Active vs expired Overrides status report
- *
- * Usage:
- *   node scripts/validate_venue.mjs <base_context.json> [daily_overrides.json]
  */
 
 import fs from "node:fs";
@@ -32,12 +30,19 @@ const ALLERGENS = new Set([
   "molluscs",
 ]);
 
+const DOGS_ALLOWED = new Set(["inside", "terrace_only", "no", "unknown"]);
+const ING_SOURCES = new Set(["menu_card", "ai_typical", "owner_confirmed"]);
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const DAYS_SET = new Set(DAYS);
 const ENTITY_ID_RE = /^[a-z0-9]+_[a-z0-9_-]+$/;
 const SLUG_RE = /^[a-z0-9-]+$/;
 const ISO_DT_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const UNCERTAINTY_RE = /(?:^|[^\p{L}])(или|вероятно|может|уточн\p{L}*)(?:[^\p{L}]|$)/iu;
+const NON_VEG_RE =
+  /(мяс\p{L}*|свинин\p{L}*|говядин\p{L}*|куриц\p{L}*|курин\p{L}*|утк\p{L}*|утин\p{L}*|бекон\p{L}*|сосиск\p{L}*|рыб\p{L}*|лосос\p{L}*|тунц\p{L}*|тунец|кревет\p{L}*|кальмар\p{L}*|осьминог\p{L}*|даси|dashi|устричн\p{L}*|морепродукт\p{L}*|краб\p{L}*|сурими)/iu;
+const NON_VEGAN_RE = /(молок\p{L}*|сыр\p{L}*|яйц\p{L}*|сливоч\p{L}*|майонез\p{L}*|м[её]д\p{L}*)/iu;
 
 function isObject(v) {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -120,7 +125,7 @@ function validateBaseContext(data, errors) {
   } else {
     checkExactKeys(
       v,
-      ["id", "slug", "name", "timezone", "base_language", "schedule", "logistics", "story", "last_updated_at"],
+      ["id", "slug", "name", "timezone", "menu_language", "content_language", "schedule", "logistics", "story", "last_updated_at"],
       [],
       "venue",
       errors,
@@ -129,8 +134,10 @@ function validateBaseContext(data, errors) {
     if (typeof v.slug !== "string" || !SLUG_RE.test(v.slug)) errors.push(`venue.slug: invalid (${JSON.stringify(v.slug)})`);
     if (!isNonEmptyString(v.name)) errors.push("venue.name: must be a non-empty string");
     if (v.timezone !== "Europe/Madrid") errors.push(`venue.timezone: must be "Europe/Madrid", got ${JSON.stringify(v.timezone)}`);
-    if (typeof v.base_language !== "string" || v.base_language.length < 2 || v.base_language.length > 5) {
-      errors.push(`venue.base_language: expected 2-5 char code, got ${JSON.stringify(v.base_language)}`);
+    for (const lk of ["menu_language", "content_language"]) {
+      if (typeof v[lk] !== "string" || v[lk].length < 2 || v[lk].length > 5) {
+        errors.push(`venue.${lk}: expected 2-5 char code, got ${JSON.stringify(v[lk])}`);
+      }
     }
     if (typeof v.story !== "string") errors.push("venue.story: expected string");
     checkIsoDateTime(v.last_updated_at, "venue.last_updated_at", errors);
@@ -163,18 +170,34 @@ function validateBaseContext(data, errors) {
       checkExactKeys(
         v.logistics,
         ["terrace", "high_chairs", "dogs_allowed", "card_payment", "takeaway", "delivery", "parking", "notes"],
-        [],
+        ["address", "phone", "geo", "price_range", "reservations_policy", "wheelchair_accessible", "wifi", "source_menu_url"],
         "venue.logistics",
         errors,
       );
-      for (const bKey of ["terrace", "high_chairs", "dogs_allowed", "card_payment", "takeaway", "delivery"]) {
+      for (const bKey of ["terrace", "high_chairs", "card_payment", "takeaway", "delivery"]) {
         if (bKey in v.logistics && !isNullableBool(v.logistics[bKey])) {
           errors.push(`venue.logistics.${bKey}: expected boolean|null`);
         }
       }
-      for (const sKey of ["parking", "notes"]) {
+      if (!DOGS_ALLOWED.has(v.logistics.dogs_allowed)) {
+        errors.push(`venue.logistics.dogs_allowed: must be one of inside|terrace_only|no|unknown, got ${JSON.stringify(v.logistics.dogs_allowed)}`);
+      }
+      for (const sKey of ["parking", "notes", "address", "phone", "price_range", "reservations_policy", "wheelchair_accessible", "wifi", "source_menu_url"]) {
         if (sKey in v.logistics && !isNullableString(v.logistics[sKey])) {
           errors.push(`venue.logistics.${sKey}: expected string|null`);
+        }
+      }
+      if ("geo" in v.logistics && v.logistics.geo !== null) {
+        if (!isObject(v.logistics.geo)) {
+          errors.push("venue.logistics.geo: expected {lat, lng} or null");
+        } else {
+          checkExactKeys(v.logistics.geo, ["lat", "lng"], [], "venue.logistics.geo", errors);
+          if (typeof v.logistics.geo.lat !== "number" || !Number.isFinite(v.logistics.geo.lat)) {
+            errors.push("venue.logistics.geo.lat: expected finite number");
+          }
+          if (typeof v.logistics.geo.lng !== "number" || !Number.isFinite(v.logistics.geo.lng)) {
+            errors.push("venue.logistics.geo.lng: expected finite number");
+          }
         }
       }
     }
@@ -194,58 +217,10 @@ function validateBaseContext(data, errors) {
       checkExactKeys(
         item,
         ["id", "dish_number", "category", "name_original", "price", "venue_facts", "highlight_story", "paired_with", "allergens", "facets"],
-        ["display_name", "description_source", "portion", "ingredients"],
+        ["display_name", "description_source", "portion", "nutrition", "image_url", "ingredients"],
         ictx,
         errors,
       );
-      if ("display_name" in item && !isNullableString(item.display_name)) {
-        errors.push(`${ictx}.display_name: expected string|null`);
-      }
-      if ("description_source" in item && item.description_source !== null && item.description_source !== "venue" && item.description_source !== "example") {
-        errors.push(`${ictx}.description_source: expected "venue"|"example"|null`);
-      }
-      if ("portion" in item && item.portion !== null) {
-        if (!isObject(item.portion)) {
-          errors.push(`${ictx}.portion: expected object|null`);
-        } else {
-          checkExactKeys(item.portion, [], ["weight_g", "volume_ml", "pieces", "servings", "notes"], `${ictx}.portion`, errors);
-          for (const nk of ["weight_g", "volume_ml", "servings"]) {
-            if (nk in item.portion && item.portion[nk] !== null && (typeof item.portion[nk] !== "number" || !Number.isFinite(item.portion[nk]) || item.portion[nk] < 0)) {
-              errors.push(`${ictx}.portion.${nk}: expected number >= 0 or null`);
-            }
-          }
-          if ("pieces" in item.portion && item.portion.pieces !== null && (!Number.isInteger(item.portion.pieces) || item.portion.pieces < 1)) {
-            errors.push(`${ictx}.portion.pieces: expected integer >= 1 or null`);
-          }
-          if ("notes" in item.portion && !isNullableString(item.portion.notes)) {
-            errors.push(`${ictx}.portion.notes: expected string|null`);
-          }
-        }
-      }
-      if ("ingredients" in item) {
-        if (!Array.isArray(item.ingredients)) {
-          errors.push(`${ictx}.ingredients: expected array`);
-        } else {
-          item.ingredients.forEach((ing, iidx) => {
-            const gctx = `${ictx}.ingredients[${iidx}]`;
-            if (!isObject(ing)) {
-              errors.push(`${gctx}: expected object`);
-              return;
-            }
-            checkExactKeys(ing, ["name"], ["components", "verified", "notes"], gctx, errors);
-            if (!isNonEmptyString(ing.name)) errors.push(`${gctx}.name: must be non-empty string`);
-            if ("components" in ing && (!Array.isArray(ing.components) || !ing.components.every(isNonEmptyString))) {
-              errors.push(`${gctx}.components: expected array of non-empty strings`);
-            }
-            if ("verified" in ing && typeof ing.verified !== "boolean") {
-              errors.push(`${gctx}.verified: expected boolean`);
-            }
-            if ("notes" in ing && !isNullableString(ing.notes)) {
-              errors.push(`${gctx}.notes: expected string|null`);
-            }
-          });
-        }
-      }
       if (typeof item.id !== "string" || !ENTITY_ID_RE.test(item.id)) {
         errors.push(`${ictx}.id: invalid entity id (${JSON.stringify(item.id)})`);
       } else if (itemIds.has(item.id)) {
@@ -256,6 +231,9 @@ function validateBaseContext(data, errors) {
       if (!isNullableString(item.dish_number)) errors.push(`${ictx}.dish_number: expected string|null`);
       if (!isNonEmptyString(item.category)) errors.push(`${ictx}.category: must be non-empty string`);
       if (!isNonEmptyString(item.name_original)) errors.push(`${ictx}.name_original: must be non-empty string`);
+      if ("display_name" in item && !isNullableString(item.display_name)) {
+        errors.push(`${ictx}.display_name: expected string|null`);
+      }
       if (typeof item.price !== "number" || !Number.isFinite(item.price) || item.price < 0) {
         errors.push(`${ictx}.price: expected finite number >= 0`);
       }
@@ -263,18 +241,99 @@ function validateBaseContext(data, errors) {
         errors.push(`${ictx}.venue_facts: expected array of non-empty strings`);
       }
       if (!isNullableString(item.highlight_story)) errors.push(`${ictx}.highlight_story: expected string|null`);
+      if ("description_source" in item && item.description_source !== null && item.description_source !== "venue" && item.description_source !== "ai_draft") {
+        errors.push(`${ictx}.description_source: expected "venue"|"ai_draft"|null, got ${JSON.stringify(item.description_source)}`);
+      }
+      if ("portion" in item && item.portion !== null) {
+        if (!isObject(item.portion)) {
+          errors.push(`${ictx}.portion: expected object|null`);
+        } else {
+          checkExactKeys(item.portion, [], ["pieces", "servings", "notes"], `${ictx}.portion`, errors);
+          if ("pieces" in item.portion && item.portion.pieces !== null && (!Number.isInteger(item.portion.pieces) || item.portion.pieces < 1)) {
+            errors.push(`${ictx}.portion.pieces: expected integer >= 1 or null`);
+          }
+          if ("servings" in item.portion && item.portion.servings !== null && (typeof item.portion.servings !== "number" || !Number.isFinite(item.portion.servings) || item.portion.servings < 0)) {
+            errors.push(`${ictx}.portion.servings: expected number >= 0 or null`);
+          }
+          if ("notes" in item.portion && !isNullableString(item.portion.notes)) {
+            errors.push(`${ictx}.portion.notes: expected string|null`);
+          }
+        }
+      }
+      if ("image_url" in item && item.image_url !== null) {
+        if (typeof item.image_url !== "string" || !/^(https?:\/\/|\/)/.test(item.image_url)) {
+          errors.push(`${ictx}.image_url: expected http(s):// or /... URL or null`);
+        }
+      }
+      if ("nutrition" in item && item.nutrition !== null) {
+        if (!isObject(item.nutrition)) {
+          errors.push(`${ictx}.nutrition: expected object|null`);
+        } else {
+          checkExactKeys(item.nutrition, [], ["kcal", "protein_g", "fat_g", "carbs_g", "basis", "notes"], `${ictx}.nutrition`, errors);
+          for (const nk of ["kcal", "protein_g", "fat_g", "carbs_g"]) {
+            if (nk in item.nutrition && item.nutrition[nk] !== null && (typeof item.nutrition[nk] !== "number" || !Number.isFinite(item.nutrition[nk]) || item.nutrition[nk] < 0)) {
+              errors.push(`${ictx}.nutrition.${nk}: expected number >= 0 or null`);
+            }
+          }
+          if ("basis" in item.nutrition && item.nutrition.basis !== null && item.nutrition.basis !== "per_serving" && item.nutrition.basis !== "per_100g") {
+            errors.push(`${ictx}.nutrition.basis: expected "per_serving"|"per_100g"|null`);
+          }
+          if ("notes" in item.nutrition && !isNullableString(item.nutrition.notes)) {
+            errors.push(`${ictx}.nutrition.notes: expected string|null`);
+          }
+        }
+      }
+
+      const ingTextAll = [];
+      if ("ingredients" in item) {
+        if (!Array.isArray(item.ingredients)) {
+          errors.push(`${ictx}.ingredients: expected array`);
+        } else {
+          item.ingredients.forEach((ing, iidx) => {
+            const gctx = `${ictx}.ingredients[${iidx}]`;
+            if (!isObject(ing)) {
+              errors.push(`${gctx}: expected object`);
+              return;
+            }
+            checkExactKeys(ing, ["name", "source"], ["components", "notes"], gctx, errors);
+            if (!isNonEmptyString(ing.name)) errors.push(`${gctx}.name: must be non-empty string`);
+            if (!ING_SOURCES.has(ing.source)) {
+              errors.push(`${gctx}.source: must be menu_card|ai_typical|owner_confirmed, got ${JSON.stringify(ing.source)}`);
+            }
+            if ("components" in ing && (!Array.isArray(ing.components) || !ing.components.every(isNonEmptyString))) {
+              errors.push(`${gctx}.components: expected array of non-empty strings`);
+            }
+            if ("notes" in ing && !isNullableString(ing.notes)) {
+              errors.push(`${gctx}.notes: expected string|null`);
+            }
+            const combined = [ing.name ?? "", ...(Array.isArray(ing.components) ? ing.components : []), ing.notes ?? ""].join(" ");
+            ingTextAll.push(combined);
+
+            // Catch "false verified" uncertainty markers on owner_confirmed ingredients
+            if (ing.source === "owner_confirmed" && UNCERTAINTY_RE.test(combined)) {
+              errors.push(`${gctx}: false owner_confirmed — contains uncertainty marker ("или"/"вероятно"/"может"/"уточн"): ${JSON.stringify(combined)}`);
+            }
+            // No "или" / slashes inside menu_card facts either
+            if (ing.source === "menu_card" && UNCERTAINTY_RE.test([ing.name ?? "", ...(Array.isArray(ing.components) ? ing.components : [])].join(" "))) {
+              errors.push(`${gctx}: menu_card ingredient contains uncertainty marker ("или"/"вероятно"/"может"/"уточн"): ${JSON.stringify(combined)}`);
+            }
+          });
+        }
+      }
+
       if (!Array.isArray(item.paired_with)) {
         errors.push(`${ictx}.paired_with: expected array`);
       } else {
         checkUniqueArray(item.paired_with, `${ictx}.paired_with`, errors);
       }
 
+      let containsSet = new Set();
       if (!isObject(item.allergens)) {
         errors.push(`${ictx}.allergens: expected object`);
       } else {
         checkExactKeys(item.allergens, ["contains", "verified_free", "notes"], [], `${ictx}.allergens`, errors);
         if (!isNullableString(item.allergens.notes)) errors.push(`${ictx}.allergens.notes: expected string|null`);
-        const containsSet = Array.isArray(item.allergens.contains)
+        containsSet = Array.isArray(item.allergens.contains)
           ? checkUniqueArray(item.allergens.contains, `${ictx}.allergens.contains`, errors)
           : (errors.push(`${ictx}.allergens.contains: expected array`), new Set());
         const freeSet = Array.isArray(item.allergens.verified_free)
@@ -294,6 +353,7 @@ function validateBaseContext(data, errors) {
       if (!isObject(item.facets)) {
         errors.push(`${ictx}.facets: expected object`);
       } else {
+        checkExactKeys(item.facets, [], ["spiciness", "kid_friendly", "shareable", "dietary_tags"], `${ictx}.facets`, errors);
         if ("spiciness" in item.facets) {
           const sp = item.facets.spiciness;
           if (sp !== "unknown" && !(Number.isInteger(sp) && sp >= 0 && sp <= 3)) {
@@ -306,20 +366,33 @@ function validateBaseContext(data, errors) {
         if ("shareable" in item.facets && !isNullableBool(item.facets.shareable)) {
           errors.push(`${ictx}.facets.shareable: expected boolean|null`);
         }
-        if ("richness" in item.facets && !["light", "medium", "rich", "unknown"].includes(item.facets.richness)) {
-          errors.push(`${ictx}.facets.richness: invalid value ${JSON.stringify(item.facets.richness)}`);
-        }
-        if ("cooking_method" in item.facets && !["fried", "steamed", "grilled", "raw", "stir_fry", "baked", "boiled", "unknown"].includes(item.facets.cooking_method)) {
-          errors.push(`${ictx}.facets.cooking_method: invalid value ${JSON.stringify(item.facets.cooking_method)}`);
-        }
-        if ("serving_temp" in item.facets && !["hot", "cold", "room", "unknown"].includes(item.facets.serving_temp)) {
-          errors.push(`${ictx}.facets.serving_temp: invalid value ${JSON.stringify(item.facets.serving_temp)}`);
-        }
-        if ("flavor_profile" in item.facets && (!Array.isArray(item.facets.flavor_profile) || !item.facets.flavor_profile.every(isNonEmptyString))) {
-          errors.push(`${ictx}.facets.flavor_profile: expected array of non-empty strings`);
-        }
-        if ("dietary_tags" in item.facets && (!Array.isArray(item.facets.dietary_tags) || !item.facets.dietary_tags.every(isNonEmptyString))) {
-          errors.push(`${ictx}.facets.dietary_tags: expected array of non-empty strings`);
+        if ("dietary_tags" in item.facets) {
+          if (!Array.isArray(item.facets.dietary_tags) || !item.facets.dietary_tags.every(isNonEmptyString)) {
+            errors.push(`${ictx}.facets.dietary_tags: expected array of non-empty strings`);
+          } else {
+            const tags = new Set(item.facets.dietary_tags);
+            const joinedIng = ingTextAll.join(" ");
+            if (tags.has("vegetarian") || tags.has("vegan")) {
+              for (const animalAllergen of ["fish", "crustaceans", "molluscs"]) {
+                if (containsSet.has(animalAllergen)) {
+                  errors.push(`${ictx}: dietary_tags conflict — marked ${tags.has("vegan") ? "vegan" : "vegetarian"} but contains "${animalAllergen}"`);
+                }
+              }
+              if (tags.has("vegan")) {
+                for (const dairyEgg of ["milk", "eggs"]) {
+                  if (containsSet.has(dairyEgg)) {
+                    errors.push(`${ictx}: dietary_tags conflict — marked vegan but contains "${dairyEgg}"`);
+                  }
+                }
+                if (NON_VEGAN_RE.test(joinedIng)) {
+                  errors.push(`${ictx}: dietary_tags conflict — marked vegan but ingredients mention animal dairy/eggs/honey`);
+                }
+              }
+              if (NON_VEG_RE.test(joinedIng)) {
+                errors.push(`${ictx}: dietary_tags conflict — marked vegetarian/vegan but ingredients mention meat/fish/dashi/seafood`);
+              }
+            }
+          }
         }
       }
     });
@@ -348,7 +421,7 @@ function validateBaseContext(data, errors) {
       checkExactKeys(
         offer,
         ["id", "name", "price", "included_groups", "includes_extras", "availability_rules"],
-        [],
+        ["selection_mode"],
         octx,
         errors,
       );
@@ -363,6 +436,9 @@ function validateBaseContext(data, errors) {
       if (typeof offer.price !== "number" || !Number.isFinite(offer.price) || offer.price < 0) {
         errors.push(`${octx}.price: expected finite number >= 0`);
       }
+      if ("selection_mode" in offer && offer.selection_mode !== null && offer.selection_mode !== "fixed_set" && offer.selection_mode !== "choice_per_group") {
+        errors.push(`${octx}.selection_mode: expected "fixed_set"|"choice_per_group"|null`);
+      }
       if (!Array.isArray(offer.includes_extras) || !offer.includes_extras.every(isNonEmptyString)) {
         errors.push(`${octx}.includes_extras: expected array of non-empty strings`);
       }
@@ -375,7 +451,7 @@ function validateBaseContext(data, errors) {
             errors.push(`${gctx}: expected object`);
             return;
           }
-          checkExactKeys(g, ["label", "item_ids", "options_text"], ["pick_count"], gctx, errors);
+          checkExactKeys(g, ["label", "item_ids", "options_text"], ["pick_count", "unlinked_options"], gctx, errors);
           if (!isNonEmptyString(g.label)) errors.push(`${gctx}.label: must be non-empty string`);
           if ("pick_count" in g && (!Number.isInteger(g.pick_count) || g.pick_count < 1)) {
             errors.push(`${gctx}.pick_count: expected integer >= 1`);
@@ -388,6 +464,9 @@ function validateBaseContext(data, errors) {
               if (!itemIds.has(id)) errors.push(`${gctx}.item_ids: unknown MenuItem id "${id}"`);
             }
           }
+          if ("unlinked_options" in g && (!Array.isArray(g.unlinked_options) || !g.unlinked_options.every(isNonEmptyString))) {
+            errors.push(`${gctx}.unlinked_options: expected array of non-empty strings`);
+          }
           if (!Array.isArray(g.options_text) || !g.options_text.every(isNonEmptyString)) {
             errors.push(`${gctx}.options_text: expected array of non-empty strings`);
           }
@@ -396,7 +475,16 @@ function validateBaseContext(data, errors) {
       if (!isObject(offer.availability_rules)) {
         errors.push(`${octx}.availability_rules: expected object`);
       } else {
-        checkExactKeys(offer.availability_rules, ["days", "time_slots", "excluded_holidays", "notes"], [], `${octx}.availability_rules`, errors);
+        checkExactKeys(
+          offer.availability_rules,
+          ["days", "time_slots", "excluded_holidays", "notes"],
+          ["status"],
+          `${octx}.availability_rules`,
+          errors,
+        );
+        if ("status" in offer.availability_rules && offer.availability_rules.status !== null && offer.availability_rules.status !== "scheduled" && offer.availability_rules.status !== "unverified") {
+          errors.push(`${octx}.availability_rules.status: expected "scheduled"|"unverified"|null`);
+        }
         if (!Array.isArray(offer.availability_rules.days)) {
           errors.push(`${octx}.availability_rules.days: expected array`);
         } else {

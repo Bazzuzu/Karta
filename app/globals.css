@@ -54,6 +54,9 @@
   --radius-chip: 9999px;
   --radius-control: 0.625rem;
 
+  /* QR code always needs black-on-white quiet zone for reliable camera scanning */
+  --qr-surface: #ffffff;
+
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display: Georgia, "Times New Roman", serif;
 }
@@ -123,6 +126,7 @@
   --radius-card: var(--radius-card);
   --radius-chip: var(--radius-chip);
   --radius-control: var(--radius-control);
+  --color-qr-surface: var(--qr-surface);
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
 }

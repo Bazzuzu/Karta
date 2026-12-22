@@ -14,6 +14,7 @@ import {
   listVenueSlugs,
   loadVenueContext,
 } from "@/lib/venue";
+import { DOGS_LABELS_RU } from "@/lib/types";
 
 export const dynamic = "force-static";
 
@@ -45,7 +46,26 @@ export default async function VenuePage({ params }: PageProps) {
   const lastUpdatedDisplay = formatUpdatedDateRu(venue.last_updated_at);
   const jsonLd = buildSchemaOrgJsonLd(ctx);
 
-  const logisticsRows: { label: string; value: string }[] = [
+  const logisticsRows: { label: string; value: string }[] = [];
+  if (venue.logistics.address) {
+    logisticsRows.push({ label: "Адрес", value: venue.logistics.address });
+  }
+  if (venue.logistics.phone) {
+    logisticsRows.push({ label: "Телефон", value: venue.logistics.phone });
+  }
+  if (venue.logistics.price_range) {
+    logisticsRows.push({ label: "Средний чек", value: venue.logistics.price_range });
+  }
+  if (venue.logistics.reservations_policy) {
+    logisticsRows.push({ label: "Бронирование", value: venue.logistics.reservations_policy });
+  }
+  if (venue.logistics.wheelchair_accessible) {
+    logisticsRows.push({ label: "Доступность", value: venue.logistics.wheelchair_accessible });
+  }
+  if (venue.logistics.wifi) {
+    logisticsRows.push({ label: "Wi-Fi", value: venue.logistics.wifi });
+  }
+  logisticsRows.push(
     {
       label: "Терраса",
       value:
@@ -66,12 +86,7 @@ export default async function VenuePage({ params }: PageProps) {
     },
     {
       label: "Собаки",
-      value:
-        venue.logistics.dogs_allowed === true
-          ? "Разрешены (см. примечание)"
-          : venue.logistics.dogs_allowed === false
-            ? "Нет"
-            : "Неизвестно",
+      value: DOGS_LABELS_RU[venue.logistics.dogs_allowed] ?? "Неизвестно",
     },
     {
       label: "Оплата картой",
@@ -88,7 +103,7 @@ export default async function VenuePage({ params }: PageProps) {
         venue.logistics.delivery === true ? "доставка — да" : "доставка — уточнить"
       }`,
     },
-  ];
+  );
   if (venue.logistics.parking) {
     logisticsRows.push({ label: "Парковка", value: venue.logistics.parking });
   }

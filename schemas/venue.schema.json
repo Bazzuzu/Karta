@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://name.lexkonovalov.com/schemas/venue.schema.json",
   "title": "Local Restaurant Context Layer Schema (MVP)",
-  "description": "Strict schema for base_context.json and daily_overrides.json. Enforces exactly 4 OOUX entities (Venue, MenuItem, MenuOffer, Override) and EU Reg 1169/2011 triple-logic allergens.",
+  "description": "Strict schema for base_context.json and daily_overrides.json. Enforces exactly 4 OOUX entities (Venue, MenuItem, MenuOffer, Override), honest provenance (ADR-0014), and EU Reg 1169/2011 triple-logic allergens.",
   "oneOf": [
     { "$ref": "#/$defs/BaseContextFile" },
     { "$ref": "#/$defs/DailyOverridesFile" }
@@ -44,6 +44,10 @@
         "lupin",
         "molluscs"
       ]
+    },
+    "DogsAllowed": {
+      "type": "string",
+      "enum": ["inside", "terrace_only", "no", "unknown"]
     },
     "TimeSlot": {
       "type": "object",
@@ -94,34 +98,20 @@
         "slug",
         "name",
         "timezone",
-        "base_language",
+        "menu_language",
+        "content_language",
         "schedule",
         "logistics",
         "story",
         "last_updated_at"
       ],
       "properties": {
-        "id": {
-          "type": "string",
-          "pattern": "^[a-z0-9-]+$"
-        },
-        "slug": {
-          "type": "string",
-          "pattern": "^[a-z0-9-]+$"
-        },
-        "name": {
-          "type": "string",
-          "minLength": 1
-        },
-        "timezone": {
-          "type": "string",
-          "const": "Europe/Madrid"
-        },
-        "base_language": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 5
-        },
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "timezone": { "type": "string", "const": "Europe/Madrid" },
+        "menu_language": { "type": "string", "minLength": 2, "maxLength": 5 },
+        "content_language": { "type": "string", "minLength": 2, "maxLength": 5 },
         "schedule": {
           "type": "object",
           "additionalProperties": false,
@@ -145,9 +135,7 @@
               "type": ["integer", "null"],
               "minimum": 0
             },
-            "holiday_notes": {
-              "type": ["string", "null"]
-            }
+            "holiday_notes": { "type": ["string", "null"] }
           }
         },
         "logistics": {
@@ -164,9 +152,25 @@
             "notes"
           ],
           "properties": {
+            "address": { "type": ["string", "null"] },
+            "phone": { "type": ["string", "null"] },
+            "geo": {
+              "type": ["object", "null"],
+              "additionalProperties": false,
+              "required": ["lat", "lng"],
+              "properties": {
+                "lat": { "type": "number" },
+                "lng": { "type": "number" }
+              }
+            },
+            "price_range": { "type": ["string", "null"] },
+            "reservations_policy": { "type": ["string", "null"] },
+            "wheelchair_accessible": { "type": ["string", "null"] },
+            "wifi": { "type": ["string", "null"] },
+            "source_menu_url": { "type": ["string", "null"] },
             "terrace": { "type": ["boolean", "null"] },
             "high_chairs": { "type": ["boolean", "null"] },
-            "dogs_allowed": { "type": ["boolean", "null"] },
+            "dogs_allowed": { "$ref": "#/$defs/DogsAllowed" },
             "card_payment": { "type": ["boolean", "null"] },
             "takeaway": { "type": ["boolean", "null"] },
             "delivery": { "type": ["boolean", "null"] },
@@ -174,9 +178,7 @@
             "notes": { "type": ["string", "null"] }
           }
         },
-        "story": {
-          "type": "string"
-        },
+        "story": { "type": "string" },
         "last_updated_at": { "$ref": "#/$defs/IsoDateTime" }
       }
     },
@@ -209,33 +211,53 @@
         "highlight_story": { "type": ["string", "null"] },
         "description_source": {
           "type": ["string", "null"],
-          "enum": ["venue", "example", null]
+          "enum": ["venue", "ai_draft", null]
         },
         "portion": {
+          "description": "Only known menu facts (pieces, recommended servings, notes). Synthetic weights/volumes are excluded (ADR-0014).",
           "type": ["object", "null"],
           "additionalProperties": false,
           "properties": {
-            "weight_g": { "type": ["number", "null"], "minimum": 0 },
-            "volume_ml": { "type": ["number", "null"], "minimum": 0 },
             "pieces": { "type": ["integer", "null"], "minimum": 1 },
             "servings": { "type": ["number", "null"], "minimum": 0 },
             "notes": { "type": ["string", "null"] }
           }
         },
+        "nutrition": {
+          "description": "Optional verified nutrition facts (calories and macros). basis disambiguates per_serving vs per_100g.",
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "properties": {
+            "kcal": { "type": ["number", "null"], "minimum": 0 },
+            "protein_g": { "type": ["number", "null"], "minimum": 0 },
+            "fat_g": { "type": ["number", "null"], "minimum": 0 },
+            "carbs_g": { "type": ["number", "null"], "minimum": 0 },
+            "basis": { "type": ["string", "null"], "enum": ["per_serving", "per_100g", null] },
+            "notes": { "type": ["string", "null"] }
+          }
+        },
+        "image_url": {
+          "description": "Optional official photo URL (https://, http://, or root-relative /...).",
+          "type": ["string", "null"],
+          "pattern": "^(https?://|/)"
+        },
         "ingredients": {
-          "description": "Embedded culinary ingredients (1 level nesting for complex sauces/patties). Not a separate entity; never overrides allergen triple logic.",
+          "description": "Embedded culinary ingredients (1 level nesting). source separates menu_card facts from ai_typical estimates and owner_confirmed recipes.",
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["name"],
+            "required": ["name", "source"],
             "properties": {
               "name": { "type": "string", "minLength": 1 },
+              "source": {
+                "type": "string",
+                "enum": ["menu_card", "ai_typical", "owner_confirmed"]
+              },
               "components": {
                 "type": "array",
                 "items": { "type": "string", "minLength": 1 }
               },
-              "verified": { "type": "boolean" },
               "notes": { "type": ["string", "null"] }
             }
           }
@@ -246,7 +268,7 @@
           "items": { "$ref": "#/$defs/EntityId" }
         },
         "allergens": {
-          "description": "Triple logic: listed in contains -> confirmed present; listed in verified_free -> confirmed absent by owner; absent from both -> unknown. Never infer verified_free from dish name.",
+          "description": "Triple logic: contains = officially declared on menu; verified_free = personally confirmed absent by owner/chef; anything else = unknown.",
           "type": "object",
           "additionalProperties": false,
           "required": ["contains", "verified_free", "notes"],
@@ -265,8 +287,9 @@
           }
         },
         "facets": {
+          "description": "Lean UI-filter facets only (ADR-0014).",
           "type": "object",
-          "additionalProperties": true,
+          "additionalProperties": false,
           "properties": {
             "spiciness": {
               "oneOf": [
@@ -274,30 +297,13 @@
                 { "type": "string", "const": "unknown" }
               ]
             },
-            "richness": {
-              "type": "string",
-              "enum": ["light", "medium", "rich", "unknown"]
-            },
-            "cooking_method": {
-              "type": "string",
-              "enum": ["fried", "steamed", "grilled", "raw", "stir_fry", "baked", "boiled", "unknown"]
-            },
-            "serving_temp": {
-              "type": "string",
-              "enum": ["hot", "cold", "room", "unknown"]
-            },
-            "flavor_profile": {
-              "type": "array",
-              "uniqueItems": true,
-              "items": { "type": "string", "minLength": 1 }
-            },
+            "kid_friendly": { "type": ["boolean", "null"] },
+            "shareable": { "type": ["boolean", "null"] },
             "dietary_tags": {
               "type": "array",
               "uniqueItems": true,
               "items": { "type": "string", "minLength": 1 }
-            },
-            "kid_friendly": { "type": ["boolean", "null"] },
-            "shareable": { "type": ["boolean", "null"] }
+            }
           }
         }
       }
@@ -317,6 +323,10 @@
         "id": { "$ref": "#/$defs/EntityId" },
         "name": { "type": "string", "minLength": 1 },
         "price": { "type": "number", "minimum": 0 },
+        "selection_mode": {
+          "type": ["string", "null"],
+          "enum": ["fixed_set", "choice_per_group", null]
+        },
         "included_groups": {
           "type": "array",
           "items": {
@@ -330,6 +340,10 @@
                 "type": "array",
                 "uniqueItems": true,
                 "items": { "$ref": "#/$defs/EntityId" }
+              },
+              "unlinked_options": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
               },
               "options_text": {
                 "type": "array",
@@ -347,6 +361,10 @@
           "additionalProperties": false,
           "required": ["days", "time_slots", "excluded_holidays", "notes"],
           "properties": {
+            "status": {
+              "type": ["string", "null"],
+              "enum": ["scheduled", "unverified", null]
+            },
             "days": {
               "type": "array",
               "uniqueItems": true,

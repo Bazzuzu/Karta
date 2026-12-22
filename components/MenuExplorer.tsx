@@ -600,7 +600,7 @@ export default function MenuExplorer({
                               {title}
                             </h4>
                             <p
-                              lang={venue.base_language}
+                              lang={venue.menu_language}
                               className="mt-0.5 text-sm text-text-muted"
                             >
                               {item.name_original}
@@ -720,7 +720,7 @@ export default function MenuExplorer({
                   {getTitle(activeDish)}
                 </h1>
                 <p
-                  lang={venue.base_language}
+                  lang={venue.menu_language}
                   className="mt-0.5 text-sm text-text-muted"
                 >
                   {activeDish.name_original}
@@ -738,6 +738,18 @@ export default function MenuExplorer({
             </div>
 
             <div className="space-y-5 overflow-y-auto p-4 text-sm leading-relaxed">
+              {activeDish.image_url && (
+                <div className="overflow-hidden rounded-control border border-border-subtle bg-surface-subtle">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={activeDish.image_url}
+                    alt={getTitle(activeDish)}
+                    loading="lazy"
+                    className="h-auto max-h-64 w-full object-cover"
+                  />
+                </div>
+              )}
+
               {activeDishEff.outOfStock && (
                 <p className="badge-closed rounded-control p-3 font-bold">
                   ✕ Временный стоп-лист — уточните наличие у официанта.
@@ -763,9 +775,9 @@ export default function MenuExplorer({
                   <p className="mt-1 text-text-muted">
                     {activeDish.highlight_story}
                   </p>
-                  {activeDish.description_source === "example" && (
+                  {activeDish.description_source === "ai_draft" && (
                     <p className="mt-1 text-xs text-text-muted">
-                      Общее кулинарное описание (пример, не подтверждено кухней).
+                      Черновое описание (не проверено владельцем заведения).
                     </p>
                   )}
                 </div>
@@ -777,8 +789,6 @@ export default function MenuExplorer({
                   <p className="mt-1 text-text-muted">
                     {[
                       activeDish.portion.pieces != null ? `${activeDish.portion.pieces} шт.` : null,
-                      activeDish.portion.weight_g != null ? `${activeDish.portion.weight_g} г` : null,
-                      activeDish.portion.volume_ml != null ? `${activeDish.portion.volume_ml} мл` : null,
                       activeDish.portion.servings != null ? `на ${activeDish.portion.servings} чел.` : null,
                       activeDish.portion.notes ?? null,
                     ]
@@ -788,6 +798,62 @@ export default function MenuExplorer({
                 </div>
               )}
 
+              {activeDish.nutrition &&
+                (activeDish.nutrition.kcal != null ||
+                  activeDish.nutrition.protein_g != null ||
+                  activeDish.nutrition.fat_g != null ||
+                  activeDish.nutrition.carbs_g != null) && (
+                  <div>
+                    <h2 className="text-base font-bold text-text">
+                      Пищевая ценность (БЖУ)
+                      {activeDish.nutrition.basis === "per_100g"
+                        ? " — на 100 г"
+                        : activeDish.nutrition.basis === "per_serving"
+                          ? " — на порцию"
+                          : ""}
+                    </h2>
+                    <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {activeDish.nutrition.kcal != null && (
+                        <div className="rounded-control bg-surface-subtle p-2.5 text-center">
+                          <dt className="text-xs text-text-muted">Ккал</dt>
+                          <dd className="text-base font-bold text-text">
+                            {activeDish.nutrition.kcal}
+                          </dd>
+                        </div>
+                      )}
+                      {activeDish.nutrition.protein_g != null && (
+                        <div className="rounded-control bg-surface-subtle p-2.5 text-center">
+                          <dt className="text-xs text-text-muted">Белки</dt>
+                          <dd className="text-base font-bold text-text">
+                            {activeDish.nutrition.protein_g} г
+                          </dd>
+                        </div>
+                      )}
+                      {activeDish.nutrition.fat_g != null && (
+                        <div className="rounded-control bg-surface-subtle p-2.5 text-center">
+                          <dt className="text-xs text-text-muted">Жиры</dt>
+                          <dd className="text-base font-bold text-text">
+                            {activeDish.nutrition.fat_g} г
+                          </dd>
+                        </div>
+                      )}
+                      {activeDish.nutrition.carbs_g != null && (
+                        <div className="rounded-control bg-surface-subtle p-2.5 text-center">
+                          <dt className="text-xs text-text-muted">Углеводы</dt>
+                          <dd className="text-base font-bold text-text">
+                            {activeDish.nutrition.carbs_g} г
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                    {activeDish.nutrition.notes && (
+                      <p className="mt-1.5 text-xs text-text-muted">
+                        {activeDish.nutrition.notes}
+                      </p>
+                    )}
+                  </div>
+                )}
+
               {activeDish.ingredients && activeDish.ingredients.length > 0 && (
                 <div>
                   <h2 className="text-base font-bold text-text">Состав</h2>
@@ -796,9 +862,19 @@ export default function MenuExplorer({
                       <li key={idx} className="rounded-control bg-surface-subtle p-2.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-semibold">{ing.name}</span>
-                          {ing.verified === false && (
+                          {ing.source === "ai_typical" && (
                             <span className="badge-allergen-unknown rounded-chip px-2 py-0.5 text-xs font-semibold">
-                              уточнить на кухне
+                              типовой состав (не техкарта)
+                            </span>
+                          )}
+                          {ing.source === "menu_card" && (
+                            <span className="badge-open rounded-chip px-2 py-0.5 text-xs font-semibold">
+                              из меню
+                            </span>
+                          )}
+                          {ing.source === "owner_confirmed" && (
+                            <span className="badge-allergen-free rounded-chip px-2 py-0.5 text-xs font-semibold">
+                              подтверждено кухней
                             </span>
                           )}
                         </div>
