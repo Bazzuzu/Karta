@@ -77,7 +77,7 @@ function getTitle(item: MenuItem): string {
     : item.name_original;
 }
 
-function getSpiceInfo(spiciness: MenuItem["facets"]["spiciness"]): {
+function getSpiceInfo(spiciness: NonNullable<MenuItem["facets"]>["spiciness"]): {
   label: string;
   symbol: string;
   isSpicy: boolean;
@@ -169,19 +169,19 @@ export default function MenuExplorer({
     const q = query.trim().toLowerCase();
     return items.filter((item) => {
       if (selectedCategory !== "all" && item.category !== selectedCategory) return false;
-      if (filterKidFriendly && item.facets.kid_friendly !== true) return false;
-      if (filterMild && item.facets.spiciness !== 0) return false;
+      if (filterKidFriendly && item.facets?.kid_friendly !== true) return false;
+      if (filterMild && item.facets?.spiciness !== 0) return false;
       if (
         filterSpicy &&
         !(
-          item.facets.spiciness === 1 ||
-          item.facets.spiciness === 2 ||
-          item.facets.spiciness === 3
+          item.facets?.spiciness === 1 ||
+          item.facets?.spiciness === 2 ||
+          item.facets?.spiciness === 3
         )
       ) {
         return false;
       }
-      if (filterShareable && item.facets.shareable !== true) return false;
+      if (filterShareable && item.facets?.shareable !== true) return false;
       // Strict EU 1169/2011 triple logic: excluding an allergen ONLY keeps verified_free dishes
       for (const a of excludedAllergens) {
         if (!item.allergens.verified_free.includes(a)) return false;
@@ -322,6 +322,16 @@ export default function MenuExplorer({
           : `Открываем ${label}. Скопировать автоматически не вышло — нажмите «Скопировать контекст» ниже.`,
       );
     });
+  }
+
+  async function handleCopyShortPrompt() {
+    const { shortPrompt } = getContextPayload();
+    const copied = await copyText(shortPrompt);
+    setCopyFeedback(
+      copied
+        ? "Скопировано — вставьте в ваш ИИ."
+        : "Не удалось скопировать автоматически — разрешите доступ к буферу обмена в браузере или откройте ссылку llms.txt ниже.",
+    );
   }
 
   async function handleCopyOnly() {
@@ -566,7 +576,7 @@ export default function MenuExplorer({
                     item.price,
                     activeOverrides,
                   );
-                  const spice = getSpiceInfo(item.facets.spiciness);
+                  const spice = getSpiceInfo(item.facets?.spiciness);
                   const hasContains = item.allergens.contains.length > 0;
                   const title = getTitle(item);
 
@@ -622,7 +632,7 @@ export default function MenuExplorer({
                         )}
 
                         <div className="mt-3 flex flex-wrap gap-1.5">
-                          {item.facets.kid_friendly === true && (
+                          {item.facets?.kid_friendly === true && (
                             <span className="badge-open inline-flex items-center gap-1 rounded-chip px-2.5 py-0.5 text-xs font-bold">
                               <span aria-hidden="true">★</span>
                               <span>Детям</span>
@@ -966,7 +976,7 @@ export default function MenuExplorer({
                 </div>
               </div>
 
-              {activeDish.paired_with.length > 0 && (
+              {activeDish.paired_with && activeDish.paired_with.length > 0 && (
                 <div>
                   <h2 className="text-base font-bold text-text">
                     Хорошо сочетается с
@@ -1125,6 +1135,14 @@ export default function MenuExplorer({
               <span>Открыть Gemini (скопируется для вставки)</span>
               <span aria-hidden="true">↗</span>
             </a>
+            <button
+              type="button"
+              onClick={handleCopyShortPrompt}
+              className="touch-target flex w-full items-center justify-between rounded-control border border-border bg-accent-soft px-4 py-3 text-left text-sm font-bold text-text hover:bg-surface-subtle"
+            >
+              <span>Скопировать промпт (3 строки)</span>
+              <span aria-hidden="true">📋</span>
+            </button>
           </div>
 
           <div className="flex flex-wrap gap-2 border-t border-border-subtle pt-3">
@@ -1133,7 +1151,7 @@ export default function MenuExplorer({
               onClick={handleCopyOnly}
               className="touch-target flex-1 rounded-control bg-surface-subtle px-4 py-2.5 text-sm font-bold text-text hover:bg-surface"
             >
-              📋 Скопировать контекст
+              📋 Скопировать весь контекст
             </button>
             {canShare && (
               <button

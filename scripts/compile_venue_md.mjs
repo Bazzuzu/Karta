@@ -27,6 +27,9 @@ import { execFileSync } from "node:child_process";
 
 const DAYS = new Set(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]);
 const DOGS_ALLOWED = new Set(["inside", "terrace_only", "no", "unknown"]);
+const MENU_COVERAGE = new Set(["partial", "full_food_partial_drinks", "full"]);
+const LLMS_WARN_BYTES = 30 * 1024;
+const LLMS_MAX_BYTES = 45 * 1024;
 const UNCERTAINTY_RE = /(?:^|[^\p{L}])(или|вероятно|может|уточн\p{L}*)(?:[^\p{L}]|$)/iu;
 
 function stripTicks(s) {
@@ -110,6 +113,7 @@ function compileMarkdown(mdText) {
     timezone: "",
     menu_language: "",
     content_language: "",
+    menu_coverage: "partial",
     schedule: {
       weekly: { mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] },
       kitchen_last_order_minutes_before_close: null,
@@ -221,10 +225,7 @@ function compileMarkdown(mdText) {
         name_original: m[2].trim(),
         price: parsePrice(m[3], lineNo, true),
         venue_facts: [],
-        highlight_story: null,
-        paired_with: [],
         allergens: { contains: [], verified_free: [], notes: null },
-        facets: {},
       };
       items.push(currentItem);
       continue;
@@ -315,6 +316,13 @@ function compileMarkdown(mdText) {
       else if (kv.key === "timezone") venue.timezone = stripTicks(kv.value);
       else if (kv.key === "menu_language") venue.menu_language = stripTicks(kv.value);
       else if (kv.key === "content_language") venue.content_language = stripTicks(kv.value);
+      else if (kv.key === "menu_coverage") {
+        const mc = stripTicks(kv.value);
+        if (!MENU_COVERAGE.has(mc)) {
+          throw new Error(`Line ${lineNo}: invalid menu_coverage "${mc}" (expected partial|full_food_partial_drinks|full)`);
+        }
+        venue.menu_coverage = mc;
+      }
       else if (kv.key === "last_updated_at") venue.last_updated_at = stripTicks(kv.value);
       else if (kv.key === "story") venue.story = kv.value;
       else throw new Error(`Line ${lineNo}: unknown passport field "${kv.key}"`);
@@ -495,11 +503,27 @@ function lintAiExport(compiled) {
 }
 
 function lintRenderedTxt(txtPath, offers) {
-  const txt = fs.readFileSync(path.resolve(txtPath), "utf8");
+  const buf = fs.readFileSync(path.resolve(txtPath));
+  const bytes = buf.byteLength;
+  const txt = buf.toString("utf8");
   const txtErrors = [];
-  if (/телефон/iu.test(txt)) {
-    txtErrors.push(`${txtPath}: contains forbidden word "телефон"`);
+
+  if (bytes > LLMS_MAX_BYTES) {
+    txtErrors.push(`${txtPath}: size ${bytes} bytes exceeds hard budget ${LLMS_MAX_BYTES} bytes (45 KB)`);
+  } else if (bytes > LLMS_WARN_BYTES) {
+    console.warn(`WARN: ${txtPath}: size ${bytes} bytes exceeds soft target ${LLMS_WARN_BYTES} bytes (30 KB)`);
   }
+
+  for (const [label, re] of [
+    ["телефон", /телефон/iu],
+    ["owner confirmed", /owner\s+confirmed/iu],
+    ["владелец подтвердил", /владелец\s+подтвердил/iu],
+  ]) {
+    if (re.test(txt)) {
+      txtErrors.push(`${txtPath}: contains forbidden schema/legacy leak "${label}"`);
+    }
+  }
+
   for (const o of offers) {
     const escapedName = o.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const offerLineRe = new RegExp(`^- ${escapedName}:.*$`, "m");
@@ -515,7 +539,8 @@ function lintRenderedTxt(txtPath, offers) {
     for (const e of txtErrors) console.error(`  - ${e}`);
     process.exit(1);
   }
-  console.log(`OK: ${txtPath} passed AI export .txt checks (no "телефон", ${offers.length} offer(s) with composition).`);
+  const approxTokens = Math.round(txt.length / 3.5);
+  console.log(`OK: ${txtPath} passed AI export .txt checks (${bytes} bytes, ~${approxTokens} tokens, ${offers.length} offer(s) with composition).`);
 }
 
 const rawArgs = process.argv.slice(2);

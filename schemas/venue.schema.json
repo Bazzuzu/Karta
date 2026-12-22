@@ -112,6 +112,11 @@
         "timezone": { "type": "string", "const": "Europe/Madrid" },
         "menu_language": { "type": "string", "minLength": 2, "maxLength": 5 },
         "content_language": { "type": "string", "minLength": 2, "maxLength": 5 },
+        "menu_coverage": {
+          "description": "Coverage level used by llms.txt generator (ADR-0017).",
+          "type": "string",
+          "enum": ["partial", "full_food_partial_drinks", "full"]
+        },
         "schedule": {
           "type": "object",
           "additionalProperties": false,
@@ -192,10 +197,7 @@
         "name_original",
         "price",
         "venue_facts",
-        "highlight_story",
-        "paired_with",
-        "allergens",
-        "facets"
+        "allergens"
       ],
       "properties": {
         "id": { "$ref": "#/$defs/EntityId" },

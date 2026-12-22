@@ -4,6 +4,7 @@ export type DogsAllowed = "inside" | "terrace_only" | "no" | "unknown";
 
 export type IngredientSource = "menu_card" | "ai_typical" | "owner_confirmed";
 export type MenuItemSource = "menu_card" | "owner_confirmed" | "preview_placeholder";
+export type MenuCoverage = "partial" | "full_food_partial_drinks" | "full";
 
 export type AllergenCode =
   | "gluten"
@@ -58,6 +59,7 @@ export interface Venue {
   timezone: "Europe/Madrid";
   menu_language: string;
   content_language: string;
+  menu_coverage?: MenuCoverage;
   schedule: {
     weekly: Record<DayOfWeek, TimeSlot[]>;
     kitchen_last_order_minutes_before_close?: number | null;
@@ -116,19 +118,19 @@ export interface MenuItem {
   price: number | null;
   source?: MenuItemSource | null;
   venue_facts: string[];
-  highlight_story: string | null;
+  highlight_story?: string | null;
   description_source?: "venue" | "ai_draft" | null;
   portion?: MenuItemPortion | null;
   nutrition?: MenuItemNutrition | null;
   image_url?: string | null;
   ingredients?: MenuItemIngredient[];
-  paired_with: string[];
+  paired_with?: string[];
   allergens: {
     contains: AllergenCode[];
     verified_free: AllergenCode[];
     notes: string | null;
   };
-  facets: {
+  facets?: {
     spiciness?: 0 | 1 | 2 | 3 | "unknown";
     kid_friendly?: boolean | null;
     shareable?: boolean | null;

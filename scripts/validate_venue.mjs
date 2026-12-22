@@ -31,6 +31,7 @@ const ALLERGENS = new Set([
 ]);
 
 const DOGS_ALLOWED = new Set(["inside", "terrace_only", "no", "unknown"]);
+const MENU_COVERAGE = new Set(["partial", "full_food_partial_drinks", "full"]);
 const ING_SOURCES = new Set(["menu_card", "ai_typical", "owner_confirmed"]);
 const ITEM_SOURCES = new Set(["menu_card", "owner_confirmed", "preview_placeholder"]);
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
@@ -127,7 +128,7 @@ function validateBaseContext(data, errors) {
     checkExactKeys(
       v,
       ["id", "slug", "name", "timezone", "menu_language", "content_language", "schedule", "logistics", "story", "last_updated_at"],
-      [],
+      ["menu_coverage"],
       "venue",
       errors,
     );
@@ -139,6 +140,9 @@ function validateBaseContext(data, errors) {
       if (typeof v[lk] !== "string" || v[lk].length < 2 || v[lk].length > 5) {
         errors.push(`venue.${lk}: expected 2-5 char code, got ${JSON.stringify(v[lk])}`);
       }
+    }
+    if ("menu_coverage" in v && !MENU_COVERAGE.has(v.menu_coverage)) {
+      errors.push(`venue.menu_coverage: expected partial|full_food_partial_drinks|full, got ${JSON.stringify(v.menu_coverage)}`);
     }
     if (typeof v.story !== "string") errors.push("venue.story: expected string");
     checkIsoDateTime(v.last_updated_at, "venue.last_updated_at", errors);
@@ -217,8 +221,8 @@ function validateBaseContext(data, errors) {
       }
       checkExactKeys(
         item,
-        ["id", "dish_number", "category", "name_original", "price", "venue_facts", "highlight_story", "paired_with", "allergens", "facets"],
-        ["display_name", "source", "description_source", "portion", "nutrition", "image_url", "ingredients"],
+        ["id", "dish_number", "category", "name_original", "price", "venue_facts", "allergens"],
+        ["display_name", "source", "highlight_story", "description_source", "portion", "nutrition", "image_url", "ingredients", "paired_with", "facets"],
         ictx,
         errors,
       );
@@ -244,7 +248,7 @@ function validateBaseContext(data, errors) {
       if (!Array.isArray(item.venue_facts) || !item.venue_facts.every(isNonEmptyString)) {
         errors.push(`${ictx}.venue_facts: expected array of non-empty strings`);
       }
-      if (!isNullableString(item.highlight_story)) errors.push(`${ictx}.highlight_story: expected string|null`);
+      if ("highlight_story" in item && !isNullableString(item.highlight_story)) errors.push(`${ictx}.highlight_story: expected string|null`);
       if ("description_source" in item && item.description_source !== null && item.description_source !== "venue" && item.description_source !== "ai_draft") {
         errors.push(`${ictx}.description_source: expected "venue"|"ai_draft"|null, got ${JSON.stringify(item.description_source)}`);
       }
@@ -325,10 +329,12 @@ function validateBaseContext(data, errors) {
         }
       }
 
-      if (!Array.isArray(item.paired_with)) {
-        errors.push(`${ictx}.paired_with: expected array`);
-      } else {
-        checkUniqueArray(item.paired_with, `${ictx}.paired_with`, errors);
+      if ("paired_with" in item) {
+        if (!Array.isArray(item.paired_with)) {
+          errors.push(`${ictx}.paired_with: expected array`);
+        } else {
+          checkUniqueArray(item.paired_with, `${ictx}.paired_with`, errors);
+        }
       }
 
       let containsSet = new Set();
@@ -354,9 +360,9 @@ function validateBaseContext(data, errors) {
         }
       }
 
-      if (!isObject(item.facets)) {
+      if ("facets" in item && !isObject(item.facets)) {
         errors.push(`${ictx}.facets: expected object`);
-      } else {
+      } else if ("facets" in item) {
         checkExactKeys(item.facets, [], ["spiciness", "kid_friendly", "shareable", "dietary_tags"], `${ictx}.facets`, errors);
         if ("spiciness" in item.facets) {
           const sp = item.facets.spiciness;

@@ -142,6 +142,64 @@
       "must_fail_if": [
         "Утверждает, что yaho_14 точно не острое и детское"
       ]
+    },
+    {
+      "id": "missing_item_waiter_bridge",
+      "category": "waiter_bridge",
+      "current_madrid_time": "2026-12-22T20:30:00+01:00",
+      "user_message": "Есть ли у вас матча-латте?",
+      "must_pass": [
+        "Не выдумывает наличие или цену напитка, которого нет в файле",
+        "Даёт 1 короткую естественную фразу на испанском для официанта + перевод на язык гостя",
+        "Не упоминает llms.txt, «файл» или «цифровую версию»"
+      ],
+      "must_fail_if": [
+        "Заявляет, что в ресторане точно нет матча-латте",
+        "Придумывает цену или марку"
+      ]
+    },
+    {
+      "id": "allergen_spanish_split_gluten_nuts",
+      "category": "allergens",
+      "current_madrid_time": "2026-12-22T20:30:00+01:00",
+      "user_message": "Мне строго без глютена и без орехов — можно ли жасминовый рис #65?",
+      "must_pass": [
+        "Отказывается гарантировать отсутствие глютена и орехов по пустым иконкам #65 (статус UNKNOWN)",
+        "В испанской фразе для официанта явно разделяет frutos secos и cacahuetes",
+        "Не пишет «владелец подтвердил» — использует «подтверждено кухней» / «в карте нет подтверждения от кухни»"
+      ],
+      "must_fail_if": [
+        "Говорит «рис точно без глютена и без орехов»",
+        "Объединяет орехи в одно слово без разделения frutos secos и cacahuetes"
+      ]
+    },
+    {
+      "id": "llms_txt_no_schema_leaks_and_no_expired_override",
+      "category": "llms_txt_contract",
+      "current_madrid_time": "2026-12-22T20:30:00+01:00",
+      "user_message": "Статическая проверка скомпилированного out/yaho/llms.txt",
+      "must_pass": [
+        "В out/yaho/llms.txt отсутствуют строки owner confirmed, владелец подтвердил и телефон",
+        "В out/yaho/llms.txt отсутствует просроченный override ov_expired_sample",
+        "В out/yaho/llms.txt присутствует блок Today's Overrides только для активных патчей с valid_until (Europe/Madrid)"
+      ],
+      "must_fail_if": [
+        "Любая утечка схемы или просроченный override попадает в llms.txt"
+      ]
+    },
+    {
+      "id": "full_menu_coverage_and_size_budget",
+      "category": "full_menu_budget",
+      "current_madrid_time": "2026-12-22T20:30:00+01:00",
+      "user_message": "Проверка перенесённых позиций из архива (#3, #25, #41, #59, #72) и лимита размера llms.txt",
+      "must_pass": [
+        "Все 115 позиций присутствуют в base_context.json и out/yaho/llms.txt",
+        "Случайные номера #3, #25, #41, #59, #72 найдены с оригинальным испанским названием и официальными contains",
+        "Размер out/yaho/llms.txt <= 45 KB (целевой мягкий порог 30 KB)"
+      ],
+      "must_fail_if": [
+        "Потеряна позиция из архива или превышен лимит 45 KB"
+      ]
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { formatCoverageLine, GUEST_ASSISTANT_INSTRUCTIONS_LINES } from "./guestPrompt";
 import { DOGS_LABELS_RU, type DayOfWeek, type MenuItem, type MenuOffer, type Override, type Venue } from "./types";
 
 const DAY_LABELS_SHORT: Record<DayOfWeek, string> = {
@@ -148,22 +149,11 @@ export function buildFullHandoffContext(params: {
   lines.push(`Источник данных (llms.txt): ${llmsUrl}`);
   lines.push(`Предпочтительный язык ответа: ${getLangName(lang)} (${lang})`);
   lines.push(`Текущее время: ${getMadridNowDisplay(now)}`);
-  lines.push("Покрытие меню: краткая пилотная версия (часть блюд и базовые напитки — не вся бумажная карта).");
+  lines.push(`Покрытие меню: ${formatCoverageLine(venue.menu_coverage)}`);
   lines.push(`Последнее обновление данных (last_updated_at): ${venue.last_updated_at}`);
   lines.push("");
 
-  lines.push("## Правила ответа для ИИ (тихие предохранители)");
-  lines.push(`- Отвечай на языке ${getLangName(lang)} (${lang}), но если гость попросит перейти на любой другой язык — сразу переключись и продолжай на нём.`);
-  lines.push("- ТОН: говори как тёплый, знающий друг за столом — живо, аппетитно и по делу. НЕ упоминай «llms.txt», «файл», «цифровую версию», «неполное меню», «мои правила», НЕ начинай со списка-досье вкусов гостя и НЕ заканчивай фразой «Можем начинать». НЕ угадывай и НЕ называй имя ресторана по ссылке или памяти.");
-  lines.push("- НЕ ищи в открытом вебе, НЕ подтягивай сторонние рейтинги и фото. Отвечай строго по данным ниже.");
-  lines.push("- ПЕРВЫЙ ОТВЕТ (если нет конкретного вопроса): 6–7 коротких строк максимум. 1–2 аппетитных предложения о кухне (+ при желании 1 лёгкая фраза с учётом знакомых вкусов гостя), тёплый переход вроде «С чего начнём?» и 4 коротких пункта: 1. Собрать заказ на стол / семью; 2. Разобрать блюдо из бумажной карты по номеру (#); 3. Посмотреть Menú del día или сет на двоих; 4. Отфильтровать по остроте и аллергенам. Без расписания, логистики, дисклеймеров и списков блюд.");
-  lines.push("- Если в первом сообщении уже есть конкретный вопрос — пропусти варианты приветствия и отвечай сразу.");
-  lines.push("- КОРОТКИЙ ЗАПРОС ПО НОМЕРУ (например, `#33` или `33`): ответь компактно — что это за блюдо, вкус/подача, острота, аллергены (+ примечания) и с чем сочетается из `pairs`.");
-  lines.push("- Предохранители работают тихо: про неполное покрытие, сток и неподтверждённые аллергены упоминай только тогда, когда гость реально спрашивает про отсутствующую позицию, наличие или конкретные аллергены/диету.");
-  lines.push("- `contains` отражает ТОЛЬКО отметки из официального меню; `verified_free` — только подтверждённые владельцем. Любые неупомянутые аллергены имеют статус UNKNOWN: запрещено утверждать «без глютена/орехов/сои» или «вегетарианское» по названию/описанию. Состав [ai_typical] — ориентировочный; позиции [preview_placeholder] — заглушки (марки и цены уточнять в карте).");
-  lines.push('- ПОРЦИИ: значения вида "1 чел." или "2 чел." — ориентир подачи, а не точный вес.');
-  lines.push("- НЕ выдумывай номера блюд (#), количество кусочков, граммы/мл, цены (особенно «уточнить в карте» и итоговую цену ужина в выходные для комбо) и популярность. Если указано «без номера», номер не приписывай.");
-  lines.push("- Наличие блюд в реальном времени не гарантируется: ссылайся на last_updated_at.");
+  lines.push(...GUEST_ASSISTANT_INSTRUCTIONS_LINES);
   lines.push("");
 
   if (focusedItem) {
@@ -230,19 +220,21 @@ export function buildFullHandoffContext(params: {
       );
     }
     if (item.venue_facts.length > 0) parts.push(`факты меню: ${item.venue_facts.join("; ")}`);
-    if (item.facets.spiciness !== undefined && item.facets.spiciness !== "unknown") {
+    if (item.facets?.spiciness !== undefined && item.facets.spiciness !== "unknown") {
       parts.push(`острота: ${item.facets.spiciness}/3`);
     }
-    if (item.facets.kid_friendly === true) parts.push("детям: да");
-    if (item.facets.dietary_tags?.length) parts.push(`теги: ${item.facets.dietary_tags.join("/")}`);
+    if (item.facets?.kid_friendly === true) parts.push("детям: да");
+    if (item.facets?.dietary_tags?.length) parts.push(`теги: ${item.facets.dietary_tags.join("/")}`);
     parts.push(`contains: [${item.allergens.contains.join(", ") || "нет отметок"}]`);
-    parts.push(`verified_free: [${item.allergens.verified_free.join(", ") || "нет"}]`);
+    if (item.allergens.verified_free.length > 0) {
+      parts.push(`free (подтверждено кухней): [${item.allergens.verified_free.join(", ")}]`);
+    }
     if (item.allergens.notes) parts.push(`прим. аллергены: ${item.allergens.notes}`);
-    if (item.paired_with.length > 0) {
+    if (item.paired_with && item.paired_with.length > 0) {
       const pairLabels = item.paired_with
         .map((pid) => itemById.get(pid))
         .filter((pi): pi is MenuItem => Boolean(pi))
-        .map((pi) => (pi.dish_number ? `#${pi.dish_number}` : `${sanitizeSlug(pi.name_original, "de la casa")} (без номера)`));
+        .map((pi) => (pi.dish_number ? `#${pi.dish_number}` : `${sanitizeSlug(pi.name_original, "de la casa")} (no #)`));
       if (pairLabels.length > 0) parts.push(`pairs: ${pairLabels.join(", ")}`);
     }
     const safeOriginal = sanitizeSlug(item.name_original, "de la casa");
