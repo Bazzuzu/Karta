@@ -147,6 +147,9 @@ for (const cat of catOrder) {
   for (const item of byCat.get(cat)) {
     const numPrefix = item.dish_number !== null ? `№${item.dish_number} — ` : "";
     out.push(`#### ${numPrefix}${item.name_original} · ${fmtPrice(item.price)} (\`${item.id}\`)`);
+    if (item.display_name) {
+      out.push(`- **display_name:** ${item.display_name}`);
+    }
     if (item.venue_facts.length === 0) {
       out.push("- **venue_facts:** —");
     } else {

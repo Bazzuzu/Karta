@@ -1,6 +1,6 @@
 # ADR-0008: Протокол Object-Grounded Chat — структурированный JSON (`reply` + `referenced_ids`)
 
-- **Статус:** Accepted
+- **Статус:** Superseded by [ADR-0011](0011-external-ai-handoff-and-gh-pages.md) *(встроенный серверный чат заменён на передачу контекста во внешний ChatGPT / Claude / Gemini гостя)*
 - **Дата:** 2026-12-22
 - **Затронуто:** [context.md](../../context.md) (разделы 2, 4, 6), [prompts/guest_system.md](../../prompts/guest_system.md), будущий API route чата (`app/api/chat/`)
 

@@ -9,13 +9,15 @@
 | --- | --- | --- | --- |
 | [ADR-0001](0001-foundational-architecture.md) | Базовая архитектура MVP: Git-контекст, 4 сущности OOUX, No RAG, 1 вызов LLM | Accepted *(п. 1 → ADR-0009)* | 2026-12-22 |
 | [ADR-0002](0002-allergen-triple-logic.md) | Тройная логика аллергенов (EU Reg 1169/2011) и разделение зон свободы LLM | Accepted | 2026-12-22 |
-| [ADR-0003](0003-stack-and-hosting.md) | Веб-фреймворк и хостинг: Next.js (App Router) + TypeScript + Tailwind CSS → Vercel | Accepted | 2026-12-22 |
+| [ADR-0003](0003-stack-and-hosting.md) | Веб-фреймворк и хостинг: Next.js (App Router) + TypeScript + Tailwind CSS → Vercel | Superseded by ADR-0011 | 2026-12-22 |
 | [ADR-0004](0004-chat-friendly-context-workflow.md) | Управление контекстом через чат (GitHub + JSON Schema CI + путь к боту/MCP в Фазе 2) | Accepted | 2026-12-22 |
 | [ADR-0005](0005-design-tokens-theming.md) | Простая дизайн-система на CSS-токенах поверх Tailwind для кастомизации под ресторан | Accepted | 2026-12-22 |
 | [ADR-0006](0006-ru-first-language.md) | Старт MVP на русском языке (`ru`) с сохранением `name_original` | Accepted | 2026-12-22 |
 | [ADR-0007](0007-accessibility-standards.md) | Доступность (a11y): WCAG 2.2 AA+ (ориентир EN 301 549 / EAA) | Accepted | 2026-12-22 |
-| [ADR-0008](0008-object-grounded-chat-format.md) | Протокол Object-Grounded Chat: структурированный JSON (`reply` + `referenced_ids`) | Accepted | 2026-12-22 |
+| [ADR-0008](0008-object-grounded-chat-format.md) | Протокол Object-Grounded Chat: структурированный JSON (`reply` + `referenced_ids`) | Superseded by ADR-0011 | 2026-12-22 |
 | [ADR-0009](0009-markdown-source-of-truth.md) | Markdown (`base_context.md`) как основной источник правды (с компиляцией в JSON) | Accepted | 2026-12-22 |
+| [ADR-0010](0010-localized-display-name.md) | Русские понятные названия блюд (`display_name`) рядом с `name_original` | Accepted | 2026-12-22 |
+| [ADR-0011](0011-external-ai-handoff-and-gh-pages.md) | Внешний ИИ гостя («Продолжить с ИИ») и статический хостинг GitHub Pages | Accepted | 2026-12-22 |
 
 ## Статусы
 - `Proposed` — варианты зафиксированы, финальный выбор ещё не сделан.

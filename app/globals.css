@@ -1,0 +1,258 @@
+@import "tailwindcss";
+
+/*
+ * Semantic Design Tokens (ADR-0005 & ADR-0007).
+ * Customize a venue's look by overriding these variables — never hardcode hex
+ * colors inside UI components.
+ * Contrast targets: primary text & allergen badges >= 7:1 (WCAG AAA),
+ * UI borders & focus rings >= 3:1 (WCAG AA non-text).
+ */
+:root {
+  color-scheme: light dark;
+
+  --bg: #faf8f4;
+  --surface: #ffffff;
+  --surface-subtle: #f1ede4;
+  --text: #161412;
+  --text-muted: #4a453e;
+  --border: #766f65;
+  --border-subtle: #d4cdc0;
+
+  --accent: #8c2318;
+  --accent-hover: #6e1a11;
+  --accent-text: #ffffff;
+  --accent-soft: #f9ebe8;
+
+  --focus-ring: #0a58ca;
+
+  /* Status & allergen tokens (always paired with text + icon, never color alone) */
+  --status-open-bg: #e7f5ec;
+  --status-open-text: #0d4a22;
+  --status-open-border: #1e6b3a;
+
+  --status-warn-bg: #fdf2dc;
+  --status-warn-text: #5c3700;
+  --status-warn-border: #8a5600;
+
+  --status-closed-bg: #f9e8e8;
+  --status-closed-text: #6e1111;
+  --status-closed-border: #912020;
+
+  --allergen-contains-bg: #fce8e6;
+  --allergen-contains-text: #6b110d;
+  --allergen-contains-border: #96221c;
+
+  --allergen-free-bg: #e6f4ea;
+  --allergen-free-text: #0c4720;
+  --allergen-free-border: #1c6b36;
+
+  --allergen-unknown-bg: #efece6;
+  --allergen-unknown-text: #37332d;
+  --allergen-unknown-border: #6e675d;
+
+  --radius-card: 0.875rem;
+  --radius-chip: 9999px;
+  --radius-control: 0.625rem;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12110f;
+    --surface: #1c1a17;
+    --surface-subtle: #26231f;
+    --text: #f5f2ec;
+    --text-muted: #cdc6ba;
+    --border: #999184;
+    --border-subtle: #3d3830;
+
+    --accent: #f08a7a;
+    --accent-hover: #f6a497;
+    --accent-text: #1c0805;
+    --accent-soft: #3a1a16;
+
+    --focus-ring: #82b8ff;
+
+    --status-open-bg: #102a1a;
+    --status-open-text: #b7f0c8;
+    --status-open-border: #55b575;
+
+    --status-warn-bg: #302109;
+    --status-warn-text: #ffd996;
+    --status-warn-border: #d9a043;
+
+    --status-closed-bg: #351515;
+    --status-closed-text: #ffc2c2;
+    --status-closed-border: #e07474;
+
+    --allergen-contains-bg: #3a1614;
+    --allergen-contains-text: #ffd1cc;
+    --allergen-contains-border: #e87e76;
+
+    --allergen-free-bg: #112b1a;
+    --allergen-free-text: #c2f2d1;
+    --allergen-free-border: #63c284;
+
+    --allergen-unknown-bg: #292622;
+    --allergen-unknown-text: #e3ddd3;
+    --allergen-unknown-border: #999184;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border-subtle: var(--border);
+  }
+}
+
+/* Bridge semantic CSS tokens into Tailwind v4 utilities */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --radius-card: var(--radius-card);
+  --radius-chip: var(--radius-chip);
+  --radius-control: var(--radius-control);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* High-contrast keyboard focus ring (WCAG 2.4.7 & 1.4.11) */
+:where(a:any-link, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  :where(a:any-link, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+/* Modern visually-hidden utility (keeps focusable skip-links visible when focused) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-control);
+  background-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Native modal dialog top-layer & scroll containment (Modern Web Guidance) */
+dialog.app-dialog {
+  background-color: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 0;
+  width: min(100vw - 1rem, 36rem);
+  max-height: min(92dvh, 48rem);
+  margin: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+dialog.app-dialog:not([open]) {
+  display: none;
+}
+
+dialog.app-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.app-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.app-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Enforce 44px minimum touch targets for buttons/chips */
+.touch-target {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+
+/* Semantic badge utilities referencing tokens */
+.badge-open {
+  background-color: var(--status-open-bg);
+  color: var(--status-open-text);
+  border: 1px solid var(--status-open-border);
+}
+.badge-warn {
+  background-color: var(--status-warn-bg);
+  color: var(--status-warn-text);
+  border: 1px solid var(--status-warn-border);
+}
+.badge-closed {
+  background-color: var(--status-closed-bg);
+  color: var(--status-closed-text);
+  border: 1px solid var(--status-closed-border);
+}
+.badge-allergen-contains {
+  background-color: var(--allergen-contains-bg);
+  color: var(--allergen-contains-text);
+  border: 1px solid var(--allergen-contains-border);
+}
+.badge-allergen-free {
+  background-color: var(--allergen-free-bg);
+  color: var(--allergen-free-text);
+  border: 1px solid var(--allergen-free-border);
+}
+.badge-allergen-unknown {
+  background-color: var(--allergen-unknown-bg);
+  color: var(--allergen-unknown-text);
+  border: 1px solid var(--allergen-unknown-border);
+}

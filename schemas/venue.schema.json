@@ -200,6 +200,7 @@
         "dish_number": { "type": ["string", "null"] },
         "category": { "type": "string", "minLength": 1 },
         "name_original": { "type": "string", "minLength": 1 },
+        "display_name": { "type": ["string", "null"] },
         "price": { "type": "number", "minimum": 0 },
         "venue_facts": {
           "type": "array",

@@ -277,7 +277,9 @@ function compileMarkdown(mdText) {
       }
     } else if (section === "menu" && currentItem) {
       currentListKey = null;
-      if (kv.key === "venue_facts") {
+      if (kv.key === "display_name") {
+        currentItem.display_name = parseNullableText(kv.value);
+      } else if (kv.key === "venue_facts") {
         if (kv.value === "") currentListKey = "venue_facts";
         else if (kv.value !== "—") currentItem.venue_facts = [kv.value];
       } else if (kv.key === "highlight_story") {

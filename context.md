@@ -22,7 +22,7 @@
    * Автоопределение языка гостя + быстрый переключатель.
    * Структурированное сканируемое меню с быстрыми чипами-фильтрами (не пустой чат).
    * Карточка блюда с раскрытием контекста, номера для заказа (`dish_number`) и проверенным статусом аллергенов.
-   * **Object-Grounded Chat:** вход в чат с привязкой к конкретному блюду или общий вопрос; ответы модели содержат ссылки на ID объектов для рендера кликабельных карточек.
+   * **«Продолжить с ИИ» ([ADR-0011](docs/decisions/0011-external-ai-handoff-and-gh-pages.md)):** вместо встроенного чата на сайте гость нажимает кнопку (из меню или конкретной карточки блюда), получает готовый контекст заведения + правила аллергенов и открывает свой ChatGPT / Claude / Gemini.
 4. Инъекция реального времени (`Europe/Madrid`) для детерминированной логики (открыта ли кухня, сиеста, действует ли *Menú del día*, *happy hour*).
 5. SEO/GEO-слой: чистый HTML, Schema.org (`Restaurant`, `Menu`, `OpeningHoursSpecification`) и endpoint `/<venue_slug>/llms.txt`.
 6. **Доступность (a11y, [ADR-0007](docs/decisions/0007-accessibility-standards.md)):** максимум практической доступности — минимум WCAG 2.2 AA (цель AAA по контрасту, ориентир EN 301 549 / европейские нормы): семантический HTML, клавиатура, скринридеры, дублирование статусов текстом/иконками (не только цветом), `44×44 px` тач-зоны и корректный `lang` на оригинальных названиях блюд.
@@ -81,7 +81,7 @@
 
 ## 5. Предлагаемый стек и структура репозитория
 
-* **Стек ([ADR-0003](docs/decisions/0003-stack-and-hosting.md)):** Next.js (App Router) + TypeScript + Tailwind CSS → Vercel (автодеплой из GitHub). LLM: Gemini Flash (`@google/genai`). Валидация: JSON Schema + `zod` + GitHub Actions CI.
+* **Стек ([ADR-0011](docs/decisions/0011-external-ai-handoff-and-gh-pages.md)):** Next.js (App Router, `output: "export"`) + TypeScript + Tailwind CSS → **GitHub Pages** (0 € за хостинг и ИИ, без серверных ключей). Встроенного чат-бэкенда нет: контекст передаётся во внешний ChatGPT / Claude / Gemini гостя.
 * **Управление контекстом через чат ([ADR-0004](docs/decisions/0004-chat-friendly-context-workflow.md), [ADR-0009](docs/decisions/0009-markdown-source-of-truth.md)):** основной источник постоянных данных — человекочитаемый `base_context.md` (владелец может посмотреть всё целиком и при необходимости поправить вручную). Сборка компилирует его в `base_context.json` и проверяет по `schemas/venue.schema.json`. Временные дневные правки живут в `daily_overrides.json`. В Фазе 2 поверх того же GitHub-контракта подключается Telegram-бот или MCP-адаптер.
 * **Дизайн-система и кастомизация ([ADR-0005](docs/decisions/0005-design-tokens-theming.md)):** Tailwind строится поверх семантических CSS-токенов (фон, карточка, акцент, шрифт, скругления) — без захардкоженных цветов в компонентах. Поменять стиль под новый ресторан можно правкой одного блока переменных; переезд с Tailwind на чистый CSS при желании тоже будет простым.
 * **Целевая структура:**
@@ -113,12 +113,14 @@
 
 - [x] Выбрать фреймворк и хостинг: Next.js (App Router) + Vercel ([ADR-0003](docs/decisions/0003-stack-and-hosting.md)).
 - [x] Зафиксировать подход к управлению контекстом через чат без нарушения границ MVP ([ADR-0004](docs/decisions/0004-chat-friendly-context-workflow.md)).
-- [x] Зафиксировать формат ссылок в Object-Grounded Chat: структурированный JSON (`reply` + `referenced_ids`, [ADR-0008](docs/decisions/0008-object-grounded-chat-format.md)).
+- [x] Перейти на «Продолжить с ИИ» (внешний ChatGPT / Claude / Gemini гостя) и статический экспорт на GitHub Pages ([ADR-0011](docs/decisions/0011-external-ai-handoff-and-gh-pages.md)).
 - [x] Уточнить язык старта MVP: начинаем с русского (`ru`), `name_original` сохраняем без перевода; позже добавляем `es`, `en`, `de`, `fr` ([ADR-0006](docs/decisions/0006-ru-first-language.md)).
 - [x] Собрать `schemas/venue.schema.json` (14 аллергенов EU Reg 1169/2011) и базовый валидатор `scripts/validate_venue.mjs`.
 - [x] Зафиксировать требования по доступности (a11y): WCAG 2.2 AA+, ориентир EN 301 549 / EAA ([ADR-0007](docs/decisions/0007-accessibility-standards.md)).
 - [x] Оцифровано и обогащено меню `yaho` (`109` позиций, `5` офферов) — основной источник правды переведён в [data/venues/yaho/base_context.md](data/venues/yaho/base_context.md) ([ADR-0009](docs/decisions/0009-markdown-source-of-truth.md)), `base_context.json` генерируется автоматически.
 - [x] Добавлены адрес, телефон, расписание (`Europe/Madrid`, выходной — вторник), доступность для колясок, парковка и логистика `yaho` из Google Business Profile.
+- [x] Добавлены понятные русские названия блюд (`display_name`) рядом с `name_original` для всех 109 позиций `yaho` ([ADR-0010](docs/decisions/0010-localized-display-name.md)).
+- [x] Настроен GitHub Actions CI ([.github/workflows/validate.yml](.github/workflows/validate.yml)) и собран каркас мобильного SSR-приложения (`app/`, `components/`, `lib/`) с дизайн-токенами, a11y, Schema.org, `/yaho/llms.txt` и `POST /api/chat`.
 - [ ] Подтвердить с `yaho` статус аллергенов (`verified_free` пока пустой), необходимость бронирования и актуальность цен из печатного буклета (Temakis / Maki fino / Gohan).
 - [x] Создать стартовый набор кейсов `evals/yaho_cases.json` и промпты в `prompts/`.
 - [ ] Зафиксировать порог качества (pass criteria) и автоматический прогон для `evals/yaho_cases.json` перед показом пилота ресторану.

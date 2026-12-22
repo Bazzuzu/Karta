@@ -194,10 +194,13 @@ function validateBaseContext(data, errors) {
       checkExactKeys(
         item,
         ["id", "dish_number", "category", "name_original", "price", "venue_facts", "highlight_story", "paired_with", "allergens", "facets"],
-        [],
+        ["display_name"],
         ictx,
         errors,
       );
+      if ("display_name" in item && !isNullableString(item.display_name)) {
+        errors.push(`${ictx}.display_name: expected string|null`);
+      }
       if (typeof item.id !== "string" || !ENTITY_ID_RE.test(item.id)) {
         errors.push(`${ictx}.id: invalid entity id (${JSON.stringify(item.id)})`);
       } else if (itemIds.has(item.id)) {

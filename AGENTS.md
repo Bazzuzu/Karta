@@ -19,8 +19,8 @@
   - Аллергены — строгая тройная логика (`contains` / `verified_free` / `unknown`, плюс `notes`). Запрещено выводить отсутствие аллергена по названию блюда.
 - **Свежесть данных:** всегда прокидывать `last_updated_at` в UI и системный промпт; не обещать наличие в реальном времени.
 - **Время:** вся детерминированная логика расписания, *Menú del día*, *happy hour* и TTL у `Override` считается в `Europe/Madrid`.
-- **Object-Grounded Chat:** рекомендации блюд/комбо обязаны ссылаться на ID объектов (`MenuItem` / `MenuOffer`), чтобы UI рендерил цену и `dish_number` из JSON, а не из текста модели.
-- **Один быстрый вызов LLM** на сообщение гостя (без агентных цепочек в рантайме).
+- **Передача контекста внешнему ИИ ([ADR-0011](docs/decisions/0011-external-ai-handoff-and-gh-pages.md)):** встроенного серверного чата и ключей LLM API нет. Кнопка «Продолжить с ИИ» передаёт полный контекст + правила аллергенов в ChatGPT / Claude / Gemini гостя (ссылка на `llms.txt` + автокопирование контекста).
+- **Статический хостинг:** Next.js `output: "export"` → GitHub Pages (0 € за сервер и ИИ). Живое время `Europe/Madrid` и TTL у `Override` считаются в браузере.
 - **Сырые данные и секреты:** не коммитить `data/venues/*/raw/` и `.env*`.
 - **Дизайн-токены:** в UI не хардкодить цвета — использовать семантические CSS-токены поверх Tailwind ([ADR-0005](docs/decisions/0005-design-tokens-theming.md)).
 - **Доступность (a11y):** минимум **WCAG 2.2 AA** (стремимся к AAA по контрасту и EN 301 549, [ADR-0007](docs/decisions/0007-accessibility-standards.md)): семантический HTML, контраст ≥ 4.5:1 (цель ≥ 7:1 для текста/аллергенов), смысл не только цветом, цели ≥ 44×44 px, клавиатурная навигация + `focus-visible`, `aria-live` для чата/фильтров, `lang` на `name_original`, `prefers-reduced-motion`.
@@ -43,4 +43,6 @@
   `node scripts/validate_venue.mjs <base_context.json> [daily_overrides.json]`
 - Проверка на синтетической фикстуре:
   `node scripts/validate_venue.mjs evals/fixtures/yaho_synthetic_context.json evals/fixtures/yaho_synthetic_overrides.json`
-- *Сборка Next.js, линт и автопрогон `evals/yaho_cases.json` появятся после инициализации приложения ([ADR-0003](docs/decisions/0003-stack-and-hosting.md)).*
+- Проверка приложения (после `npm install`):
+  `npm run typecheck && npm run lint && npm run build`
+- *Сборка статическая (`output: "export"` → `out/` для GitHub Pages, без серверного чата и API-ключей, [ADR-0011](docs/decisions/0011-external-ai-handoff-and-gh-pages.md)).*

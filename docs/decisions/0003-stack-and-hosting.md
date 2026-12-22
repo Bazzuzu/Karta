@@ -1,6 +1,6 @@
 # ADR-0003: Веб-фреймворк и хостинг (MVP)
 
-- **Статус:** Accepted
+- **Статус:** Superseded by [ADR-0011](0011-external-ai-handoff-and-gh-pages.md) *(Next.js + Tailwind сохраняются, но без Vercel и серверного Gemini SDK — статический экспорт на GitHub Pages)*
 - **Дата:** 2026-12-22
 - **Затронуто:** [context.md](../../context.md) (разделы 5–6), [AGENTS.md](../../AGENTS.md)
 
