@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Karta — Funnel & Deeplink Test</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #ffffff;
+      --fg: #1c1c1a;
+      --muted: #5c5b55;
+      --border: #dcdad3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.45;
+      max-width: 520px;
+      margin-inline: auto;
+    }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    p.meta { font-size: 13px; color: var(--muted); margin: 0 0 18px; }
+    .stack { display: grid; gap: 10px; margin-bottom: 18px; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 12px;
+      border: 1px solid var(--fg);
+      background: var(--fg);
+      color: #fff;
+      text-decoration: none;
+      text-align: left;
+      cursor: pointer;
+    }
+    .btn.secondary {
+      background: #fff;
+      color: var(--fg);
+    }
+    .btn.subtle {
+      border-color: var(--border);
+      background: #faf9f6;
+      color: var(--fg);
+      font-weight: 500;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn small {
+      display: block;
+      font-weight: 400;
+      font-size: 12px;
+      opacity: 0.78;
+      margin-top: 2px;
+    }
+    pre {
+      margin: 0;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f4f3ef;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 70px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Тест воронки: 3 + Share</h1>
+  <p class="meta">Открой эту страницу на iPhone (лучше через камеру/QR) и проверь переход в каждое приложение.</p>
+
+  <div class="stack">
+    <!-- Настоящие <a> критичны для iOS Universal Links -->
+    <a id="linkChatGPT" class="btn" href="#">
+      ChatGPT
+      <small>chatgpt.com/?q= — ссылка llms.txt</small>
+    </a>
+
+    <a id="linkGrok" class="btn" href="#">
+      Grok
+      <small>grok.com/?q= — ссылка llms.txt</small>
+    </a>
+
+    <button id="btnGemini" class="btn" disabled>
+      Gemini (menu.txt)
+      <small>Share Sheet: только файл menu.txt</small>
+    </button>
+
+    <button id="btnShareCombo" class="btn secondary" disabled>
+      Тест: menu.txt + короткий текст
+      <small>Проверка, подставляет ли iOS подпись в поле ввода</small>
+    </button>
+
+    <a id="linkGrokX" class="btn subtle" href="#">
+      Запасной: Grok через X
+      <small>x.com/i/grok?text= (если grok.com не открыл приложение)</small>
+    </a>
+  </div>
+
+  <pre id="log">Инициализация…</pre>
+
+  <script>
+    const VERSION = "20261223";
+    const MENU_URL = `https://bazzuzu.github.io/Karta/yaho/llms.txt?v=${VERSION}`;
+
+    const URL_PROMPT =
+      `Я в ресторане, помоги сориентироваться по меню: ${MENU_URL}\n` +
+      `Учти мои вкусы, указывай номера блюд # и отвечай коротко, как друг за столом.`;
+
+    const FILE_PREFIX =
+      "Я в ресторане, помоги сориентироваться по меню ниже. " +
+      "Опирайся только на этот файл, указывай номера блюд #, учти мои вкусы и отвечай коротко, как друг за столом.\n\n";
+
+    const logEl = document.getElementById("log");
+    const linkChatGPT = document.getElementById("linkChatGPT");
+    const linkGrok = document.getElementById("linkGrok");
+    const linkGrokX = document.getElementById("linkGrokX");
+    const btnGemini = document.getElementById("btnGemini");
+    const btnShareCombo = document.getElementById("btnShareCombo");
+
+    let menuFile = null;
+
+    function addLog(msg) {
+      const t = new Date().toLocaleTimeString();
+      logEl.textContent += `\n[${t}] ${msg}`;
+    }
+
+    // Проставляем диплинки сразу
+    const q = encodeURIComponent(URL_PROMPT);
+    linkChatGPT.href = `https://chatgpt.com/?q=${q}`;
+    linkGrok.href = `https://grok.com/?q=${q}`;
+    linkGrokX.href = `https://x.com/i/grok?text=${q}`;
+
+    async function init() {
+      logEl.textContent = "Готовим menu.txt…";
+      try {
+        const res = await fetch(MENU_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const raw = await res.text();
+        menuFile = new File([FILE_PREFIX + raw], "menu.txt", { type: "text/plain" });
+
+        const canShareFile =
+          typeof navigator.share === "function" &&
+          typeof navigator.canShare === "function" &&
+          navigator.canShare({ files: [menuFile] });
+
+        btnGemini.disabled = !canShareFile;
+        btnShareCombo.disabled = !canShareFile;
+        addLog(`Готово: menu.txt (${(menuFile.size / 1024).toFixed(1)} КБ), canShare(files)=${canShareFile}`);
+      } catch (err) {
+        addLog(`Ошибка загрузки llms.txt: ${err.message}`);
+      }
+    }
+
+    btnGemini.addEventListener("click", () => {
+      addLog("Share: files=[menu.txt]");
+      navigator.share({ files: [menuFile] })
+        .then(() => addLog("Успешно: файл передан"))
+        .catch((err) => addLog(`Статус: ${err.name}`));
+    });
+
+    btnShareCombo.addEventListener("click", () => {
+      addLog("Share: files=[menu.txt] + text");
+      navigator.share({
+        files: [menuFile],
+        text: "Помоги выбрать блюда из этого меню"
+      })
+        .then(() => addLog("Успешно: файл + текст переданы"))
+        .catch((err) => addLog(`Статус: ${err.name}`));
+    });
+
+    init();
+  </script>
+</body>
+</html>
