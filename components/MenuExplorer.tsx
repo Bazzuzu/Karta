@@ -362,150 +362,22 @@ export default function MenuExplorer({
 
   return (
     <div className="space-y-6">
-      {/* Search & Quick Filters */}
-      <section aria-labelledby="filters-heading" className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="filters-heading" className="text-xl font-bold text-text">
-            Menu
-          </h2>
-          <button
-            type="button"
-            onClick={() => openAiHandoff(null)}
-            className="touch-target inline-flex items-center gap-2 rounded-chip bg-accent px-4 py-2 text-sm font-bold text-accent-text transition-colors hover:bg-accent-hover"
-          >
-            <span aria-hidden="true">↗</span>
-            <span>Continue with AI</span>
-          </button>
-        </div>
+      {/* Main Menu: Categories -> Dishes */}
+      <section aria-label="Menu" className="space-y-4">
+        <h2 className="visually-hidden">Menu</h2>
 
-        <div>
-          <label htmlFor={searchId} className="block text-sm font-semibold text-text">
-            Search by dish, number, or description
-          </label>
-          <input
-            id={searchId}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="e.g., 33, duck, tom yum, roll..."
-            className="touch-target mt-1.5 w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-base text-text placeholder:text-text-muted"
-          />
-        </div>
-
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Quick filters">
-          <button
-            type="button"
-            aria-pressed={filterKidFriendly}
-            onClick={() => setFilterKidFriendly((v) => !v)}
-            className={`touch-target inline-flex items-center gap-1.5 rounded-chip border px-3.5 py-2 text-sm font-semibold transition-colors ${
-              filterKidFriendly
-                ? "border-accent bg-accent text-accent-text"
-                : "border-border bg-surface text-text hover:bg-surface-subtle"
-            }`}
-          >
-            <span aria-hidden="true">{filterKidFriendly ? "✓" : "○"}</span>
-            <span>Kids</span>
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={filterMild}
-            onClick={() => setFilterMild((v) => !v)}
-            className={`touch-target inline-flex items-center gap-1.5 rounded-chip border px-3.5 py-2 text-sm font-semibold transition-colors ${
-              filterMild
-                ? "border-accent bg-accent text-accent-text"
-                : "border-border bg-surface text-text hover:bg-surface-subtle"
-            }`}
-          >
-            <span aria-hidden="true">{filterMild ? "✓" : "○"}</span>
-            <span>Not spicy</span>
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={filterSpicy}
-            onClick={() => setFilterSpicy((v) => !v)}
-            className={`touch-target inline-flex items-center gap-1.5 rounded-chip border px-3.5 py-2 text-sm font-semibold transition-colors ${
-              filterSpicy
-                ? "border-accent bg-accent text-accent-text"
-                : "border-border bg-surface text-text hover:bg-surface-subtle"
-            }`}
-          >
-            <span aria-hidden="true">{filterSpicy ? "✓" : "▲"}</span>
-            <span>Spicy</span>
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={filterShareable}
-            onClick={() => setFilterShareable((v) => !v)}
-            className={`touch-target inline-flex items-center gap-1.5 rounded-chip border px-3.5 py-2 text-sm font-semibold transition-colors ${
-              filterShareable
-                ? "border-accent bg-accent text-accent-text"
-                : "border-border bg-surface text-text hover:bg-surface-subtle"
-            }`}
-          >
-            <span aria-hidden="true">{filterShareable ? "✓" : "○"}</span>
-            <span>Shareable</span>
-          </button>
-
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="touch-target inline-flex items-center gap-1 rounded-chip border border-border-subtle bg-surface-subtle px-3.5 py-2 text-sm font-semibold text-text hover:bg-surface"
-            >
-              Reset
-            </button>
-          )}
-        </div>
-
-        {/* Allergen exclusion filter (strict EU Reg 1169/2011 triple logic) */}
-        <details className="rounded-card border border-border-subtle bg-surface p-3">
-          <summary className="touch-target flex cursor-pointer items-center justify-between gap-2 text-sm font-bold text-text">
-            <span>
-              Allergen filter (EU 1169/2011)
-              {excludedAllergens.length > 0 ? ` — selected: ${excludedAllergens.length}` : ""}
-            </span>
-          </summary>
-          <p className="mt-2 text-sm leading-relaxed text-text-muted">
-            Strict safety rule: this filter shows{" "}
-            <strong>only dishes confirmed free by the kitchen</strong>{" "}
-            (<code>verified_free</code>). Items with status &quot;unknown&quot;
-            are hidden.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {COMMON_ALLERGEN_FILTERS.map((code) => {
-              const active = excludedAllergens.includes(code);
-              return (
-                <button
-                  key={code}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggleAllergen(code)}
-                  className={`touch-target inline-flex items-center gap-1.5 rounded-chip border px-3 py-1.5 text-sm font-semibold ${
-                    active
-                      ? "badge-allergen-free"
-                      : "border-border bg-surface text-text hover:bg-surface-subtle"
-                  }`}
-                >
-                  <span aria-hidden="true">{active ? "✓" : "○"}</span>
-                  <span>Free of: {ALLERGEN_LABELS[code]}</span>
-                </button>
-              );
-            })}
-          </div>
-        </details>
-
-        {/* Category navigation */}
-        <nav aria-label="Menu categories" className="-mx-4 overflow-x-auto px-4 pb-1">
+        {/* Category navigation (sticky on scroll) */}
+        <nav
+          aria-label="Menu categories"
+          className="sticky top-0 z-20 -mx-4 overflow-x-auto border-b border-border-subtle/60 bg-bg/95 px-4 py-2 backdrop-blur-sm"
+        >
           <ul className="flex gap-2 whitespace-nowrap">
             <li>
               <button
                 type="button"
                 aria-pressed={selectedCategory === "all"}
                 onClick={() => setSelectedCategory("all")}
-                className={`touch-target rounded-chip border px-3.5 py-2 text-sm font-semibold ${
+                className={`touch-target rounded-chip border px-3.5 py-2 text-sm font-semibold transition-colors ${
                   selectedCategory === "all"
                     ? "border-accent bg-accent text-accent-text"
                     : "border-border-subtle bg-surface text-text hover:bg-surface-subtle"
@@ -520,7 +392,7 @@ export default function MenuExplorer({
                   type="button"
                   aria-pressed={selectedCategory === cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`touch-target rounded-chip border px-3.5 py-2 text-sm font-semibold ${
+                  className={`touch-target rounded-chip border px-3.5 py-2 text-sm font-semibold transition-colors ${
                     selectedCategory === cat
                       ? "border-accent bg-accent text-accent-text"
                       : "border-border-subtle bg-surface text-text hover:bg-surface-subtle"
@@ -534,35 +406,41 @@ export default function MenuExplorer({
         </nav>
 
         {/* Live polite announcement of filtered results */}
-        <p aria-live="polite" className="text-sm font-medium text-text-muted">
+        <p
+          aria-live="polite"
+          className={
+            hasActiveFilters
+              ? "text-sm font-medium text-text-muted"
+              : "visually-hidden"
+          }
+        >
           Showing <strong className="text-text">{filteredItems.length}</strong>{" "}
           of {items.length} items
         </p>
-      </section>
 
-      {/* Results */}
-      {groupedFiltered.length === 0 ? (
-        <div className="rounded-card border border-border bg-surface p-6 text-center">
-          <p className="text-base font-bold text-text">
-            No dishes match the selected filters.
-          </p>
-          {excludedAllergens.length > 0 && (
-            <p className="mt-2 text-sm leading-relaxed text-text-muted">
-              No allergens are currently confirmed absent by the kitchen (
-              <code>verified_free</code>). Please check safe options directly
-              with your waiter.
+        {/* Results */}
+        {groupedFiltered.length === 0 ? (
+          <div className="rounded-card border border-border bg-surface p-6 text-center">
+            <p className="text-base font-bold text-text">
+              No dishes match the selected filters.
             </p>
-          )}
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="touch-target mt-4 rounded-chip bg-accent px-5 py-2.5 text-sm font-bold text-accent-text hover:bg-accent-hover"
-          >
-            Show full menu
-          </button>
-        </div>
-      ) : (
-        <div className="space-y-8">
+            {excludedAllergens.length > 0 && (
+              <p className="mt-2 text-sm leading-relaxed text-text-muted">
+                No allergens are currently confirmed absent by the kitchen (
+                <code>verified_free</code>). Please check safe options directly
+                with your waiter.
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="touch-target mt-4 rounded-chip bg-accent px-5 py-2.5 text-sm font-bold text-accent-text hover:bg-accent-hover"
+            >
+              Show full menu
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-8">
           {groupedFiltered.map(([category, catItems]) => (
             <section key={category} aria-label={category}>
               <h3 className="mb-3 border-b border-border-subtle pb-1.5 text-lg font-bold text-text">
@@ -695,6 +573,148 @@ export default function MenuExplorer({
           ))}
         </div>
       )}
+      </section>
+
+      {/* Secondary tools tucked cleanly below the menu */}
+      <section aria-label="Search and filters">
+        <details className="rounded-card border border-border-subtle bg-surface p-3">
+          <summary className="touch-target flex cursor-pointer items-center justify-between gap-2 text-sm font-bold text-text">
+            <span>
+              Search, filters &amp; allergens
+              {hasActiveFilters ? " (active)" : ""}
+            </span>
+          </summary>
+
+          <div className="mt-3 space-y-4">
+            <div>
+              <label htmlFor={searchId} className="block text-sm font-semibold text-text">
+                Search by dish, number, or description
+              </label>
+              <input
+                id={searchId}
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="e.g., 33, duck, tom yum, roll..."
+                className="touch-target mt-1.5 w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-base text-text placeholder:text-text-muted"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Quick filters">
+              <button
+                type="button"
+                aria-pressed={filterKidFriendly}
+                onClick={() => setFilterKidFriendly((v) => !v)}
+                className={`touch-target inline-flex items-center gap-1.5 rounded-chip border px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  filterKidFriendly
+                    ? "border-accent bg-accent text-accent-text"
+                    : "border-border bg-surface text-text hover:bg-surface-subtle"
+                }`}
+              >
+                <span aria-hidden="true">{filterKidFriendly ? "✓" : "○"}</span>
+                <span>Kids</span>
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={filterMild}
+                onClick={() => setFilterMild((v) => !v)}
+                className={`touch-target inline-flex items-center gap-1.5 rounded-chip border px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  filterMild
+                    ? "border-accent bg-accent text-accent-text"
+                    : "border-border bg-surface text-text hover:bg-surface-subtle"
+                }`}
+              >
+                <span aria-hidden="true">{filterMild ? "✓" : "○"}</span>
+                <span>Not spicy</span>
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={filterSpicy}
+                onClick={() => setFilterSpicy((v) => !v)}
+                className={`touch-target inline-flex items-center gap-1.5 rounded-chip border px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  filterSpicy
+                    ? "border-accent bg-accent text-accent-text"
+                    : "border-border bg-surface text-text hover:bg-surface-subtle"
+                }`}
+              >
+                <span aria-hidden="true">{filterSpicy ? "✓" : "▲"}</span>
+                <span>Spicy</span>
+              </button>
+
+              <button
+                type="button"
+                aria-pressed={filterShareable}
+                onClick={() => setFilterShareable((v) => !v)}
+                className={`touch-target inline-flex items-center gap-1.5 rounded-chip border px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  filterShareable
+                    ? "border-accent bg-accent text-accent-text"
+                    : "border-border bg-surface text-text hover:bg-surface-subtle"
+                }`}
+              >
+                <span aria-hidden="true">{filterShareable ? "✓" : "○"}</span>
+                <span>Shareable</span>
+              </button>
+
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="touch-target inline-flex items-center gap-1 rounded-chip border border-border-subtle bg-surface-subtle px-3.5 py-2 text-sm font-semibold text-text hover:bg-surface"
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+
+            <div className="space-y-2 border-t border-border-subtle pt-3">
+              <p className="text-xs font-bold text-text">
+                Allergens (EU 1169/2011)
+                {excludedAllergens.length > 0 ? ` — selected: ${excludedAllergens.length}` : ""}
+              </p>
+              <p className="text-xs leading-relaxed text-text-muted">
+                Shows <strong>only dishes confirmed free by the kitchen</strong>{" "}
+                (<code>verified_free</code>). Items with status &quot;unknown&quot;
+                are hidden.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {COMMON_ALLERGEN_FILTERS.map((code) => {
+                  const active = excludedAllergens.includes(code);
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleAllergen(code)}
+                      className={`touch-target inline-flex items-center gap-1.5 rounded-chip border px-3 py-1.5 text-sm font-semibold ${
+                        active
+                          ? "badge-allergen-free"
+                          : "border-border bg-surface text-text hover:bg-surface-subtle"
+                      }`}
+                    >
+                      <span aria-hidden="true">{active ? "✓" : "○"}</span>
+                      <span>Free of: {ALLERGEN_LABELS[code]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      {/* Floating Action Button (bottom center) */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-5 z-30 flex justify-center px-4 pb-[env(safe-area-inset-bottom)]">
+        <button
+          type="button"
+          onClick={() => openAiHandoff(null)}
+          className="touch-target pointer-events-auto inline-flex items-center gap-2 rounded-chip bg-accent px-6 py-3 text-sm font-bold text-accent-text shadow-lg transition-colors hover:bg-accent-hover"
+        >
+          <span aria-hidden="true">↗</span>
+          <span>Continue with Your AI</span>
+        </button>
+      </div>
 
       {/* Native modal <dialog> for Dish Details (Modern Web Guidance) */}
       <dialog

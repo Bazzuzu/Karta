@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import LiveVenueStatus from "@/components/LiveVenueStatus";
 import MenuExplorer from "@/components/MenuExplorer";
@@ -109,7 +108,7 @@ export default async function VenuePage({ params }: PageProps) {
   }
 
   return (
-    <div className="mx-auto min-h-dvh max-w-2xl px-4 pb-16 pt-4">
+    <div className="mx-auto min-h-dvh max-w-2xl px-4 pb-28 pt-4">
       <a href="#menu-content" className="skip-link visually-hidden">
         Skip to menu
       </a>
@@ -121,103 +120,31 @@ export default async function VenuePage({ params }: PageProps) {
         }}
       />
 
-      <header className="mb-6 space-y-4">
-        <div className="flex items-center justify-between gap-2 text-sm">
-          <Link
-            href="/"
-            className="touch-target inline-flex items-center gap-1 font-semibold text-accent underline-offset-4 hover:underline"
-          >
-            <span aria-hidden="true">←</span>
-            <span>Karta</span>
-          </Link>
-          <span className="text-xs text-text-muted">
-            Updated: {lastUpdatedDisplay}
-          </span>
-        </div>
+      <header className="mb-8 space-y-3 pt-4">
+        <LiveVenueStatus
+          schedule={venue.schedule}
+          initialStatus={openStatus}
+          initialDisplayTime={madridDisplayTime}
+        />
 
-        <div>
-          <h1
-            id="menu-content"
-            tabIndex={-1}
-            className="font-display text-3xl font-bold leading-tight text-text"
-          >
-            {venue.name}
-          </h1>
-          <LiveVenueStatus
-            schedule={venue.schedule}
-            initialStatus={openStatus}
-            initialDisplayTime={madridDisplayTime}
-          />
-        </div>
+        <h1
+          id="menu-content"
+          tabIndex={-1}
+          className="font-display text-3xl font-bold leading-tight text-text"
+        >
+          {venue.name}
+        </h1>
 
-        <p className="text-sm leading-relaxed text-text-muted">{venue.story}</p>
-
-        {/* Details disclosures — NO headings inside <summary> (a11y) */}
-        <div className="space-y-2">
-          <details className="rounded-card border border-border-subtle bg-surface p-3">
-            <summary className="touch-target flex cursor-pointer items-center text-sm font-bold text-text">
-              Opening hours &amp; holidays
-            </summary>
-            <table className="mt-2 w-full text-left text-sm">
-              <caption className="visually-hidden">
-                Opening hours for {venue.name} (Europe/Madrid)
-              </caption>
-              <tbody>
-                {DAY_ORDER.map((day) => {
-                  const slots = venue.schedule.weekly[day] ?? [];
-                  return (
-                    <tr
-                      key={day}
-                      className="border-t border-border-subtle first:border-t-0"
-                    >
-                      <th scope="row" className="py-1.5 pr-3 font-semibold text-text">
-                        {DAY_LABELS[day]}
-                      </th>
-                      <td className="py-1.5 text-text-muted">
-                        {slots.length === 0
-                          ? "Closed"
-                          : slots.map((s) => `${s.start}–${s.end}`).join(", ")}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-            {venue.schedule.holiday_notes && (
-              <p className="mt-2 text-xs text-text-muted">
-                {venue.schedule.holiday_notes}
-              </p>
-            )}
-          </details>
-
-          <details className="rounded-card border border-border-subtle bg-surface p-3">
-            <summary className="touch-target flex cursor-pointer items-center text-sm font-bold text-text">
-              Address, amenities &amp; accessibility
-            </summary>
-            <dl className="mt-2 space-y-1.5 text-sm">
-              {logisticsRows.map((row) => (
-                <div key={row.label} className="flex flex-wrap gap-x-2">
-                  <dt className="font-semibold text-text">{row.label}:</dt>
-                  <dd className="text-text-muted">{row.value}</dd>
-                </div>
-              ))}
-            </dl>
-            {venue.logistics.notes && (
-              <p className="mt-2 text-xs leading-relaxed text-text-muted">
-                {venue.logistics.notes}
-              </p>
-            )}
-          </details>
-        </div>
+        <p className="text-base leading-relaxed text-text-muted">
+          {venue.story}
+        </p>
       </header>
 
       <main className="space-y-8">
         {offers.length > 0 && (
-          <section aria-labelledby="offers-heading" className="space-y-3">
-            <h2 id="offers-heading" className="text-xl font-bold text-text">
-              Set menus &amp; combos
-            </h2>
-            <ul className="space-y-3">
+          <section aria-label="Special offers">
+            <h2 className="visually-hidden">Set menus &amp; combos</h2>
+            <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2">
               {offers.map((offer) => {
                 const eff = getEffectiveState(
                   "MenuOffer",
@@ -226,32 +153,35 @@ export default async function VenuePage({ params }: PageProps) {
                   activeOverrides,
                 );
                 return (
-                  <li key={offer.id}>
-                    <article className="rounded-card border border-border bg-surface p-4">
+                  <li
+                    key={offer.id}
+                    className="w-[85%] max-w-sm shrink-0 snap-start sm:w-80"
+                  >
+                    <article className="flex h-full flex-col rounded-card border border-border-subtle bg-surface p-4">
                       <div className="flex items-start justify-between gap-3">
-                        <h3 className="text-base font-bold text-text">
+                        <h3 className="text-lg font-bold leading-snug text-text">
                           {offer.name}
                         </h3>
-                        <p className="shrink-0 text-base font-bold text-accent">
+                        <p className="shrink-0 text-lg font-bold text-accent">
                           {formatEur(eff.price)}
                         </p>
                       </div>
                       {offer.includes_extras.length > 0 && (
-                        <p className="mt-1 text-sm text-text-muted">
-                          Included: {offer.includes_extras.join(" · ")}
+                        <p className="mt-1.5 text-sm text-text-muted">
+                          {offer.includes_extras.join(" · ")}
                         </p>
                       )}
                       {offer.availability_rules.notes && (
-                        <p className="mt-1.5 text-xs text-text-muted">
+                        <p className="mt-2 text-xs leading-relaxed text-text-muted">
                           {offer.availability_rules.notes}
                         </p>
                       )}
                       {offer.included_groups.length > 0 && (
-                        <details className="mt-2">
+                        <details className="mt-auto pt-2">
                           <summary className="touch-target flex cursor-pointer items-center text-sm font-semibold text-accent">
                             What&apos;s included
                           </summary>
-                          <div className="mt-2 space-y-2 text-sm">
+                          <div className="mt-1.5 space-y-2 text-sm">
                             {offer.included_groups.map((g, i) => (
                               <div key={i}>
                                 <p className="font-semibold text-text">
@@ -259,7 +189,7 @@ export default async function VenuePage({ params }: PageProps) {
                                   {g.pick_count ? ` (pick ${g.pick_count})` : ""}
                                 </p>
                                 {g.options_text.length > 0 && (
-                                  <ul className="mt-1 list-disc pl-5 text-text-muted">
+                                  <ul className="mt-0.5 list-disc pl-5 text-text-muted">
                                     {g.options_text.map((opt, oi) => (
                                       <li key={oi}>{opt}</li>
                                     ))}
@@ -287,7 +217,64 @@ export default async function VenuePage({ params }: PageProps) {
         />
       </main>
 
-      <footer className="mt-12 space-y-2 border-t border-border-subtle pt-4 text-xs leading-relaxed text-text-muted">
+      <section aria-label="Hours and venue details" className="mt-10 space-y-2">
+        <details className="rounded-card border border-border-subtle bg-surface p-3">
+          <summary className="touch-target flex cursor-pointer items-center text-sm font-bold text-text">
+            Opening hours &amp; holidays
+          </summary>
+          <table className="mt-2 w-full text-left text-sm">
+            <caption className="visually-hidden">
+              Opening hours for {venue.name} (Europe/Madrid)
+            </caption>
+            <tbody>
+              {DAY_ORDER.map((day) => {
+                const slots = venue.schedule.weekly[day] ?? [];
+                return (
+                  <tr
+                    key={day}
+                    className="border-t border-border-subtle first:border-t-0"
+                  >
+                    <th scope="row" className="py-1.5 pr-3 font-semibold text-text">
+                      {DAY_LABELS[day]}
+                    </th>
+                    <td className="py-1.5 text-text-muted">
+                      {slots.length === 0
+                        ? "Closed"
+                        : slots.map((s) => `${s.start}–${s.end}`).join(", ")}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {venue.schedule.holiday_notes && (
+            <p className="mt-2 text-xs text-text-muted">
+              {venue.schedule.holiday_notes}
+            </p>
+          )}
+        </details>
+
+        <details className="rounded-card border border-border-subtle bg-surface p-3">
+          <summary className="touch-target flex cursor-pointer items-center text-sm font-bold text-text">
+            Address, amenities &amp; accessibility
+          </summary>
+          <dl className="mt-2 space-y-1.5 text-sm">
+            {logisticsRows.map((row) => (
+              <div key={row.label} className="flex flex-wrap gap-x-2">
+                <dt className="font-semibold text-text">{row.label}:</dt>
+                <dd className="text-text-muted">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {venue.logistics.notes && (
+            <p className="mt-2 text-xs leading-relaxed text-text-muted">
+              {venue.logistics.notes}
+            </p>
+          )}
+        </details>
+      </section>
+
+      <footer className="mt-8 space-y-2 border-t border-border-subtle pt-4 text-xs leading-relaxed text-text-muted">
         <p>
           Companion to the printed menu. Last updated {lastUpdatedDisplay}.
           Always confirm live availability and severe allergy safety with your

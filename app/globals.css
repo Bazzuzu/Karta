@@ -58,7 +58,8 @@
   --qr-surface: #ffffff;
 
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: Georgia, "Times New Roman", serif;
+  /* Custom heading font can be set via --font-heading; defaults to system font (--font-sans) */
+  --font-display: var(--font-heading, var(--font-sans));
 }
 
 @media (prefers-color-scheme: dark) {

@@ -64,11 +64,7 @@ function computeClientStatus(schedule: Venue["schedule"], now: Date): {
   const allEmpty = DAY_ORDER.every((d) => (schedule.weekly[d] ?? []).length === 0);
   if (allEmpty) {
     return {
-      status: {
-        state: "unknown",
-        label: "Opening hours not confirmed",
-        detail: schedule.holiday_notes ?? "Please confirm hours with the staff.",
-      },
+      status: { state: "unknown", label: "Hours not confirmed", detail: "" },
       displayTime,
     };
   }
@@ -82,8 +78,8 @@ function computeClientStatus(schedule: Venue["schedule"], now: Date): {
         return {
           status: {
             state: "closed_today",
-            label: "Closed today",
-            detail: `Opens ${DAY_LABELS[nextDay]} at ${nextSlots[0].start}`,
+            label: `Closed · opens ${DAY_LABELS[nextDay].slice(0, 3)} ${nextSlots[0].start}`,
+            detail: "",
           },
           displayTime,
         };
@@ -97,8 +93,8 @@ function computeClientStatus(schedule: Venue["schedule"], now: Date): {
       return {
         status: {
           state: "open",
-          label: "Open now",
-          detail: `${slot.label ? `${slot.label}: ` : ""}${slot.start}–${slot.end}`,
+          label: `Open until ${slot.end}`,
+          detail: "",
         },
         displayTime,
       };
@@ -112,8 +108,8 @@ function computeClientStatus(schedule: Venue["schedule"], now: Date): {
     return {
       status: {
         state: "siesta",
-        label: "Midday break (siesta)",
-        detail: `Reopens at ${nextSlot.start}${nextSlot.label ? ` (${nextSlot.label.toLowerCase()})` : ""}`,
+        label: `Closed until ${nextSlot.start}`,
+        detail: "",
       },
       displayTime,
     };
@@ -122,8 +118,8 @@ function computeClientStatus(schedule: Venue["schedule"], now: Date): {
     return {
       status: {
         state: "closed_now",
-        label: "Not open yet",
-        detail: `Opens today at ${nextSlot.start}`,
+        label: `Closed until ${nextSlot.start}`,
+        detail: "",
       },
       displayTime,
     };
@@ -136,8 +132,8 @@ function computeClientStatus(schedule: Venue["schedule"], now: Date): {
       return {
         status: {
           state: "closed_now",
-          label: "Closed now",
-          detail: `Opens ${DAY_LABELS[nextDay]} at ${nextSlots[0].start}`,
+          label: `Closed · opens ${DAY_LABELS[nextDay].slice(0, 3)} ${nextSlots[0].start}`,
+          detail: "",
         },
         displayTime,
       };
@@ -182,21 +178,11 @@ export default function LiveVenueStatus({
           : "✕";
 
   return (
-    <div>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span
-          className={`${statusClass} inline-flex items-center gap-1.5 rounded-chip px-3 py-1 text-sm font-bold`}
-        >
-          <span aria-hidden="true">{statusIcon}</span>
-          <span>{live.status.label}</span>
-        </span>
-        {live.status.detail && (
-          <span className="text-sm text-text-muted">{live.status.detail}</span>
-        )}
-      </div>
-      <p className="mt-1.5 text-xs text-text-muted">
-        Local venue time: {live.displayTime}
-      </p>
-    </div>
+    <span
+      className={`${statusClass} inline-flex items-center gap-1.5 rounded-chip px-3 py-1 text-xs font-semibold`}
+    >
+      <span aria-hidden="true">{statusIcon}</span>
+      <span>{live.status.label}</span>
+    </span>
   );
 }
