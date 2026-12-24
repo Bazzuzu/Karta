@@ -26,14 +26,14 @@ const WEEKDAY_MAP: Record<string, DayOfWeek> = {
   Sun: "sun",
 };
 
-export const DAY_LABELS_RU: Record<DayOfWeek, string> = {
-  mon: "Понедельник",
-  tue: "Вторник",
-  wed: "Среда",
-  thu: "Четверг",
-  fri: "Пятница",
-  sat: "Суббота",
-  sun: "Воскресенье",
+export const DAY_LABELS: Record<DayOfWeek, string> = {
+  mon: "Monday",
+  tue: "Tuesday",
+  wed: "Wednesday",
+  thu: "Thursday",
+  fri: "Friday",
+  sat: "Saturday",
+  sun: "Sunday",
 };
 
 export const DAY_ORDER: DayOfWeek[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
@@ -99,8 +99,8 @@ export function getVenueOpenStatus(venue: Venue, now: Date = new Date()): VenueO
   if (allEmpty) {
     return {
       state: "unknown",
-      label: "Часы работы не подтверждены",
-      detail: venue.schedule.holiday_notes ?? "Уточните график у ресторана.",
+      label: "Opening hours not confirmed",
+      detail: venue.schedule.holiday_notes ?? "Please confirm hours with the staff.",
     };
   }
 
@@ -113,19 +113,19 @@ export function getVenueOpenStatus(venue: Venue, now: Date = new Date()): VenueO
       if (nextSlots.length > 0) {
         return {
           state: "closed_today",
-          label: "Сегодня выходной",
-          detail: `Откроется: ${DAY_LABELS_RU[nextDay].toLowerCase()}, ${nextSlots[0].start}`,
+          label: "Closed today",
+          detail: `Opens ${DAY_LABELS[nextDay]} at ${nextSlots[0].start}`,
         };
       }
     }
-    return { state: "closed_today", label: "Сегодня закрыто", detail: "" };
+    return { state: "closed_today", label: "Closed today", detail: "" };
   }
 
   for (const slot of todaySlots) {
     if (isInsideSlot(minutes, slot)) {
       return {
         state: "open",
-        label: "Сейчас открыто",
+        label: "Open now",
         detail: `${slot.label ? `${slot.label}: ` : ""}${slot.start}–${slot.end}`,
       };
     }
@@ -139,15 +139,15 @@ export function getVenueOpenStatus(venue: Venue, now: Date = new Date()): VenueO
   if (nextSlot && prevSlot) {
     return {
       state: "siesta",
-      label: "Перерыв (сиеста)",
-      detail: `Откроется в ${nextSlot.start}${nextSlot.label ? ` (${nextSlot.label.toLowerCase()})` : ""}`,
+      label: "Midday break (siesta)",
+      detail: `Reopens at ${nextSlot.start}${nextSlot.label ? ` (${nextSlot.label.toLowerCase()})` : ""}`,
     };
   }
   if (nextSlot) {
     return {
       state: "closed_now",
-      label: "Ещё закрыто",
-      detail: `Откроется сегодня в ${nextSlot.start}`,
+      label: "Not open yet",
+      detail: `Opens today at ${nextSlot.start}`,
     };
   }
   const idx = DAY_ORDER.indexOf(day);
@@ -157,12 +157,12 @@ export function getVenueOpenStatus(venue: Venue, now: Date = new Date()): VenueO
     if (nextSlots.length > 0) {
       return {
         state: "closed_now",
-        label: "Уже закрыто",
-        detail: `Откроется: ${DAY_LABELS_RU[nextDay].toLowerCase()}, ${nextSlots[0].start}`,
+        label: "Closed now",
+        detail: `Opens ${DAY_LABELS[nextDay]} at ${nextSlots[0].start}`,
       };
     }
   }
-  return { state: "closed_now", label: "Сейчас закрыто", detail: "" };
+  return { state: "closed_now", label: "Closed now", detail: "" };
 }
 
 export function resolveActiveOverrides(overrides: Override[], now: Date = new Date()): Override[] {
@@ -234,20 +234,21 @@ export function loadVenueContext(slug: string, now: Date = new Date()): VenueCon
 }
 
 export function formatEur(amount: number | null): string {
-  if (amount === null) return "уточнить в карте";
+  if (amount === null) return "check card";
   return `${amount.toFixed(2).replace(".", ",")} €`;
 }
 
-export function formatUpdatedDateRu(iso: string): string {
+export function formatUpdatedDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return new Intl.DateTimeFormat("ru-RU", {
+  return new Intl.DateTimeFormat("en-GB", {
     timeZone: MADRID_TZ,
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    hour12: false,
   }).format(d);
 }
 
@@ -304,7 +305,7 @@ export function buildSchemaOrgJsonLd(ctx: VenueContextLoaded): Record<string, un
     openingHoursSpecification,
     hasMenu: {
       "@type": "Menu",
-      name: `Меню ${venue.name}`,
+      name: `${venue.name} Menu`,
       inLanguage: venue.content_language,
       hasMenuSection: Array.from(sectionMap.entries()).map(([cat, catItems]) => ({
         "@type": "MenuSection",

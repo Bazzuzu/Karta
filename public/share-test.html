@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -79,29 +79,29 @@
 </head>
 <body>
   <h1>Web Share API Test</h1>
-  <p class="meta">Проверка приёма меню приложениями ИИ на iPhone (ChatGPT, Claude, Gemini и др.)</p>
+  <p class="meta">Testing how iPhone AI apps receive the menu (ChatGPT, Claude, Gemini, etc.)</p>
 
-  <div class="diag" id="diag">Загрузка меню и проверка API…</div>
+  <div class="diag" id="diag">Loading menu and checking API support…</div>
 
   <div class="stack">
     <button id="btnText" disabled>
-      1. Поделиться как текст (промпт + меню)
-      <small>navigator.share({ text }) — без URL и без файла</small>
+      1. Share as text (prompt + menu)
+      <small>navigator.share({ text }) — no URL, no file</small>
     </button>
 
     <button id="btnFile" class="secondary" disabled>
-      2. Поделиться файлом menu.txt
+      2. Share menu.txt file
       <small>navigator.share({ files: [File] }) — text/plain</small>
     </button>
   </div>
 
-  <pre id="log">Лог событий:</pre>
+  <pre id="log">Event log:</pre>
 
   <script>
     const MENU_URL = "https://bazzuzu.github.io/Karta/yaho/llms.txt";
     const PROMPT_PREFIX =
-      "Я в ресторане, помоги сориентироваться по меню ниже. " +
-      "Опирайся только на этот текст, указывай номера блюд #, учти мои вкусы и отвечай живо, как друг за столом.\n\n";
+      "I'm at a restaurant, help me navigate the menu below. " +
+      "Use only this text, include dish # numbers, factor in my tastes, and keep it warm and concise like a friend at the table.\n\n";
 
     const FALLBACK_MENU =
       "# Restaurant in Dénia (fallback sample)\n" +
@@ -127,13 +127,13 @@
       const hasCanShare = typeof navigator.canShare === "function";
 
       let rawMenu = FALLBACK_MENU;
-      let sourceLabel = "встроенная заглушка (fetch не удался)";
+      let sourceLabel = "built-in fallback (fetch failed)";
 
       try {
         const res = await fetch(MENU_URL, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         rawMenu = await res.text();
-        sourceLabel = "живой llms.txt";
+        sourceLabel = "live llms.txt";
       } catch (err) {
         addLog(`Fetch fallback: ${err.message}`);
       }
@@ -147,30 +147,30 @@
       const kb = (preparedFile.size / 1024).toFixed(1);
 
       diagEl.innerHTML = [
-        `<div><strong>Источник:</strong> ${sourceLabel} (${kb} КБ, ${preparedText.length} симв.)</div>`,
-        `<div><strong>HTTPS / Secure Context:</strong> ${window.isSecureContext ? "да" : "НЕТ (Share не сработает)"}</div>`,
-        `<div><strong>navigator.share:</strong> ${hasShare ? "поддерживается" : "нет"}</div>`,
-        `<div><strong>canShare(text):</strong> ${canShareText ? "да" : "нет"} | <strong>canShare(files):</strong> ${canShareFile ? "да" : "нет"}</div>`
+        `<div><strong>Source:</strong> ${sourceLabel} (${kb} KB, ${preparedText.length} chars)</div>`,
+        `<div><strong>HTTPS / Secure Context:</strong> ${window.isSecureContext ? "yes" : "NO (Share will not work)"}</div>`,
+        `<div><strong>navigator.share:</strong> ${hasShare ? "supported" : "no"}</div>`,
+        `<div><strong>canShare(text):</strong> ${canShareText ? "yes" : "no"} | <strong>canShare(files):</strong> ${canShareFile ? "yes" : "no"}</div>`
       ].join("");
 
       btnText.disabled = !hasShare;
       btnFile.disabled = !(hasShare && canShareFile);
-      addLog(`Готово к тесту (${kb} КБ).`);
+      addLog(`Ready (${kb} KB).`);
     }
 
-    // Важно: вызов navigator.share строго синхронно в обработчике клика
+    // Important: invoke navigator.share synchronously inside the click handler
     btnText.addEventListener("click", () => {
-      addLog("Открываю Share Sheet (text)...");
+      addLog("Opening Share Sheet (text)...");
       navigator.share({ text: preparedText })
-        .then(() => addLog("Успешно: текст передан."))
-        .catch((err) => addLog(`Статус (text): ${err.name} — ${err.message}`));
+        .then(() => addLog("Success: text shared."))
+        .catch((err) => addLog(`Status (text): ${err.name} — ${err.message}`));
     });
 
     btnFile.addEventListener("click", () => {
-      addLog("Открываю Share Sheet (menu.txt)...");
+      addLog("Opening Share Sheet (menu.txt)...");
       navigator.share({ files: [preparedFile] })
-        .then(() => addLog("Успешно: файл menu.txt передан."))
-        .catch((err) => addLog(`Статус (file): ${err.name} — ${err.message}`));
+        .then(() => addLog("Success: menu.txt shared."))
+        .catch((err) => addLog(`Status (file): ${err.name} — ${err.message}`));
     });
 
     init();

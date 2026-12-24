@@ -44,24 +44,23 @@ export default async function HomePage() {
           Karta · Dénia MVP
         </p>
         <h1 className="mt-2 font-display text-3xl font-bold leading-tight text-text">
-          Понятное меню рядом с бумажным
+          A clearer companion to the printed menu
         </h1>
         <p className="mt-3 text-base leading-relaxed text-text-muted">
-          Компаньон к меню ресторана: перевод и объяснение блюд, честные статусы
-          аллергенов (EU Reg 1169/2011), время работы по{" "}
-          <span>Europe/Madrid</span> и передача контекста в ваш ИИ.
+          Restaurant menu companion: plain-language dish explanations, honest
+          allergen statuses (EU Reg 1169/2011), live{" "}
+          <span>Europe/Madrid</span> opening hours, and handoff to your own AI.
         </p>
       </header>
 
       <main className="flex-1">
         <section aria-labelledby="venues-heading">
           <h2 id="venues-heading" className="text-lg font-bold text-text">
-            Доступные заведения
+            Available venues
           </h2>
           {venues.length === 0 ? (
             <p className="mt-3 rounded-card border border-border-subtle bg-surface p-4 text-text-muted">
-              Заведения ещё не скомпилированы. Запустите{" "}
-              <code>npm run compile:data</code>.
+              No venues compiled yet. Run <code>npm run compile:data</code>.
             </p>
           ) : (
             <ul className="mt-4 space-y-4">
@@ -77,8 +76,7 @@ export default async function HomePage() {
                           {ctx.venue.name}
                         </h3>
                         <p className="mt-1 text-sm text-text-muted">
-                          {ctx.items.length} позиций · {ctx.offers.length}{" "}
-                          предложений
+                          {ctx.items.length} items · {ctx.offers.length} offers
                         </p>
                       </div>
 
@@ -87,7 +85,7 @@ export default async function HomePage() {
                           href={`/${ctx.venue.slug}`}
                           className="touch-target inline-flex items-center gap-2 rounded-control bg-accent px-4 py-2 text-sm font-bold text-accent-text transition-colors hover:bg-accent-hover"
                         >
-                          <span>Открыть меню</span>
+                          <span>Open menu</span>
                           <span aria-hidden="true">→</span>
                         </Link>
                         <a
@@ -95,7 +93,7 @@ export default async function HomePage() {
                           download={`qr-${ctx.venue.slug}.svg`}
                           className="touch-target inline-flex items-center rounded-control border border-border bg-surface px-4 py-2 text-sm font-semibold text-text hover:bg-surface-subtle"
                         >
-                          Скачать QR (SVG)
+                          Download QR (SVG)
                         </a>
                       </div>
 
@@ -108,7 +106,7 @@ export default async function HomePage() {
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={qrDataUrl}
-                        alt={`QR-код для перехода к меню: ${ctx.venue.name}`}
+                        alt={`QR code for ${ctx.venue.name} menu`}
                         width={168}
                         height={168}
                         className="block h-[168px] w-[168px]"
@@ -123,8 +121,8 @@ export default async function HomePage() {
       </main>
 
       <footer className="mt-12 border-t border-border-subtle pt-4 text-sm text-text-muted">
-        Наведите камеру телефона на QR-код, чтобы открыть меню, или скачайте SVG
-        для печати на стол.
+        Point your phone camera at the QR code to open the menu, or download the
+        SVG for printing on tables.
       </footer>
     </div>
   );

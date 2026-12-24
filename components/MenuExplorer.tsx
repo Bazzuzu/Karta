@@ -10,7 +10,7 @@ import {
   type HandoffLang,
 } from "@/lib/handoff";
 import {
-  ALLERGEN_LABELS_RU,
+  ALLERGEN_LABELS,
   type AllergenCode,
   type MenuItem,
   type MenuOffer,
@@ -67,7 +67,7 @@ function computeEffective(
 }
 
 function fmtPrice(value: number | null): string {
-  if (value === null) return "уточнить в карте";
+  if (value === null) return "check card";
   return `${value.toFixed(2).replace(".", ",")} €`;
 }
 
@@ -82,10 +82,10 @@ function getSpiceInfo(spiciness: NonNullable<MenuItem["facets"]>["spiciness"]): 
   symbol: string;
   isSpicy: boolean;
 } | null {
-  if (spiciness === 0) return { label: "Не острое", symbol: "○", isSpicy: false };
-  if (spiciness === 1) return { label: "Слабо острое (1/3)", symbol: "▲", isSpicy: true };
-  if (spiciness === 2) return { label: "Средне острое (2/3)", symbol: "▲▲", isSpicy: true };
-  if (spiciness === 3) return { label: "Очень острое (3/3)", symbol: "▲▲▲", isSpicy: true };
+  if (spiciness === 0) return { label: "Not spicy", symbol: "○", isSpicy: false };
+  if (spiciness === 1) return { label: "Mild (1/3)", symbol: "▲", isSpicy: true };
+  if (spiciness === 2) return { label: "Medium spicy (2/3)", symbol: "▲▲", isSpicy: true };
+  if (spiciness === 3) return { label: "Very spicy (3/3)", symbol: "▲▲▲", isSpicy: true };
   return null;
 }
 
@@ -134,7 +134,7 @@ export default function MenuExplorer({
 
   const aiDialogRef = useRef<HTMLDialogElement>(null);
   const [aiFocusItem, setAiFocusItem] = useState<MenuItem | null>(null);
-  const [handoffLang, setHandoffLang] = useState<HandoffLang>("ru");
+  const [handoffLang, setHandoffLang] = useState<HandoffLang>("en");
   const contextUrl = useMemo(() => buildContextFileUrl(venue.slug), [venue.slug]);
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
   const [canShare, setCanShare] = useState(false);
@@ -318,8 +318,8 @@ export default function MenuExplorer({
     void copyText(fullText).then((copied) => {
       setCopyFeedback(
         copied
-          ? `Контекст скопирован в буфер обмена (${Math.round(fullText.length / 1000)} КБ). Если ссылка в ${label} не загрузится сама — просто вставьте текст в чат.`
-          : `Открываем ${label}. Скопировать автоматически не вышло — нажмите «Скопировать контекст» ниже.`,
+          ? `Context copied to clipboard (${Math.round(fullText.length / 1000)} KB). If the link does not load automatically in ${label}, paste the text into the chat.`
+          : `Opening ${label}. Auto-copy failed — tap "Copy full context" below.`,
       );
     });
   }
@@ -329,8 +329,8 @@ export default function MenuExplorer({
     const copied = await copyText(shortPrompt);
     setCopyFeedback(
       copied
-        ? "Скопировано — вставьте в ваш ИИ."
-        : "Не удалось скопировать автоматически — разрешите доступ к буферу обмена в браузере или откройте ссылку llms.txt ниже.",
+        ? "Copied — paste it into your AI chat."
+        : "Auto-copy failed — allow clipboard access in your browser or open the llms.txt link below.",
     );
   }
 
@@ -339,8 +339,8 @@ export default function MenuExplorer({
     const copied = await copyText(fullText);
     setCopyFeedback(
       copied
-        ? `✓ Готово! Весь контекст меню (${Math.round(fullText.length / 1000)} КБ) скопирован — вставьте его в любой чат (ChatGPT, Claude, Gemini).`
-        : "Не удалось скопировать автоматически — разрешите доступ к буферу обмена в браузере или откройте ссылку llms.txt ниже.",
+        ? `✓ Full menu context (${Math.round(fullText.length / 1000)} KB) copied — paste it into ChatGPT, Claude, or Gemini.`
+        : "Auto-copy failed — allow clipboard access in your browser or open the llms.txt link below.",
     );
   }
 
@@ -348,7 +348,7 @@ export default function MenuExplorer({
     const { fullText } = getContextPayload();
     try {
       await navigator.share({
-        title: `Контекст меню — ${venue.name}`,
+        title: `Menu context — ${venue.name}`,
         text: fullText,
       });
     } catch {
@@ -366,7 +366,7 @@ export default function MenuExplorer({
       <section aria-labelledby="filters-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="filters-heading" className="text-xl font-bold text-text">
-            Меню
+            Menu
           </h2>
           <button
             type="button"
@@ -374,25 +374,25 @@ export default function MenuExplorer({
             className="touch-target inline-flex items-center gap-2 rounded-chip bg-accent px-4 py-2 text-sm font-bold text-accent-text transition-colors hover:bg-accent-hover"
           >
             <span aria-hidden="true">↗</span>
-            <span>Продолжить с ИИ</span>
+            <span>Continue with AI</span>
           </button>
         </div>
 
         <div>
           <label htmlFor={searchId} className="block text-sm font-semibold text-text">
-            Поиск по блюду, номеру или описанию
+            Search by dish, number, or description
           </label>
           <input
             id={searchId}
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Например: 33, утка, том ям, ролл..."
+            placeholder="e.g., 33, duck, tom yum, roll..."
             className="touch-target mt-1.5 w-full rounded-control border border-border bg-surface px-3.5 py-2.5 text-base text-text placeholder:text-text-muted"
           />
         </div>
 
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Быстрые фильтры">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Quick filters">
           <button
             type="button"
             aria-pressed={filterKidFriendly}
@@ -404,7 +404,7 @@ export default function MenuExplorer({
             }`}
           >
             <span aria-hidden="true">{filterKidFriendly ? "✓" : "○"}</span>
-            <span>Детям</span>
+            <span>Kids</span>
           </button>
 
           <button
@@ -418,7 +418,7 @@ export default function MenuExplorer({
             }`}
           >
             <span aria-hidden="true">{filterMild ? "✓" : "○"}</span>
-            <span>Не острое</span>
+            <span>Not spicy</span>
           </button>
 
           <button
@@ -432,7 +432,7 @@ export default function MenuExplorer({
             }`}
           >
             <span aria-hidden="true">{filterSpicy ? "✓" : "▲"}</span>
-            <span>Острое</span>
+            <span>Spicy</span>
           </button>
 
           <button
@@ -446,7 +446,7 @@ export default function MenuExplorer({
             }`}
           >
             <span aria-hidden="true">{filterShareable ? "✓" : "○"}</span>
-            <span>На компанию</span>
+            <span>Shareable</span>
           </button>
 
           {hasActiveFilters && (
@@ -455,7 +455,7 @@ export default function MenuExplorer({
               onClick={resetFilters}
               className="touch-target inline-flex items-center gap-1 rounded-chip border border-border-subtle bg-surface-subtle px-3.5 py-2 text-sm font-semibold text-text hover:bg-surface"
             >
-              Сбросить
+              Reset
             </button>
           )}
         </div>
@@ -464,15 +464,15 @@ export default function MenuExplorer({
         <details className="rounded-card border border-border-subtle bg-surface p-3">
           <summary className="touch-target flex cursor-pointer items-center justify-between gap-2 text-sm font-bold text-text">
             <span>
-              Фильтр по аллергенам (EU 1169/2011)
-              {excludedAllergens.length > 0 ? ` — выбрано: ${excludedAllergens.length}` : ""}
+              Allergen filter (EU 1169/2011)
+              {excludedAllergens.length > 0 ? ` — selected: ${excludedAllergens.length}` : ""}
             </span>
           </summary>
           <p className="mt-2 text-sm leading-relaxed text-text-muted">
-            Строгое правило безопасности: фильтр показывает{" "}
-            <strong>только блюда, где владелец подтвердил отсутствие</strong>{" "}
-            выбранного аллергена (<code>verified_free</code>). Позиции со
-            статусом «неизвестно» скрываются.
+            Strict safety rule: this filter shows{" "}
+            <strong>only dishes confirmed free by the kitchen</strong>{" "}
+            (<code>verified_free</code>). Items with status &quot;unknown&quot;
+            are hidden.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {COMMON_ALLERGEN_FILTERS.map((code) => {
@@ -490,7 +490,7 @@ export default function MenuExplorer({
                   }`}
                 >
                   <span aria-hidden="true">{active ? "✓" : "○"}</span>
-                  <span>Без: {ALLERGEN_LABELS_RU[code]}</span>
+                  <span>Free of: {ALLERGEN_LABELS[code]}</span>
                 </button>
               );
             })}
@@ -498,7 +498,7 @@ export default function MenuExplorer({
         </details>
 
         {/* Category navigation */}
-        <nav aria-label="Категории меню" className="-mx-4 overflow-x-auto px-4 pb-1">
+        <nav aria-label="Menu categories" className="-mx-4 overflow-x-auto px-4 pb-1">
           <ul className="flex gap-2 whitespace-nowrap">
             <li>
               <button
@@ -511,7 +511,7 @@ export default function MenuExplorer({
                     : "border-border-subtle bg-surface text-text hover:bg-surface-subtle"
                 }`}
               >
-                Все ({items.length})
+                All ({items.length})
               </button>
             </li>
             {categories.map((cat) => (
@@ -535,8 +535,8 @@ export default function MenuExplorer({
 
         {/* Live polite announcement of filtered results */}
         <p aria-live="polite" className="text-sm font-medium text-text-muted">
-          Найдено блюд: <strong className="text-text">{filteredItems.length}</strong>{" "}
-          из {items.length}
+          Showing <strong className="text-text">{filteredItems.length}</strong>{" "}
+          of {items.length} items
         </p>
       </section>
 
@@ -544,13 +544,13 @@ export default function MenuExplorer({
       {groupedFiltered.length === 0 ? (
         <div className="rounded-card border border-border bg-surface p-6 text-center">
           <p className="text-base font-bold text-text">
-            По выбранным фильтрам блюд не найдено.
+            No dishes match the selected filters.
           </p>
           {excludedAllergens.length > 0 && (
             <p className="mt-2 text-sm leading-relaxed text-text-muted">
-              Отсутствие аллергенов (<code>verified_free</code>) пока не
-              подтверждено владельцем для этого заведения. Уточните безопасные
-              блюда напрямую у официанта.
+              No allergens are currently confirmed absent by the kitchen (
+              <code>verified_free</code>). Please check safe options directly
+              with your waiter.
             </p>
           )}
           <button
@@ -558,7 +558,7 @@ export default function MenuExplorer({
             onClick={resetFilters}
             className="touch-target mt-4 rounded-chip bg-accent px-5 py-2.5 text-sm font-bold text-accent-text hover:bg-accent-hover"
           >
-            Показать всё меню
+            Show full menu
           </button>
         </div>
       ) : (
@@ -593,13 +593,13 @@ export default function MenuExplorer({
                               )}
                               {item.source === "preview_placeholder" && (
                                 <span className="badge-allergen-unknown inline-flex items-center rounded-chip px-2 py-0.5 text-xs font-semibold">
-                                  пример позиции
+                                  placeholder
                                 </span>
                               )}
                               {eff.outOfStock && (
                                 <span className="badge-closed inline-flex items-center gap-1 rounded-chip px-2 py-0.5 text-xs font-bold">
                                   <span aria-hidden="true">✕</span>
-                                  <span>Нет в наличии</span>
+                                  <span>Out of stock</span>
                                 </span>
                               )}
                             </div>
@@ -635,7 +635,7 @@ export default function MenuExplorer({
                           {item.facets?.kid_friendly === true && (
                             <span className="badge-open inline-flex items-center gap-1 rounded-chip px-2.5 py-0.5 text-xs font-bold">
                               <span aria-hidden="true">★</span>
-                              <span>Детям</span>
+                              <span>Kids</span>
                             </span>
                           )}
                           {spice && (
@@ -652,13 +652,13 @@ export default function MenuExplorer({
                             <span className="badge-allergen-contains inline-flex items-center gap-1 rounded-chip px-2.5 py-0.5 text-xs font-bold">
                               <span aria-hidden="true">⚠</span>
                               <span>
-                                Аллергены: {item.allergens.contains.length}
+                                Allergens: {item.allergens.contains.length}
                               </span>
                             </span>
                           ) : (
                             <span className="badge-allergen-unknown inline-flex items-center gap-1 rounded-chip px-2.5 py-0.5 text-xs font-bold">
                               <span aria-hidden="true">?</span>
-                              <span>Аллергены: неизвестно</span>
+                              <span>Allergens: unknown</span>
                             </span>
                           )}
                         </div>
@@ -669,8 +669,8 @@ export default function MenuExplorer({
                             onClick={() => openDish(item)}
                             className="touch-target inline-flex items-center justify-center rounded-control border border-border bg-surface px-3.5 py-2 text-sm font-semibold text-text hover:bg-surface-subtle"
                           >
-                            Подробнее{" "}
-                            <span className="visually-hidden">о {title}</span>
+                            Details{" "}
+                            <span className="visually-hidden">for {title}</span>
                           </button>
                           <button
                             type="button"
@@ -679,9 +679,9 @@ export default function MenuExplorer({
                           >
                             <span aria-hidden="true">↗</span>
                             <span>
-                              Спросить ИИ{" "}
+                              Ask AI{" "}
                               <span className="visually-hidden">
-                                про {title}
+                                about {title}
                               </span>
                             </span>
                           </button>
@@ -736,7 +736,7 @@ export default function MenuExplorer({
               <form method="dialog">
                 <button
                   type="submit"
-                  aria-label="Закрыть карточку блюда"
+                  aria-label="Close dish details"
                   className="touch-target inline-flex items-center justify-center rounded-control border border-border bg-surface text-lg font-bold text-text hover:bg-surface-subtle"
                 >
                   ✕
@@ -759,13 +759,13 @@ export default function MenuExplorer({
 
               {activeDishEff.outOfStock && (
                 <p className="badge-closed rounded-control p-3 font-bold">
-                  ✕ Временный стоп-лист — уточните наличие у официанта.
+                  ✕ Temporarily out of stock — confirm availability with your waiter.
                 </p>
               )}
 
               {activeDishEff.notes.length > 0 && (
                 <div className="badge-warn rounded-control p-3">
-                  <p className="font-bold">Временное примечание:</p>
+                  <p className="font-bold">Temporary note:</p>
                   <ul className="mt-1 list-disc pl-5">
                     {activeDishEff.notes.map((n, i) => (
                       <li key={i}>{n}</li>
@@ -777,14 +777,14 @@ export default function MenuExplorer({
               {activeDish.highlight_story && (
                 <div>
                   <h2 className="text-base font-bold text-text">
-                    Что это за блюдо
+                    About this dish
                   </h2>
                   <p className="mt-1 text-text-muted">
                     {activeDish.highlight_story}
                   </p>
                   {activeDish.description_source === "ai_draft" && (
                     <p className="mt-1 text-xs text-text-muted">
-                      Черновое описание (не проверено владельцем заведения).
+                      Draft description (not yet reviewed by the kitchen).
                     </p>
                   )}
                 </div>
@@ -792,11 +792,11 @@ export default function MenuExplorer({
 
               {activeDish.portion && (
                 <div>
-                  <h2 className="text-base font-bold text-text">Порция</h2>
+                  <h2 className="text-base font-bold text-text">Portion</h2>
                   <p className="mt-1 text-text-muted">
                     {[
-                      activeDish.portion.pieces != null ? `${activeDish.portion.pieces} шт.` : null,
-                      activeDish.portion.servings != null ? `${activeDish.portion.servings} чел. (ориентир подачи, не вес)` : null,
+                      activeDish.portion.pieces != null ? `${activeDish.portion.pieces} pcs` : null,
+                      activeDish.portion.servings != null ? `${activeDish.portion.servings} pax (serving suggestion, not exact weight)` : null,
                       activeDish.portion.notes ?? null,
                     ]
                       .filter(Boolean)
@@ -812,17 +812,17 @@ export default function MenuExplorer({
                   activeDish.nutrition.carbs_g != null) && (
                   <div>
                     <h2 className="text-base font-bold text-text">
-                      Пищевая ценность (БЖУ)
+                      Nutrition facts
                       {activeDish.nutrition.basis === "per_100g"
-                        ? " — на 100 г"
+                        ? " — per 100 g"
                         : activeDish.nutrition.basis === "per_serving"
-                          ? " — на порцию"
+                          ? " — per serving"
                           : ""}
                     </h2>
                     <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                       {activeDish.nutrition.kcal != null && (
                         <div className="rounded-control bg-surface-subtle p-2.5 text-center">
-                          <dt className="text-xs text-text-muted">Ккал</dt>
+                          <dt className="text-xs text-text-muted">kcal</dt>
                           <dd className="text-base font-bold text-text">
                             {activeDish.nutrition.kcal}
                           </dd>
@@ -830,25 +830,25 @@ export default function MenuExplorer({
                       )}
                       {activeDish.nutrition.protein_g != null && (
                         <div className="rounded-control bg-surface-subtle p-2.5 text-center">
-                          <dt className="text-xs text-text-muted">Белки</dt>
+                          <dt className="text-xs text-text-muted">Protein</dt>
                           <dd className="text-base font-bold text-text">
-                            {activeDish.nutrition.protein_g} г
+                            {activeDish.nutrition.protein_g} g
                           </dd>
                         </div>
                       )}
                       {activeDish.nutrition.fat_g != null && (
                         <div className="rounded-control bg-surface-subtle p-2.5 text-center">
-                          <dt className="text-xs text-text-muted">Жиры</dt>
+                          <dt className="text-xs text-text-muted">Fat</dt>
                           <dd className="text-base font-bold text-text">
-                            {activeDish.nutrition.fat_g} г
+                            {activeDish.nutrition.fat_g} g
                           </dd>
                         </div>
                       )}
                       {activeDish.nutrition.carbs_g != null && (
                         <div className="rounded-control bg-surface-subtle p-2.5 text-center">
-                          <dt className="text-xs text-text-muted">Углеводы</dt>
+                          <dt className="text-xs text-text-muted">Carbs</dt>
                           <dd className="text-base font-bold text-text">
-                            {activeDish.nutrition.carbs_g} г
+                            {activeDish.nutrition.carbs_g} g
                           </dd>
                         </div>
                       )}
@@ -863,7 +863,7 @@ export default function MenuExplorer({
 
               {activeDish.ingredients && activeDish.ingredients.length > 0 && (
                 <div>
-                  <h2 className="text-base font-bold text-text">Состав</h2>
+                  <h2 className="text-base font-bold text-text">Ingredients</h2>
                   <ul className="mt-1.5 space-y-1.5 text-text">
                     {activeDish.ingredients.map((ing, idx) => (
                       <li key={idx} className="rounded-control bg-surface-subtle p-2.5">
@@ -871,23 +871,23 @@ export default function MenuExplorer({
                           <span className="font-semibold">{ing.name}</span>
                           {ing.source === "ai_typical" && (
                             <span className="badge-allergen-unknown rounded-chip px-2 py-0.5 text-xs font-semibold">
-                              типовой состав (не техкарта)
+                              typical recipe (unconfirmed)
                             </span>
                           )}
                           {ing.source === "menu_card" && (
                             <span className="badge-open rounded-chip px-2 py-0.5 text-xs font-semibold">
-                              из меню
+                              from menu
                             </span>
                           )}
                           {ing.source === "owner_confirmed" && (
                             <span className="badge-allergen-free rounded-chip px-2 py-0.5 text-xs font-semibold">
-                              подтверждено кухней
+                              kitchen confirmed
                             </span>
                           )}
                         </div>
                         {ing.components && ing.components.length > 0 && (
                           <p className="mt-1 text-xs text-text-muted">
-                            В составе: {ing.components.join(", ")}
+                            Includes: {ing.components.join(", ")}
                           </p>
                         )}
                         {ing.notes && (
@@ -902,7 +902,7 @@ export default function MenuExplorer({
               {activeDish.venue_facts.length > 0 && (
                 <div>
                   <h2 className="text-base font-bold text-text">
-                    Факты из меню
+                    Menu facts
                   </h2>
                   <ul className="mt-1 list-disc space-y-1 pl-5 text-text">
                     {activeDish.venue_facts.map((fact, idx) => (
@@ -915,12 +915,12 @@ export default function MenuExplorer({
               {/* EU Reg 1169/2011 triple logic display */}
               <div>
                 <h2 className="text-base font-bold text-text">
-                  Аллергены (EU Reg 1169/2011)
+                  Allergens (EU Reg 1169/2011)
                 </h2>
                 <div className="mt-2 space-y-2">
                   <div>
                     <p className="font-semibold text-text">
-                      ⚠ Содержит (подтверждено по меню):
+                      ⚠ Contains (menu icons):
                     </p>
                     {activeDish.allergens.contains.length > 0 ? (
                       <ul className="mt-1.5 flex flex-wrap gap-1.5">
@@ -929,20 +929,20 @@ export default function MenuExplorer({
                             key={a}
                             className="badge-allergen-contains rounded-chip px-2.5 py-1 text-xs font-bold"
                           >
-                            ⚠ {ALLERGEN_LABELS_RU[a]}
+                            ⚠ {ALLERGEN_LABELS[a]}
                           </li>
                         ))}
                       </ul>
                     ) : (
                       <p className="mt-1 text-text-muted">
-                        На фото меню значки не отмечены.
+                        No allergen icons marked on the menu.
                       </p>
                     )}
                   </div>
 
                   <div>
                     <p className="font-semibold text-text">
-                      ✓ Подтверждено отсутствует:
+                      ✓ Confirmed free by kitchen:
                     </p>
                     {activeDish.allergens.verified_free.length > 0 ? (
                       <ul className="mt-1.5 flex flex-wrap gap-1.5">
@@ -951,26 +951,26 @@ export default function MenuExplorer({
                             key={a}
                             className="badge-allergen-free rounded-chip px-2.5 py-1 text-xs font-bold"
                           >
-                            ✓ {ALLERGEN_LABELS_RU[a]}
+                            ✓ {ALLERGEN_LABELS[a]}
                           </li>
                         ))}
                       </ul>
                     ) : (
                       <p className="mt-1 text-text-muted">
-                        Пока нет подтверждений от владельца заведения.
+                        No kitchen confirmations yet.
                       </p>
                     )}
                   </div>
 
                   <p className="badge-allergen-unknown rounded-control p-2.5 text-xs">
-                    <strong>? Остальные аллергены: неизвестно.</strong> При
-                    тяжёлой аллергии обязательно уточните состав и риск
-                    перекрёстного загрязнения у официанта.
+                    <strong>? All other allergens: unknown.</strong> For severe
+                    allergies, always confirm ingredients and cross-contamination
+                    risk with your waiter.
                   </p>
 
                   {activeDish.allergens.notes && (
                     <p className="text-xs text-text-muted">
-                      Примечание: {activeDish.allergens.notes}
+                      Note: {activeDish.allergens.notes}
                     </p>
                   )}
                 </div>
@@ -979,7 +979,7 @@ export default function MenuExplorer({
               {activeDish.paired_with && activeDish.paired_with.length > 0 && (
                 <div>
                   <h2 className="text-base font-bold text-text">
-                    Хорошо сочетается с
+                    Pairs well with
                   </h2>
                   <ul className="mt-2 space-y-2">
                     {activeDish.paired_with.map((pid) => {
@@ -993,7 +993,7 @@ export default function MenuExplorer({
                             className="touch-target flex w-full items-center justify-between gap-2 rounded-control border border-border-subtle bg-surface-subtle px-3 py-2 text-left text-sm font-semibold text-text hover:border-border"
                           >
                             <span>
-                              {paired.dish_number ? `№${paired.dish_number} · ` : ""}
+                              {paired.dish_number ? `#${paired.dish_number} · ` : ""}
                               {getTitle(paired)}
                             </span>
                             <span className="shrink-0 text-accent">
@@ -1008,8 +1008,8 @@ export default function MenuExplorer({
               )}
 
               <p className="text-xs text-text-muted">
-                Данные обновлены: {lastUpdatedDisplay}. Наличие в реальном
-                времени уточняйте у официанта.
+                Last updated: {lastUpdatedDisplay}. Always confirm live
+                availability with your waiter.
               </p>
             </div>
 
@@ -1019,7 +1019,7 @@ export default function MenuExplorer({
                 onClick={() => openAiHandoff(activeDish)}
                 className="touch-target w-full rounded-control bg-accent px-4 py-3 text-sm font-bold text-accent-text hover:bg-accent-hover"
               >
-                ↗ Продолжить с ИИ про это блюдо
+                ↗ Continue with AI about this dish
               </button>
             </div>
           </>
@@ -1039,23 +1039,23 @@ export default function MenuExplorer({
         <div className="flex items-start justify-between gap-3 border-b border-border-subtle p-4">
           <div>
             <h1 id={aiTitleId} className="text-lg font-bold text-text">
-              Продолжить в вашем ИИ
+              Continue in your AI
             </h1>
             {aiFocusItem ? (
               <p className="mt-0.5 text-xs text-text-muted">
-                Фокус:{" "}
+                Focus:{" "}
                 <strong className="text-text">{getTitle(aiFocusItem)}</strong>
               </p>
             ) : (
               <p className="mt-0.5 text-xs text-text-muted">
-                Контекст меню {venue.name} · обновление: {lastUpdatedDisplay}
+                {venue.name} menu context · updated: {lastUpdatedDisplay}
               </p>
             )}
           </div>
           <form method="dialog">
             <button
               type="submit"
-              aria-label="Закрыть окно выбора ИИ"
+              aria-label="Close AI handoff dialog"
               className="touch-target inline-flex items-center justify-center rounded-control border border-border bg-surface text-lg font-bold text-text hover:bg-surface-subtle"
             >
               ✕
@@ -1065,19 +1065,19 @@ export default function MenuExplorer({
 
         <div className="space-y-4 overflow-y-auto p-4 text-sm leading-relaxed">
           <p className="text-text-muted">
-            Язык сообщения определяется по телефону автоматически — при желании
-            переключите его ниже (в самом чате можно перейти на любой другой
-            язык). Полный контекст также копируется в буфер обмена.
+            The starter prompt matches your device language automatically — you
+            can switch it below (or ask to switch languages anytime in the chat).
+            The full menu context is also copied to your clipboard.
           </p>
 
           <div>
             <p className="mb-1.5 text-xs font-bold text-text">
-              Язык стартового сообщения
+              Starter prompt language
             </p>
             <div
               className="flex flex-wrap gap-1.5"
               role="group"
-              aria-label="Язык стартового сообщения для ИИ"
+              aria-label="Starter prompt language"
             >
               {HANDOFF_LANGUAGES.map((l) => {
                 const active = handoffLang === l.code;
@@ -1112,7 +1112,7 @@ export default function MenuExplorer({
               onClick={() => handleProviderClick("chatgpt")}
               className="touch-target flex w-full items-center justify-between rounded-control bg-accent px-4 py-3 text-left text-sm font-bold text-accent-text hover:bg-accent-hover"
             >
-              <span>Открыть ChatGPT</span>
+              <span>Open ChatGPT</span>
               <span aria-hidden="true">↗</span>
             </a>
             <a
@@ -1122,7 +1122,7 @@ export default function MenuExplorer({
               onClick={() => handleProviderClick("claude")}
               className="touch-target flex w-full items-center justify-between rounded-control border border-border bg-surface px-4 py-3 text-left text-sm font-bold text-text hover:bg-surface-subtle"
             >
-              <span>Открыть Claude</span>
+              <span>Open Claude</span>
               <span aria-hidden="true">↗</span>
             </a>
             <a
@@ -1132,7 +1132,7 @@ export default function MenuExplorer({
               onClick={() => handleProviderClick("gemini")}
               className="touch-target flex w-full items-center justify-between rounded-control border border-border bg-surface px-4 py-3 text-left text-sm font-bold text-text hover:bg-surface-subtle"
             >
-              <span>Открыть Gemini (скопируется для вставки)</span>
+              <span>Open Gemini (copied to paste)</span>
               <span aria-hidden="true">↗</span>
             </a>
             <button
@@ -1140,7 +1140,7 @@ export default function MenuExplorer({
               onClick={handleCopyShortPrompt}
               className="touch-target flex w-full items-center justify-between rounded-control border border-border bg-accent-soft px-4 py-3 text-left text-sm font-bold text-text hover:bg-surface-subtle"
             >
-              <span>Скопировать промпт (3 строки)</span>
+              <span>Copy prompt (3 lines)</span>
               <span aria-hidden="true">📋</span>
             </button>
           </div>
@@ -1151,7 +1151,7 @@ export default function MenuExplorer({
               onClick={handleCopyOnly}
               className="touch-target flex-1 rounded-control bg-surface-subtle px-4 py-2.5 text-sm font-bold text-text hover:bg-surface"
             >
-              📋 Скопировать весь контекст
+              📋 Copy full context
             </button>
             {canShare && (
               <button
@@ -1159,7 +1159,7 @@ export default function MenuExplorer({
                 onClick={handleShare}
                 className="touch-target rounded-control border border-border bg-surface px-4 py-2.5 text-sm font-bold text-text hover:bg-surface-subtle"
               >
-                Поделиться
+                Share
               </button>
             )}
           </div>
@@ -1173,7 +1173,7 @@ export default function MenuExplorer({
           </div>
 
           <p className="text-xs text-text-muted">
-            Прямая ссылка для ИИ с доступом в интернет:{" "}
+            Direct link for AI assistants with web access:{" "}
             <a href="llms.txt" className="font-semibold text-accent underline">
               llms.txt
             </a>

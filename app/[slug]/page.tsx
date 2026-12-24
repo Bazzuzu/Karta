@@ -5,16 +5,16 @@ import LiveVenueStatus from "@/components/LiveVenueStatus";
 import MenuExplorer from "@/components/MenuExplorer";
 import {
   buildSchemaOrgJsonLd,
-  DAY_LABELS_RU,
+  DAY_LABELS,
   DAY_ORDER,
   formatEur,
-  formatUpdatedDateRu,
+  formatUpdatedDate,
   getEffectiveState,
   getVenueOpenStatus,
   listVenueSlugs,
   loadVenueContext,
 } from "@/lib/venue";
-import { DOGS_LABELS_RU } from "@/lib/types";
+import { DOGS_LABELS } from "@/lib/types";
 
 export const dynamic = "force-static";
 
@@ -29,9 +29,9 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const ctx = loadVenueContext(slug);
-  if (!ctx) return { title: "Заведение не найдено | Karta" };
+  if (!ctx) return { title: "Venue not found | Karta" };
   return {
-    title: `${ctx.venue.name} — понятное меню | Karta`,
+    title: `${ctx.venue.name} — smart menu | Karta`,
     description: ctx.venue.story.slice(0, 160),
   };
 }
@@ -43,75 +43,75 @@ export default async function VenuePage({ params }: PageProps) {
 
   const { venue, items, offers, activeOverrides, madridDisplayTime } = ctx;
   const openStatus = getVenueOpenStatus(venue);
-  const lastUpdatedDisplay = formatUpdatedDateRu(venue.last_updated_at);
+  const lastUpdatedDisplay = formatUpdatedDate(venue.last_updated_at);
   const jsonLd = buildSchemaOrgJsonLd(ctx);
 
   const logisticsRows: { label: string; value: string }[] = [];
   if (venue.logistics.address) {
-    logisticsRows.push({ label: "Адрес", value: venue.logistics.address });
+    logisticsRows.push({ label: "Address", value: venue.logistics.address });
   }
   if (venue.logistics.phone) {
-    logisticsRows.push({ label: "Телефон", value: venue.logistics.phone });
+    logisticsRows.push({ label: "Phone", value: venue.logistics.phone });
   }
   if (venue.logistics.price_range) {
-    logisticsRows.push({ label: "Средний чек", value: venue.logistics.price_range });
+    logisticsRows.push({ label: "Price range", value: venue.logistics.price_range });
   }
   if (venue.logistics.reservations_policy) {
-    logisticsRows.push({ label: "Бронирование", value: venue.logistics.reservations_policy });
+    logisticsRows.push({ label: "Reservations", value: venue.logistics.reservations_policy });
   }
   if (venue.logistics.wheelchair_accessible) {
-    logisticsRows.push({ label: "Доступность", value: venue.logistics.wheelchair_accessible });
+    logisticsRows.push({ label: "Accessibility", value: venue.logistics.wheelchair_accessible });
   }
   if (venue.logistics.wifi) {
     logisticsRows.push({ label: "Wi-Fi", value: venue.logistics.wifi });
   }
   logisticsRows.push(
     {
-      label: "Терраса",
+      label: "Terrace",
       value:
         venue.logistics.terrace === true
-          ? "Да"
+          ? "Yes"
           : venue.logistics.terrace === false
-            ? "Нет"
-            : "Неизвестно",
+            ? "No"
+            : "Unknown",
     },
     {
-      label: "Детские стульчики",
+      label: "High chairs",
       value:
         venue.logistics.high_chairs === true
-          ? "Да"
+          ? "Yes"
           : venue.logistics.high_chairs === false
-            ? "Нет"
-            : "Неизвестно",
+            ? "No"
+            : "Unknown",
     },
     {
-      label: "Собаки",
-      value: DOGS_LABELS_RU[venue.logistics.dogs_allowed] ?? "Неизвестно",
+      label: "Dogs",
+      value: DOGS_LABELS[venue.logistics.dogs_allowed] ?? "Unknown",
     },
     {
-      label: "Оплата картой",
+      label: "Card payment",
       value:
         venue.logistics.card_payment === true
-          ? "Да"
+          ? "Yes"
           : venue.logistics.card_payment === false
-            ? "Нет"
-            : "Неизвестно",
+            ? "No"
+            : "Unknown",
     },
     {
-      label: "На вынос / доставка",
-      value: `${venue.logistics.takeaway === true ? "на вынос — да" : "на вынос — уточнить"}, ${
-        venue.logistics.delivery === true ? "доставка — да" : "доставка — уточнить"
+      label: "Takeaway / delivery",
+      value: `${venue.logistics.takeaway === true ? "takeaway: yes" : "takeaway: ask staff"}, ${
+        venue.logistics.delivery === true ? "delivery: yes" : "delivery: ask staff"
       }`,
     },
   );
   if (venue.logistics.parking) {
-    logisticsRows.push({ label: "Парковка", value: venue.logistics.parking });
+    logisticsRows.push({ label: "Parking", value: venue.logistics.parking });
   }
 
   return (
     <div className="mx-auto min-h-dvh max-w-2xl px-4 pb-16 pt-4">
       <a href="#menu-content" className="skip-link visually-hidden">
-        Перейти к меню
+        Skip to menu
       </a>
 
       <script
@@ -131,7 +131,7 @@ export default async function VenuePage({ params }: PageProps) {
             <span>Karta</span>
           </Link>
           <span className="text-xs text-text-muted">
-            Обновлено: {lastUpdatedDisplay}
+            Updated: {lastUpdatedDisplay}
           </span>
         </div>
 
@@ -156,11 +156,11 @@ export default async function VenuePage({ params }: PageProps) {
         <div className="space-y-2">
           <details className="rounded-card border border-border-subtle bg-surface p-3">
             <summary className="touch-target flex cursor-pointer items-center text-sm font-bold text-text">
-              Часы работы и праздники
+              Opening hours &amp; holidays
             </summary>
             <table className="mt-2 w-full text-left text-sm">
               <caption className="visually-hidden">
-                Расписание работы {venue.name} (Europe/Madrid)
+                Opening hours for {venue.name} (Europe/Madrid)
               </caption>
               <tbody>
                 {DAY_ORDER.map((day) => {
@@ -171,14 +171,12 @@ export default async function VenuePage({ params }: PageProps) {
                       className="border-t border-border-subtle first:border-t-0"
                     >
                       <th scope="row" className="py-1.5 pr-3 font-semibold text-text">
-                        {DAY_LABELS_RU[day]}
+                        {DAY_LABELS[day]}
                       </th>
                       <td className="py-1.5 text-text-muted">
                         {slots.length === 0
-                          ? "Выходной"
-                          : slots
-                              .map((s) => `${s.start}–${s.end}`)
-                              .join(", ")}
+                          ? "Closed"
+                          : slots.map((s) => `${s.start}–${s.end}`).join(", ")}
                       </td>
                     </tr>
                   );
@@ -194,7 +192,7 @@ export default async function VenuePage({ params }: PageProps) {
 
           <details className="rounded-card border border-border-subtle bg-surface p-3">
             <summary className="touch-target flex cursor-pointer items-center text-sm font-bold text-text">
-              Адрес, удобства и доступность
+              Address, amenities &amp; accessibility
             </summary>
             <dl className="mt-2 space-y-1.5 text-sm">
               {logisticsRows.map((row) => (
@@ -217,7 +215,7 @@ export default async function VenuePage({ params }: PageProps) {
         {offers.length > 0 && (
           <section aria-labelledby="offers-heading" className="space-y-3">
             <h2 id="offers-heading" className="text-xl font-bold text-text">
-              Комбо и спецпредложения
+              Set menus &amp; combos
             </h2>
             <ul className="space-y-3">
               {offers.map((offer) => {
@@ -240,7 +238,7 @@ export default async function VenuePage({ params }: PageProps) {
                       </div>
                       {offer.includes_extras.length > 0 && (
                         <p className="mt-1 text-sm text-text-muted">
-                          Включено: {offer.includes_extras.join(" · ")}
+                          Included: {offer.includes_extras.join(" · ")}
                         </p>
                       )}
                       {offer.availability_rules.notes && (
@@ -251,14 +249,14 @@ export default async function VenuePage({ params }: PageProps) {
                       {offer.included_groups.length > 0 && (
                         <details className="mt-2">
                           <summary className="touch-target flex cursor-pointer items-center text-sm font-semibold text-accent">
-                            Состав предложения
+                            What&apos;s included
                           </summary>
                           <div className="mt-2 space-y-2 text-sm">
                             {offer.included_groups.map((g, i) => (
                               <div key={i}>
                                 <p className="font-semibold text-text">
                                   {g.label}
-                                  {g.pick_count ? ` (выбрать: ${g.pick_count})` : ""}
+                                  {g.pick_count ? ` (pick ${g.pick_count})` : ""}
                                 </p>
                                 {g.options_text.length > 0 && (
                                   <ul className="mt-1 list-disc pl-5 text-text-muted">
@@ -291,12 +289,12 @@ export default async function VenuePage({ params }: PageProps) {
 
       <footer className="mt-12 space-y-2 border-t border-border-subtle pt-4 text-xs leading-relaxed text-text-muted">
         <p>
-          Компаньон к бумажному меню. Данные обновлены {lastUpdatedDisplay}.
-          Наличие позиций в реальном времени и безопасность при тяжёлой
-          аллергии всегда уточняйте у официанта.
+          Companion to the printed menu. Last updated {lastUpdatedDisplay}.
+          Always confirm live availability and severe allergy safety with your
+          waiter.
         </p>
         <p>
-          Машиночитаемая версия для ИИ:{" "}
+          Machine-readable version for AI:{" "}
           <a href="llms.txt" className="font-semibold text-accent underline">
             llms.txt
           </a>

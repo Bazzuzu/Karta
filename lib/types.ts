@@ -22,28 +22,28 @@ export type AllergenCode =
   | "lupin"
   | "molluscs";
 
-export const ALLERGEN_LABELS_RU: Record<AllergenCode, string> = {
-  gluten: "Глютен",
-  crustaceans: "Ракообразные",
-  eggs: "Яйца",
-  fish: "Рыба",
-  peanuts: "Арахис",
-  soybeans: "Соя",
-  milk: "Молоко",
-  nuts: "Орехи",
-  celery: "Сельдерей",
-  mustard: "Горчица",
-  sesame: "Кунжут",
-  sulphites: "Сульфиты",
-  lupin: "Люпин",
-  molluscs: "Моллюски",
+export const ALLERGEN_LABELS: Record<AllergenCode, string> = {
+  gluten: "Gluten",
+  crustaceans: "Crustaceans",
+  eggs: "Eggs",
+  fish: "Fish",
+  peanuts: "Peanuts",
+  soybeans: "Soybeans",
+  milk: "Milk",
+  nuts: "Tree nuts",
+  celery: "Celery",
+  mustard: "Mustard",
+  sesame: "Sesame",
+  sulphites: "Sulphites",
+  lupin: "Lupin",
+  molluscs: "Molluscs",
 };
 
-export const DOGS_LABELS_RU: Record<DogsAllowed, string> = {
-  inside: "Можно в зале и снаружи",
-  terrace_only: "Только на террасе",
-  no: "Нельзя",
-  unknown: "Неизвестно",
+export const DOGS_LABELS: Record<DogsAllowed, string> = {
+  inside: "Allowed indoors and outside",
+  terrace_only: "Terrace only",
+  no: "Not allowed",
+  unknown: "Unknown",
 };
 
 export interface TimeSlot {

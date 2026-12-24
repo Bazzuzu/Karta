@@ -1,14 +1,14 @@
 import { formatCoverageLine, GUEST_ASSISTANT_INSTRUCTIONS_LINES } from "./guestPrompt";
-import { DOGS_LABELS_RU, type DayOfWeek, type MenuItem, type MenuOffer, type Override, type Venue } from "./types";
+import { DOGS_LABELS, type DayOfWeek, type MenuItem, type MenuOffer, type Override, type Venue } from "./types";
 
 const DAY_LABELS_SHORT: Record<DayOfWeek, string> = {
-  mon: "Пн",
-  tue: "Вт",
-  wed: "Ср",
-  thu: "Чт",
-  fri: "Пт",
-  sat: "Сб",
-  sun: "Вс",
+  mon: "Mon",
+  tue: "Tue",
+  wed: "Wed",
+  thu: "Thu",
+  fri: "Fri",
+  sat: "Sat",
+  sun: "Sun",
 };
 
 const DAYS: DayOfWeek[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
@@ -24,7 +24,7 @@ export const HANDOFF_LANGUAGES: { code: HandoffLang; label: string; nativeName: 
 ];
 
 export function detectDeviceHandoffLang(): HandoffLang {
-  if (typeof navigator === "undefined") return "ru";
+  if (typeof navigator === "undefined") return "en";
   const candidates =
     Array.isArray(navigator.languages) && navigator.languages.length > 0
       ? navigator.languages
@@ -57,7 +57,7 @@ function getMadridNowDisplay(now: Date): string {
 }
 
 function fmtPrice(v: number | null): string {
-  if (v === null) return "уточнить в карте";
+  if (v === null) return "check card";
   return `${v.toFixed(2).replace(".", ",")} €`;
 }
 
@@ -109,9 +109,9 @@ export function buildShortDeepLinkPrompt(
 function sanitizeStoryForAi(story: string, venueName: string): string {
   const escaped = venueName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const out = story
-    .replace(new RegExp(escaped, "gi"), "заведение")
-    .replace(/\bYaho\s+Restaurant\s+D[eé]nia\b/gi, "заведение")
-    .replace(/\bYaho\b/gi, "заведение")
+    .replace(new RegExp(escaped, "gi"), "restaurant")
+    .replace(/\bYaho\s+Restaurant\s+D[eé]nia\b/gi, "restaurant")
+    .replace(/\bYaho\b/gi, "restaurant")
     .replace(/\(Carrer de[^)]*\)/gi, "")
     .replace(/\s{2,}/g, " ")
     .trim();
@@ -135,7 +135,7 @@ export function buildFullHandoffContext(params: {
     activeOverrides,
     llmsUrl,
     focusedItem,
-    lang = "ru",
+    lang = "en",
     now = new Date(),
   } = params;
   const nowMs = now.getTime();
@@ -145,29 +145,29 @@ export function buildFullHandoffContext(params: {
   });
 
   const lines: string[] = [];
-  lines.push("# Ресторан в Дении");
-  lines.push(`Источник данных (llms.txt): ${llmsUrl}`);
-  lines.push(`Предпочтительный язык ответа: ${getLangName(lang)} (${lang})`);
-  lines.push(`Текущее время: ${getMadridNowDisplay(now)}`);
-  lines.push(`Покрытие меню: ${formatCoverageLine(venue.menu_coverage)}`);
-  lines.push(`Последнее обновление данных (last_updated_at): ${venue.last_updated_at}`);
+  lines.push("# Restaurant in Dénia");
+  lines.push(`Data source (llms.txt): ${llmsUrl}`);
+  lines.push(`Preferred reply language: ${getLangName(lang)} (${lang})`);
+  lines.push(`Current time: ${getMadridNowDisplay(now)}`);
+  lines.push(`Menu coverage: ${formatCoverageLine(venue.menu_coverage)}`);
+  lines.push(`Last updated: ${venue.last_updated_at}`);
   lines.push("");
 
   lines.push(...GUEST_ASSISTANT_INSTRUCTIONS_LINES);
   lines.push("");
 
   if (focusedItem) {
-    lines.push("## Фокус вопроса гостя");
+    lines.push("## Focused dish");
     lines.push(
-      `Блюдо: ${focusedItem.dish_number ? `№${focusedItem.dish_number} — ` : "(без номера в меню) "}${itemTitle(focusedItem)} (${focusedItem.name_original}), ${fmtPrice(focusedItem.price)}`,
+      `Dish: ${focusedItem.dish_number ? `#${focusedItem.dish_number} — ` : "(no #) "}${itemTitle(focusedItem)} (${focusedItem.name_original}), ${fmtPrice(focusedItem.price)}`,
     );
     lines.push("");
   }
 
   if (liveOverrides.length > 0) {
-    lines.push("## Активные временные правки на сейчас");
+    lines.push("## Today's Overrides");
     for (const ov of liveOverrides) {
-      lines.push(`- ${ov.target_type} ${ov.target_id}: ${ov.action} ${JSON.stringify(ov.payload)} (до ${ov.expires_at})`);
+      lines.push(`- ${ov.target_type} ${ov.target_id}: ${ov.action} ${JSON.stringify(ov.payload)} | valid_until: ${ov.expires_at}`);
     }
     lines.push("");
   }
@@ -176,60 +176,53 @@ export function buildFullHandoffContext(params: {
   const sanitizeSlug = (s: string, repl: string) => s.replace(new RegExp(`\\b${venue.slug}\\b`, "gi"), repl);
 
   if (offers.length > 0) {
-    lines.push("## Комбо и спецпредложения");
+    lines.push("## Offers & Set Menus");
     for (const o of offers) {
-      lines.push(`- ${o.name} — ${fmtPrice(o.price)}${o.includes_extras.length ? ` | Включено: ${o.includes_extras.join(", ")}` : ""}${o.availability_rules.notes ? ` | ${o.availability_rules.notes}` : ""}`);
+      lines.push(`- ${o.name} — ${fmtPrice(o.price)}${o.includes_extras.length ? ` | extras: ${o.includes_extras.join(", ")}` : ""}${o.availability_rules.notes ? ` | ${o.availability_rules.notes}` : ""}`);
       for (const g of o.included_groups) {
-        const pick = g.pick_count ? ` (выбрать ${g.pick_count})` : "";
+        const pick = g.pick_count ? ` (pick ${g.pick_count})` : "";
         const entries: string[] = [];
         for (const id of g.item_ids) {
           const refItem = itemById.get(id);
           if (refItem) {
             const orig = sanitizeSlug(refItem.name_original, "de la casa");
-            entries.push(refItem.dish_number ? `#${refItem.dish_number} ${orig}` : `${orig} (без номера)`);
+            entries.push(refItem.dish_number ? `#${refItem.dish_number} ${orig}` : `${orig} (no #)`);
           }
         }
-        for (const ul of g.unlinked_options ?? []) entries.push(`${ul} (без номера)`);
-        if (entries.length === 0) for (const opt of g.options_text) entries.push(`${opt} (без номера)`);
+        for (const ul of g.unlinked_options ?? []) entries.push(`${ul} (no #)`);
+        if (entries.length === 0) for (const opt of g.options_text) entries.push(`${opt} (no #)`);
         if (entries.length > 0) lines.push(`  - ${g.label}${pick}: ${entries.join(", ")}`);
       }
     }
     lines.push("");
   }
 
-  lines.push("## Меню");
+  lines.push("## Menu Items");
   let currentCat = "";
   for (const item of items) {
     if (item.category !== currentCat) {
       currentCat = item.category;
       lines.push(`\n### ${currentCat}`);
     }
-    const num = item.dish_number ? `№${item.dish_number}` : "без номера";
+    const num = item.dish_number ? `#${item.dish_number}` : "(no #)";
     const parts: string[] = [];
-    if (item.source === "preview_placeholder") parts.push("source: preview_placeholder");
+    if (item.source === "preview_placeholder") parts.push("placeholder");
     if (item.portion) {
       const pp: string[] = [];
-      if (item.portion.pieces != null) pp.push(`${item.portion.pieces} шт.`);
-      if (item.portion.servings != null) pp.push(`${item.portion.servings} чел.`);
+      if (item.portion.pieces != null) pp.push(`${item.portion.pieces} pcs`);
+      if (item.portion.servings != null) pp.push(`${item.portion.servings} pax`);
       if (item.portion.notes) pp.push(item.portion.notes);
-      if (pp.length) parts.push(`порция: ${pp.join(", ")}`);
+      if (pp.length) parts.push(`portion: ${pp.join(", ")}`);
     }
-    if (item.ingredients?.length) {
-      parts.push(
-        `состав: ${item.ingredients.map((ing) => `${ing.name}${ing.components?.length ? ` (${ing.components.join(", ")})` : ""} [${ing.source}]`).join("; ")}`,
-      );
+    if (item.venue_facts.length > 0) parts.push(`facts: ${item.venue_facts.join("; ")}`);
+    if (item.facets?.spiciness !== undefined && item.facets.spiciness !== "unknown" && item.facets.spiciness > 0) {
+      parts.push(`spicy:${item.facets.spiciness}/3`);
     }
-    if (item.venue_facts.length > 0) parts.push(`факты меню: ${item.venue_facts.join("; ")}`);
-    if (item.facets?.spiciness !== undefined && item.facets.spiciness !== "unknown") {
-      parts.push(`острота: ${item.facets.spiciness}/3`);
-    }
-    if (item.facets?.kid_friendly === true) parts.push("детям: да");
-    if (item.facets?.dietary_tags?.length) parts.push(`теги: ${item.facets.dietary_tags.join("/")}`);
-    parts.push(`contains: [${item.allergens.contains.join(", ") || "нет отметок"}]`);
-    if (item.allergens.verified_free.length > 0) {
-      parts.push(`free (подтверждено кухней): [${item.allergens.verified_free.join(", ")}]`);
-    }
-    if (item.allergens.notes) parts.push(`прим. аллергены: ${item.allergens.notes}`);
+    if (item.facets?.kid_friendly === true) parts.push("kids");
+    if (item.facets?.dietary_tags?.length) parts.push(item.facets.dietary_tags.join(", "));
+    if (item.allergens.contains.length > 0) parts.push(`icons: ${item.allergens.contains.join(", ")}`);
+    if (item.allergens.verified_free.length > 0) parts.push(`free: ${item.allergens.verified_free.join(", ")}`);
+    if (item.allergens.notes) parts.push(`warn: ${item.allergens.notes}`);
     if (item.paired_with && item.paired_with.length > 0) {
       const pairLabels = item.paired_with
         .map((pid) => itemById.get(pid))
@@ -238,34 +231,35 @@ export function buildFullHandoffContext(params: {
       if (pairLabels.length > 0) parts.push(`pairs: ${pairLabels.join(", ")}`);
     }
     const safeOriginal = sanitizeSlug(item.name_original, "de la casa");
-    const safeTitle = sanitizeSlug(itemTitle(item), "фирменное");
-    lines.push(`- (${num}) ${safeTitle} (${safeOriginal}) — ${fmtPrice(item.price)} | ${parts.join(" | ")}`);
+    const safeTitle = sanitizeSlug(itemTitle(item), "house");
+    const titleSeg = safeTitle && safeTitle.toLowerCase() !== safeOriginal.toLowerCase() ? ` | ${safeTitle}` : "";
+    lines.push(`- ${num} "${safeOriginal}" — ${fmtPrice(item.price)}${titleSeg}${parts.length ? ` | ${parts.join(" | ")}` : ""}`);
   }
   lines.push("");
 
-  lines.push("## Расписание (Europe/Madrid)");
+  lines.push("## Opening Hours (Europe/Madrid)");
   for (const d of DAYS) {
     const slots = venue.schedule.weekly[d] ?? [];
     lines.push(
-      `- ${DAY_LABELS_SHORT[d]}: ${slots.length ? slots.map((s) => `${s.start}–${s.end}`).join(", ") : "выходной"}`,
+      `- ${DAY_LABELS_SHORT[d]}: ${slots.length ? slots.map((s) => `${s.start}–${s.end}`).join(", ") : "Closed"}`,
     );
   }
-  if (venue.schedule.holiday_notes) lines.push(`Праздники: ${venue.schedule.holiday_notes}`);
+  if (venue.schedule.holiday_notes) lines.push(`Holiday notes: ${venue.schedule.holiday_notes}`);
   lines.push("");
 
-  lines.push("## О заведении и логистика");
+  lines.push("## About & Logistics");
   lines.push(sanitizeStoryForAi(venue.story, venue.name));
   lines.push(
-    `Терраса: ${venue.logistics.terrace ?? "неизвестно"} | Детские стульчики: ${venue.logistics.high_chairs ?? "неизвестно"} | Собаки: ${DOGS_LABELS_RU[venue.logistics.dogs_allowed]} | Оплата картой: ${venue.logistics.card_payment ?? "неизвестно"} | На вынос: ${venue.logistics.takeaway ?? "неизвестно"} | Доставка: ${venue.logistics.delivery ?? "неизвестно"}`,
+    `Terrace: ${venue.logistics.terrace ?? "unknown"} | High chairs: ${venue.logistics.high_chairs ?? "unknown"} | Dogs: ${DOGS_LABELS[venue.logistics.dogs_allowed]} | Card payment: ${venue.logistics.card_payment ?? "unknown"} | Takeaway: ${venue.logistics.takeaway ?? "unknown"} | Delivery: ${venue.logistics.delivery ?? "unknown"}`,
   );
   if (venue.logistics.wifi) lines.push(`Wi-Fi: ${venue.logistics.wifi}`);
-  if (venue.logistics.parking) lines.push(`Парковка: ${venue.logistics.parking}`);
-  if (venue.logistics.wheelchair_accessible) lines.push(`Доступность: ${venue.logistics.wheelchair_accessible}`);
-  if (venue.logistics.price_range) lines.push(`Средний чек: ${venue.logistics.price_range}`);
-  if (venue.logistics.reservations_policy) lines.push(`Бронирование: ${venue.logistics.reservations_policy}`);
-  if (venue.logistics.notes) lines.push(`Подробности: ${venue.logistics.notes}`);
+  if (venue.logistics.parking) lines.push(`Parking: ${venue.logistics.parking}`);
+  if (venue.logistics.wheelchair_accessible) lines.push(`Accessibility: ${venue.logistics.wheelchair_accessible}`);
+  if (venue.logistics.price_range) lines.push(`Price range: ${venue.logistics.price_range}`);
+  if (venue.logistics.reservations_policy) lines.push(`Reservations: ${venue.logistics.reservations_policy}`);
+  if (venue.logistics.notes) lines.push(`Details: ${venue.logistics.notes}`);
 
   lines.push("");
-  lines.push("Задай мне уточняющий вопрос или помоги выбрать блюда под мой запрос:");
+  lines.push("Help me navigate this menu based on my request:");
   return lines.join("\n");
 }

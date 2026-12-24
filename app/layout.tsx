@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Karta — контекстное меню для ресторанов Дении",
+  title: "Karta — smart context menu for restaurants in Dénia",
   description:
-    "Компаньон к бумажному меню: понятные описания блюд на русском, фильтры по остроте и детям, проверенные статусы аллергенов (EU Reg 1169/2011) и чат без галлюцинаций.",
+    "Companion to the printed menu: clear dish descriptions, spice and kid-friendly filters, verified allergen statuses (EU Reg 1169/2011), and AI handoff without hallucinations.",
 };
 
 export const viewport: Viewport = {
@@ -18,7 +18,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ru">
+    <html lang="en">
       <body className="min-h-dvh bg-bg text-text antialiased">
         {children}
       </body>

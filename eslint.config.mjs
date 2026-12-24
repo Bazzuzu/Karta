@@ -18,6 +18,7 @@ const eslintConfig = [
       "scripts/**",
       "data/**",
       "evals/**",
+      "docs/archive/**",
     ],
   },
   ...compat.extends("next/core-web-vitals", "next/typescript"),

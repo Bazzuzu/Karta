@@ -25,6 +25,7 @@
 | [ADR-0016](0016-silent-guardrails-and-context-url-config.md) | Тихие предохранители ИИ, 3-строчный промпт BYO-AI и конфиг URL контекста | Accepted | 2026-12-22 |
 | [ADR-0017](0017-compact-full-menu-waiter-bridge-and-ttl.md) | Тонкий формат полного меню, Waiter Bridge, компактный `llms.txt` и защита TTL | Accepted | 2026-12-22 |
 | [ADR-0018](0018-canonical-en-es-context-and-llms.md) | Канонический EN+ES `base_context.md`, чистый английский `llms.txt` и точечный `raw_fish` | Accepted | 2026-12-22 |
+| [ADR-0019](0019-en-first-web-ui-and-ru-archive.md) | English-first Web UI and frozen Russian archive (`docs/archive/ru/`) | Accepted | 2026-12-24 |
 
 ## Статусы
 - `Proposed` — варианты зафиксированы, финальный выбор ещё не сделан.

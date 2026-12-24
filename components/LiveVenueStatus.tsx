@@ -14,14 +14,14 @@ const WEEKDAY_MAP: Record<string, DayOfWeek> = {
   Sat: "sat",
   Sun: "sun",
 };
-const DAY_LABELS_RU: Record<DayOfWeek, string> = {
-  mon: "понедельник",
-  tue: "вторник",
-  wed: "среда",
-  thu: "четверг",
-  fri: "пятница",
-  sat: "суббота",
-  sun: "воскресенье",
+const DAY_LABELS: Record<DayOfWeek, string> = {
+  mon: "Monday",
+  tue: "Tuesday",
+  wed: "Wednesday",
+  thu: "Thursday",
+  fri: "Friday",
+  sat: "Saturday",
+  sun: "Sunday",
 };
 
 function toMinutes(hhmm: string): number {
@@ -66,8 +66,8 @@ function computeClientStatus(schedule: Venue["schedule"], now: Date): {
     return {
       status: {
         state: "unknown",
-        label: "Часы работы не подтверждены",
-        detail: schedule.holiday_notes ?? "Уточните график у ресторана.",
+        label: "Opening hours not confirmed",
+        detail: schedule.holiday_notes ?? "Please confirm hours with the staff.",
       },
       displayTime,
     };
@@ -82,14 +82,14 @@ function computeClientStatus(schedule: Venue["schedule"], now: Date): {
         return {
           status: {
             state: "closed_today",
-            label: "Сегодня выходной",
-            detail: `Откроется: ${DAY_LABELS_RU[nextDay]}, ${nextSlots[0].start}`,
+            label: "Closed today",
+            detail: `Opens ${DAY_LABELS[nextDay]} at ${nextSlots[0].start}`,
           },
           displayTime,
         };
       }
     }
-    return { status: { state: "closed_today", label: "Сегодня закрыто", detail: "" }, displayTime };
+    return { status: { state: "closed_today", label: "Closed today", detail: "" }, displayTime };
   }
 
   for (const slot of todaySlots) {
@@ -97,7 +97,7 @@ function computeClientStatus(schedule: Venue["schedule"], now: Date): {
       return {
         status: {
           state: "open",
-          label: "Сейчас открыто",
+          label: "Open now",
           detail: `${slot.label ? `${slot.label}: ` : ""}${slot.start}–${slot.end}`,
         },
         displayTime,
@@ -112,8 +112,8 @@ function computeClientStatus(schedule: Venue["schedule"], now: Date): {
     return {
       status: {
         state: "siesta",
-        label: "Перерыв (сиеста)",
-        detail: `Откроется в ${nextSlot.start}${nextSlot.label ? ` (${nextSlot.label.toLowerCase()})` : ""}`,
+        label: "Midday break (siesta)",
+        detail: `Reopens at ${nextSlot.start}${nextSlot.label ? ` (${nextSlot.label.toLowerCase()})` : ""}`,
       },
       displayTime,
     };
@@ -122,8 +122,8 @@ function computeClientStatus(schedule: Venue["schedule"], now: Date): {
     return {
       status: {
         state: "closed_now",
-        label: "Ещё закрыто",
-        detail: `Откроется сегодня в ${nextSlot.start}`,
+        label: "Not open yet",
+        detail: `Opens today at ${nextSlot.start}`,
       },
       displayTime,
     };
@@ -136,14 +136,14 @@ function computeClientStatus(schedule: Venue["schedule"], now: Date): {
       return {
         status: {
           state: "closed_now",
-          label: "Уже закрыто",
-          detail: `Откроется: ${DAY_LABELS_RU[nextDay]}, ${nextSlots[0].start}`,
+          label: "Closed now",
+          detail: `Opens ${DAY_LABELS[nextDay]} at ${nextSlots[0].start}`,
         },
         displayTime,
       };
     }
   }
-  return { status: { state: "closed_now", label: "Сейчас закрыто", detail: "" }, displayTime };
+  return { status: { state: "closed_now", label: "Closed now", detail: "" }, displayTime };
 }
 
 export default function LiveVenueStatus({
@@ -195,7 +195,7 @@ export default function LiveVenueStatus({
         )}
       </div>
       <p className="mt-1.5 text-xs text-text-muted">
-        Время заведения: {live.displayTime}
+        Local venue time: {live.displayTime}
       </p>
     </div>
   );
