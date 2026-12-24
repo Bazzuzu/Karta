@@ -366,10 +366,10 @@ export default function MenuExplorer({
       <section aria-label="Menu" className="space-y-4">
         <h2 className="visually-hidden">Menu</h2>
 
-        {/* Category navigation (sticky on scroll) */}
+        {/* Category navigation (sticky on scroll, dashed top divider) */}
         <nav
           aria-label="Menu categories"
-          className="sticky top-0 z-20 -mx-4 overflow-x-auto border-b border-border-subtle/60 bg-bg/95 px-4 py-2 backdrop-blur-sm"
+          className="sticky top-0 z-20 -mx-4 overflow-x-auto border-t border-dashed border-border-subtle bg-bg/95 px-4 py-3 backdrop-blur-sm md:mx-0 md:px-0"
         >
           <ul className="flex gap-2 whitespace-nowrap">
             <li>
@@ -377,10 +377,10 @@ export default function MenuExplorer({
                 type="button"
                 aria-pressed={selectedCategory === "all"}
                 onClick={() => setSelectedCategory("all")}
-                className={`touch-target rounded-chip border px-3.5 py-2 text-sm font-semibold transition-colors ${
+                className={`touch-target rounded-chip px-5 py-2 text-sm font-semibold transition-colors ${
                   selectedCategory === "all"
-                    ? "border-accent bg-accent text-accent-text"
-                    : "border-border-subtle bg-surface text-text hover:bg-surface-subtle"
+                    ? "bg-text text-bg"
+                    : "bg-surface-subtle text-text hover:opacity-85"
                 }`}
               >
                 All ({items.length})
@@ -392,10 +392,10 @@ export default function MenuExplorer({
                   type="button"
                   aria-pressed={selectedCategory === cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`touch-target rounded-chip border px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  className={`touch-target rounded-chip px-5 py-2 text-sm font-semibold transition-colors ${
                     selectedCategory === cat
-                      ? "border-accent bg-accent text-accent-text"
-                      : "border-border-subtle bg-surface text-text hover:bg-surface-subtle"
+                      ? "bg-text text-bg"
+                      : "bg-surface-subtle text-text hover:opacity-85"
                   }`}
                 >
                   {cat}
@@ -440,138 +440,102 @@ export default function MenuExplorer({
             </button>
           </div>
         ) : (
-          <div className="space-y-8">
-          {groupedFiltered.map(([category, catItems]) => (
-            <section key={category} aria-label={category}>
-              <h3 className="mb-3 border-b border-border-subtle pb-1.5 text-lg font-bold text-text">
-                {category}
-              </h3>
-              <ul className="space-y-3">
-                {catItems.map((item) => {
-                  const eff = computeEffective(
-                    "MenuItem",
-                    item.id,
-                    item.price,
-                    activeOverrides,
-                  );
-                  const spice = getSpiceInfo(item.facets?.spiciness);
-                  const hasContains = item.allergens.contains.length > 0;
-                  const title = getTitle(item);
+            <div className="space-y-8">
+            {groupedFiltered.map(([category, catItems]) => (
+              <section key={category} aria-label={category}>
+                <h3 className="mb-4 text-lg font-bold text-text">
+                  {category}
+                </h3>
+                <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-x-8 md:gap-y-7">
+                  {catItems.map((item) => {
+                    const eff = computeEffective(
+                      "MenuItem",
+                      item.id,
+                      item.price,
+                      activeOverrides,
+                    );
+                    const spice = getSpiceInfo(item.facets?.spiciness);
+                    const title = getTitle(item);
+                    const hasPhoto = Boolean(item.image_url);
 
-                  return (
-                    <li key={item.id}>
-                      <article className="rounded-card border border-border-subtle bg-surface p-4 transition-colors hover:border-border">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
+                    return (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          onClick={() => openDish(item)}
+                          className="group flex w-full items-start gap-4 rounded-card text-left transition-opacity hover:opacity-85"
+                        >
+                          {hasPhoto && (
+                            <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-surface-subtle sm:h-32 sm:w-32">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={item.image_url ?? ""}
+                                alt={title}
+                                loading="lazy"
+                                className="h-full w-full object-cover"
+                              />
                               {item.dish_number !== null && (
-                                <span className="inline-flex items-center rounded-control bg-surface-subtle px-2 py-0.5 text-xs font-bold text-text">
-                                  №{item.dish_number}
-                                </span>
-                              )}
-                              {item.source === "preview_placeholder" && (
-                                <span className="badge-allergen-unknown inline-flex items-center rounded-chip px-2 py-0.5 text-xs font-semibold">
-                                  placeholder
-                                </span>
-                              )}
-                              {eff.outOfStock && (
-                                <span className="badge-closed inline-flex items-center gap-1 rounded-chip px-2 py-0.5 text-xs font-bold">
-                                  <span aria-hidden="true">✕</span>
-                                  <span>Out of stock</span>
+                                <span className="absolute left-0 top-0 rounded-br-xl bg-surface px-2.5 py-1 text-xs font-bold text-text">
+                                  #{item.dish_number}
                                 </span>
                               )}
                             </div>
-                            <h4 className="mt-1 text-base font-bold leading-snug text-text">
+                          )}
+
+                          <div className="min-w-0 flex-1 space-y-1">
+                            {!hasPhoto && item.dish_number !== null && (
+                              <span className="inline-block text-xs font-bold text-text-muted">
+                                #{item.dish_number}
+                              </span>
+                            )}
+                            <h4 className="text-base font-bold leading-snug text-text group-hover:underline">
                               {title}
                             </h4>
                             <p
                               lang={venue.menu_language}
-                              className="mt-0.5 text-sm text-text-muted"
+                              className="text-xs text-text-muted"
                             >
                               {item.name_original}
                             </p>
-                          </div>
-                          <div className="shrink-0 text-right">
-                            <p className="text-base font-bold text-text">
-                              {fmtPrice(eff.price)}
-                            </p>
-                            {eff.price !== eff.originalPrice && (
-                              <p className="text-xs text-text-muted line-through">
-                                {fmtPrice(eff.originalPrice)}
+                            <div className="flex flex-wrap items-baseline gap-2 pt-0.5">
+                              <span className="text-lg font-bold tabular-nums text-accent">
+                                {fmtPrice(eff.price)}
+                              </span>
+                              {eff.price !== eff.originalPrice && (
+                                <span className="text-xs text-text-muted line-through">
+                                  {fmtPrice(eff.originalPrice)}
+                                </span>
+                              )}
+                              {eff.outOfStock && (
+                                <span className="badge-closed rounded-chip px-2 py-0.5 text-xs font-semibold">
+                                  ✕ Out of stock
+                                </span>
+                              )}
+                              {item.source === "preview_placeholder" && (
+                                <span className="badge-allergen-unknown rounded-chip px-2 py-0.5 text-xs font-semibold">
+                                  placeholder
+                                </span>
+                              )}
+                              {spice?.isSpicy && (
+                                <span className="text-xs font-semibold text-text-muted">
+                                  {spice.symbol} {spice.label}
+                                </span>
+                              )}
+                            </div>
+                            {item.highlight_story && (
+                              <p className="line-clamp-3 pt-0.5 text-sm leading-snug text-text">
+                                {item.highlight_story}
                               </p>
                             )}
                           </div>
-                        </div>
-
-                        {item.highlight_story && (
-                          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-text-muted">
-                            {item.highlight_story}
-                          </p>
-                        )}
-
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          {item.facets?.kid_friendly === true && (
-                            <span className="badge-open inline-flex items-center gap-1 rounded-chip px-2.5 py-0.5 text-xs font-bold">
-                              <span aria-hidden="true">★</span>
-                              <span>Kids</span>
-                            </span>
-                          )}
-                          {spice && (
-                            <span
-                              className={`inline-flex items-center gap-1 rounded-chip px-2.5 py-0.5 text-xs font-bold ${
-                                spice.isSpicy ? "badge-warn" : "badge-allergen-unknown"
-                              }`}
-                            >
-                              <span aria-hidden="true">{spice.symbol}</span>
-                              <span>{spice.label}</span>
-                            </span>
-                          )}
-                          {hasContains ? (
-                            <span className="badge-allergen-contains inline-flex items-center gap-1 rounded-chip px-2.5 py-0.5 text-xs font-bold">
-                              <span aria-hidden="true">⚠</span>
-                              <span>
-                                Allergens: {item.allergens.contains.length}
-                              </span>
-                            </span>
-                          ) : (
-                            <span className="badge-allergen-unknown inline-flex items-center gap-1 rounded-chip px-2.5 py-0.5 text-xs font-bold">
-                              <span aria-hidden="true">?</span>
-                              <span>Allergens: unknown</span>
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openDish(item)}
-                            className="touch-target inline-flex items-center justify-center rounded-control border border-border bg-surface px-3.5 py-2 text-sm font-semibold text-text hover:bg-surface-subtle"
-                          >
-                            Details{" "}
-                            <span className="visually-hidden">for {title}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openAiHandoff(item)}
-                            className="touch-target inline-flex items-center justify-center gap-1.5 rounded-control bg-accent-soft px-3.5 py-2 text-sm font-semibold text-text hover:bg-surface-subtle"
-                          >
-                            <span aria-hidden="true">↗</span>
-                            <span>
-                              Ask AI{" "}
-                              <span className="visually-hidden">
-                                about {title}
-                              </span>
-                            </span>
-                          </button>
-                        </div>
-                      </article>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
-        </div>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
       )}
       </section>
 

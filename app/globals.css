@@ -10,33 +10,33 @@
 :root {
   color-scheme: light dark;
 
-  --bg: #faf8f4;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-subtle: #f1ede4;
-  --text: #161412;
-  --text-muted: #4a453e;
-  --border: #766f65;
-  --border-subtle: #d4cdc0;
+  --surface-subtle: #efefef;
+  --text: #111111;
+  --text-muted: #525252;
+  --border: #767676;
+  --border-subtle: #d0d0d0;
 
-  --accent: #8c2318;
-  --accent-hover: #6e1a11;
+  --accent: #7a2db5;
+  --accent-hover: #5e218d;
   --accent-text: #ffffff;
-  --accent-soft: #f9ebe8;
+  --accent-soft: #f4ecf9;
 
   --focus-ring: #0a58ca;
 
   /* Status & allergen tokens (always paired with text + icon, never color alone) */
-  --status-open-bg: #e7f5ec;
-  --status-open-text: #0d4a22;
+  --status-open-bg: #1e6b3a;
+  --status-open-text: #ffffff;
   --status-open-border: #1e6b3a;
 
-  --status-warn-bg: #fdf2dc;
-  --status-warn-text: #5c3700;
-  --status-warn-border: #8a5600;
+  --status-warn-bg: #9f2d38;
+  --status-warn-text: #ffffff;
+  --status-warn-border: #9f2d38;
 
-  --status-closed-bg: #f9e8e8;
-  --status-closed-text: #6e1111;
-  --status-closed-border: #912020;
+  --status-closed-bg: #9f2d38;
+  --status-closed-text: #ffffff;
+  --status-closed-border: #9f2d38;
 
   --allergen-contains-bg: #fce8e6;
   --allergen-contains-text: #6b110d;
@@ -72,10 +72,10 @@
     --border: #999184;
     --border-subtle: #3d3830;
 
-    --accent: #f08a7a;
-    --accent-hover: #f6a497;
-    --accent-text: #1c0805;
-    --accent-soft: #3a1a16;
+    --accent: #c591f0;
+    --accent-hover: #d8b2f6;
+    --accent-text: #1a0b26;
+    --accent-soft: #2a1838;
 
     --focus-ring: #82b8ff;
 

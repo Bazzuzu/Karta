@@ -108,7 +108,7 @@ export default async function VenuePage({ params }: PageProps) {
   }
 
   return (
-    <div className="mx-auto min-h-dvh max-w-2xl px-4 pb-28 pt-4">
+    <div className="mx-auto min-h-dvh max-w-4xl px-4 pb-28 pt-5">
       <a href="#menu-content" className="skip-link visually-hidden">
         Skip to menu
       </a>
@@ -120,7 +120,7 @@ export default async function VenuePage({ params }: PageProps) {
         }}
       />
 
-      <header className="mb-8 space-y-3 pt-4">
+      <header className="mb-7 space-y-3">
         <LiveVenueStatus
           schedule={venue.schedule}
           initialStatus={openStatus}
@@ -130,21 +130,21 @@ export default async function VenuePage({ params }: PageProps) {
         <h1
           id="menu-content"
           tabIndex={-1}
-          className="font-display text-3xl font-bold leading-tight text-text"
+          className="font-display text-[2rem] font-bold leading-tight tracking-tight text-text"
         >
           {venue.name}
         </h1>
 
-        <p className="text-base leading-relaxed text-text-muted">
+        <p className="max-w-2xl text-base leading-relaxed text-text">
           {venue.story}
         </p>
       </header>
 
-      <main className="space-y-8">
+      <main className="space-y-7">
         {offers.length > 0 && (
           <section aria-label="Special offers">
             <h2 className="visually-hidden">Set menus &amp; combos</h2>
-            <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-2">
+            <ul className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-4 px-4 pb-2 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 lg:grid-cols-3">
               {offers.map((offer) => {
                 const eff = getEffectiveState(
                   "MenuOffer",
@@ -155,33 +155,33 @@ export default async function VenuePage({ params }: PageProps) {
                 return (
                   <li
                     key={offer.id}
-                    className="w-[85%] max-w-sm shrink-0 snap-start sm:w-80"
+                    className="w-[78%] max-w-xs shrink-0 snap-start border-t border-dashed border-border-subtle pt-4 md:w-auto md:max-w-none"
                   >
-                    <article className="flex h-full flex-col rounded-card border border-border-subtle bg-surface p-4">
-                      <div className="flex items-start justify-between gap-3">
+                    <article className="flex h-full flex-col">
+                      <div className="flex items-baseline justify-between gap-3">
                         <h3 className="text-lg font-bold leading-snug text-text">
                           {offer.name}
                         </h3>
-                        <p className="shrink-0 text-lg font-bold text-accent">
+                        <p className="shrink-0 text-lg font-bold tabular-nums text-accent">
                           {formatEur(eff.price)}
                         </p>
                       </div>
                       {offer.includes_extras.length > 0 && (
-                        <p className="mt-1.5 text-sm text-text-muted">
-                          {offer.includes_extras.join(" · ")}
+                        <p className="mt-1 text-sm text-text">
+                          Included: {offer.includes_extras.join(" · ")}
                         </p>
                       )}
                       {offer.availability_rules.notes && (
-                        <p className="mt-2 text-xs leading-relaxed text-text-muted">
+                        <p className="mt-4 text-sm leading-relaxed text-text">
                           {offer.availability_rules.notes}
                         </p>
                       )}
                       {offer.included_groups.length > 0 && (
-                        <details className="mt-auto pt-2">
-                          <summary className="touch-target flex cursor-pointer items-center text-sm font-semibold text-accent">
+                        <details className="mt-auto pt-4">
+                          <summary className="inline-flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-accent underline underline-offset-4">
                             What&apos;s included
                           </summary>
-                          <div className="mt-1.5 space-y-2 text-sm">
+                          <div className="mt-2 space-y-2 text-sm">
                             {offer.included_groups.map((g, i) => (
                               <div key={i}>
                                 <p className="font-semibold text-text">
