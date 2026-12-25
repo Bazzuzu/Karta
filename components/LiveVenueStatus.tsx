@@ -179,7 +179,7 @@ export default function LiveVenueStatus({
 
   return (
     <span
-      className={`${statusClass} inline-flex items-center gap-1.5 rounded-chip px-3 py-1 text-xs font-semibold`}
+      className={`${statusClass} type-label inline-flex items-center gap-1.5 rounded-chip px-3 py-1`}
     >
       <span aria-hidden="true">{statusIcon}</span>
       <span>{live.status.label}</span>

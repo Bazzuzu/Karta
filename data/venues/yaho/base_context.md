@@ -72,7 +72,7 @@
   - **Side** | pick_count: 1 | item_ids: `yaho_65`
     - Jasmine rice
 
-### Menú A (set for 2) (`yaho_menu_a_2`) · 41.95 €
+### Set for two – A (`yaho_menu_a_2`) · 41.95 €
 - **selection_mode:** `fixed_set`
 - **availability:** `unverified`
 - **days:** —
@@ -80,8 +80,8 @@
 - **excluded_holidays:** —
 - **notes:** Serving times not specified on menu — confirm with waiter.
 - **includes_extras:**
-  - 1 drink per person
-  - dessert or coffee
+  - 1 drink
+  - dessert or coffee. Per person.
 - **included_groups:**
   - **Includes** | item_ids: `yaho_26`, `yaho_california_tempurizado`, `yaho_33`, `yaho_65`
     - House salad
