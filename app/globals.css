@@ -12,16 +12,16 @@
 
   --bg: #ffffff;
   --surface: #ffffff;
-  --surface-subtle: #efefef;
-  --text: #111111;
+  --surface-subtle: #14141414;
+  --text: #141414;
   --text-muted: #525252;
-  --border: #767676;
-  --border-subtle: #d0d0d0;
+  --border: #14141466;
+  --border-subtle: #1414141f;
 
-  --accent: #7a2db5;
-  --accent-hover: #5e218d;
+  --accent: #8a3bae;
+  --accent-hover: #6e2e8c;
   --accent-text: #ffffff;
-  --accent-soft: #f4ecf9;
+  --accent-soft: #f5eef9;
 
   --focus-ring: #0a58ca;
 
@@ -30,13 +30,13 @@
   --status-open-text: #ffffff;
   --status-open-border: #1e6b3a;
 
-  --status-warn-bg: #9f2d38;
+  --status-warn-bg: #ae3b4a;
   --status-warn-text: #ffffff;
-  --status-warn-border: #9f2d38;
+  --status-warn-border: #ae3b4a;
 
-  --status-closed-bg: #9f2d38;
+  --status-closed-bg: #ae3b4a;
   --status-closed-text: #ffffff;
-  --status-closed-border: #9f2d38;
+  --status-closed-border: #ae3b4a;
 
   --allergen-contains-bg: #fce8e6;
   --allergen-contains-text: #6b110d;
@@ -60,6 +60,7 @@
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   /* Custom heading font can be set via --font-heading; defaults to system font (--font-sans) */
   --font-display: var(--font-heading, var(--font-sans));
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -130,6 +131,7 @@
   --color-qr-surface: var(--qr-surface);
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
 }
 
 html {
@@ -228,6 +230,60 @@ dialog.app-dialog::backdrop {
 .touch-target {
   min-block-size: 44px;
   min-inline-size: 44px;
+}
+
+/* Figma text styles (Action/MD, Price/MD, label) + Heading & Paragraph scale.
+ * Headings use --font-display (override via --font-heading; defaults to system --font-sans). */
+.type-heading-lg {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.type-heading-md {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.type-heading-sm {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.type-body-lg {
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.44;
+}
+.type-body-md {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.44;
+}
+.type-action-md {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.44;
+}
+.type-label {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.44;
+}
+.type-price-md {
+  font-family: var(--font-mono);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Semantic badge utilities referencing tokens */

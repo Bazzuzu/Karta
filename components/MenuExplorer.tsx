@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import MenuItemCard from "@/components/MenuItemCard";
 import { buildContextFileUrl } from "@/lib/config";
 import {
   buildFullHandoffContext,
@@ -75,18 +76,6 @@ function getTitle(item: MenuItem): string {
   return item.display_name && item.display_name.trim().length > 0
     ? item.display_name
     : item.name_original;
-}
-
-function getSpiceInfo(spiciness: NonNullable<MenuItem["facets"]>["spiciness"]): {
-  label: string;
-  symbol: string;
-  isSpicy: boolean;
-} | null {
-  if (spiciness === 0) return { label: "Not spicy", symbol: "○", isSpicy: false };
-  if (spiciness === 1) return { label: "Mild (1/3)", symbol: "▲", isSpicy: true };
-  if (spiciness === 2) return { label: "Medium spicy (2/3)", symbol: "▲▲", isSpicy: true };
-  if (spiciness === 3) return { label: "Very spicy (3/3)", symbol: "▲▲▲", isSpicy: true };
-  return null;
 }
 
 function attachClosedByFallback(dialog: HTMLDialogElement | null): (() => void) | undefined {
@@ -454,81 +443,17 @@ export default function MenuExplorer({
                       item.price,
                       activeOverrides,
                     );
-                    const spice = getSpiceInfo(item.facets?.spiciness);
-                    const title = getTitle(item);
-                    const hasPhoto = Boolean(item.image_url);
 
                     return (
                       <li key={item.id}>
-                        <button
-                          type="button"
-                          onClick={() => openDish(item)}
-                          className="group flex w-full items-start gap-4 rounded-card text-left transition-opacity hover:opacity-85"
-                        >
-                          {hasPhoto && (
-                            <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-surface-subtle sm:h-32 sm:w-32">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={item.image_url ?? ""}
-                                alt={title}
-                                loading="lazy"
-                                className="h-full w-full object-cover"
-                              />
-                              {item.dish_number !== null && (
-                                <span className="absolute left-0 top-0 rounded-br-xl bg-surface px-2.5 py-1 text-xs font-bold text-text">
-                                  #{item.dish_number}
-                                </span>
-                              )}
-                            </div>
-                          )}
-
-                          <div className="min-w-0 flex-1 space-y-1">
-                            {!hasPhoto && item.dish_number !== null && (
-                              <span className="inline-block text-xs font-bold text-text-muted">
-                                #{item.dish_number}
-                              </span>
-                            )}
-                            <h4 className="text-base font-bold leading-snug text-text group-hover:underline">
-                              {title}
-                            </h4>
-                            <p
-                              lang={venue.menu_language}
-                              className="text-xs text-text-muted"
-                            >
-                              {item.name_original}
-                            </p>
-                            <div className="flex flex-wrap items-baseline gap-2 pt-0.5">
-                              <span className="text-lg font-bold tabular-nums text-accent">
-                                {fmtPrice(eff.price)}
-                              </span>
-                              {eff.price !== eff.originalPrice && (
-                                <span className="text-xs text-text-muted line-through">
-                                  {fmtPrice(eff.originalPrice)}
-                                </span>
-                              )}
-                              {eff.outOfStock && (
-                                <span className="badge-closed rounded-chip px-2 py-0.5 text-xs font-semibold">
-                                  ✕ Out of stock
-                                </span>
-                              )}
-                              {item.source === "preview_placeholder" && (
-                                <span className="badge-allergen-unknown rounded-chip px-2 py-0.5 text-xs font-semibold">
-                                  placeholder
-                                </span>
-                              )}
-                              {spice?.isSpicy && (
-                                <span className="text-xs font-semibold text-text-muted">
-                                  {spice.symbol} {spice.label}
-                                </span>
-                              )}
-                            </div>
-                            {item.highlight_story && (
-                              <p className="line-clamp-3 pt-0.5 text-sm leading-snug text-text">
-                                {item.highlight_story}
-                              </p>
-                            )}
-                          </div>
-                        </button>
+                        <MenuItemCard
+                          item={item}
+                          menuLanguage={venue.menu_language}
+                          effectivePrice={eff.price}
+                          originalPrice={eff.originalPrice}
+                          outOfStock={eff.outOfStock}
+                          onOpen={openDish}
+                        />
                       </li>
                     );
                   })}
@@ -673,7 +598,7 @@ export default function MenuExplorer({
         <button
           type="button"
           onClick={() => openAiHandoff(null)}
-          className="touch-target pointer-events-auto inline-flex items-center gap-2 rounded-chip bg-accent px-6 py-3 text-sm font-bold text-accent-text shadow-lg transition-colors hover:bg-accent-hover"
+          className="touch-target type-action-md pointer-events-auto inline-flex items-center gap-2 rounded-chip bg-accent px-10 py-4 text-accent-text shadow-lg transition-colors hover:bg-accent-hover"
         >
           <span aria-hidden="true">↗</span>
           <span>Continue with Your AI</span>

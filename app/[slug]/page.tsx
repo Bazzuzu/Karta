@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import ComboItem from "@/components/ComboItem";
+import HeadingParagraph from "@/components/HeadingParagraph";
 import LiveVenueStatus from "@/components/LiveVenueStatus";
 import MenuExplorer from "@/components/MenuExplorer";
 import {
   buildSchemaOrgJsonLd,
   DAY_LABELS,
   DAY_ORDER,
-  formatEur,
   formatUpdatedDate,
   getEffectiveState,
   getVenueOpenStatus,
@@ -120,24 +121,23 @@ export default async function VenuePage({ params }: PageProps) {
         }}
       />
 
-      <header className="mb-7 space-y-3">
-        <LiveVenueStatus
-          schedule={venue.schedule}
-          initialStatus={openStatus}
-          initialDisplayTime={madridDisplayTime}
-        />
-
-        <h1
+      <header className="mb-7">
+        <HeadingParagraph
+          size="lg"
+          as="h1"
           id="menu-content"
           tabIndex={-1}
-          className="font-display text-[2rem] font-bold leading-tight tracking-tight text-text"
-        >
-          {venue.name}
-        </h1>
-
-        <p className="max-w-2xl text-base leading-relaxed text-text">
-          {venue.story}
-        </p>
+          tags={
+            <LiveVenueStatus
+              schedule={venue.schedule}
+              initialStatus={openStatus}
+              initialDisplayTime={madridDisplayTime}
+            />
+          }
+          heading={venue.name}
+          paragraph={venue.story}
+          className="max-w-2xl"
+        />
       </header>
 
       <main className="space-y-7">
@@ -155,52 +155,9 @@ export default async function VenuePage({ params }: PageProps) {
                 return (
                   <li
                     key={offer.id}
-                    className="w-[78%] max-w-xs shrink-0 snap-start border-t border-dashed border-border-subtle pt-4 md:w-auto md:max-w-none"
+                    className="w-[280px] min-w-[280px] shrink-0 snap-start md:w-auto md:min-w-0"
                   >
-                    <article className="flex h-full flex-col">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <h3 className="text-lg font-bold leading-snug text-text">
-                          {offer.name}
-                        </h3>
-                        <p className="shrink-0 text-lg font-bold tabular-nums text-accent">
-                          {formatEur(eff.price)}
-                        </p>
-                      </div>
-                      {offer.includes_extras.length > 0 && (
-                        <p className="mt-1 text-sm text-text">
-                          Included: {offer.includes_extras.join(" · ")}
-                        </p>
-                      )}
-                      {offer.availability_rules.notes && (
-                        <p className="mt-4 text-sm leading-relaxed text-text">
-                          {offer.availability_rules.notes}
-                        </p>
-                      )}
-                      {offer.included_groups.length > 0 && (
-                        <details className="mt-auto pt-4">
-                          <summary className="inline-flex min-h-[44px] cursor-pointer items-center text-sm font-medium text-accent underline underline-offset-4">
-                            What&apos;s included
-                          </summary>
-                          <div className="mt-2 space-y-2 text-sm">
-                            {offer.included_groups.map((g, i) => (
-                              <div key={i}>
-                                <p className="font-semibold text-text">
-                                  {g.label}
-                                  {g.pick_count ? ` (pick ${g.pick_count})` : ""}
-                                </p>
-                                {g.options_text.length > 0 && (
-                                  <ul className="mt-0.5 list-disc pl-5 text-text-muted">
-                                    {g.options_text.map((opt, oi) => (
-                                      <li key={oi}>{opt}</li>
-                                    ))}
-                                  </ul>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </details>
-                      )}
-                    </article>
+                    <ComboItem offer={offer} effectivePrice={eff.price} />
                   </li>
                 );
               })}
